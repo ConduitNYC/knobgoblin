@@ -1,0 +1,485 @@
+/**
+ * KnobGoblin Audio Engine (Web Audio API)
+ * Cleanly separated from UI and game logic so it can later be swapped
+ * for a native Rust/WASM DSP engine in Tauri / Pro builds.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  class SynthEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.filterNode = null;
+      this.driveNode = null;
+      this.delayNode = null;
+      this.delayFeedback = null;
+      this.delayWet = null;
+      this.analyser = null;
+      this.lfoOsc = null;
+      this.lfoGain = null;
+
+      this.activeVoices = new Map(); // midiNote -> voice object
+
+      // Recording state (pure PCM WAV capture)
+      this.isRecording = false;
+      this.recorderNode = null;
+      this.recordedBuffers = [];
+      this.recordedLength = 0;
+
+      // Synth parameters
+      this.params = {
+        waveform: 'sawtooth',
+        detune: 0,
+        masterVolume: 0.45,
+        attack: 0.03,
+        decay: 0.2,
+        sustain: 0.7,
+        release: 0.35,
+        filterEnabled: false,
+        filterCutoff: 2400,
+        filterResonance: 2.5,
+        subEnabled: false,
+        subLevel: 0.0,
+        lfoEnabled: false,
+        lfoRate: 3.5,
+        lfoDepth: 0,
+        fxEnabled: false,
+        driveAmount: 0,
+        delayMix: 0,
+      };
+
+      // MIDI callback
+      this.onMidiNote = null;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return;
+      }
+
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      // Master chain: Voices -> Filter -> Drive -> (Dry + Delay) -> MasterGain -> Analyser -> Destination
+      this.filterNode = this.ctx.createBiquadFilter();
+      this.filterNode.type = 'lowpass';
+      this.filterNode.frequency.value = 20000; // wide open until unlocked
+      this.filterNode.Q.value = 1;
+
+      this.driveNode = this.ctx.createWaveShaper();
+      this.driveNode.curve = this._makeDistortionCurve(0);
+      this.driveNode.oversample = '2x';
+
+      // Simple warm stereo-feel echo/delay
+      this.delayNode = this.ctx.createDelay(1.0);
+      this.delayNode.delayTime.value = 0.28;
+      this.delayFeedback = this.ctx.createGain();
+      this.delayFeedback.gain.value = 0.35;
+      this.delayWet = this.ctx.createGain();
+      this.delayWet.gain.value = 0;
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.params.masterVolume;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 1024;
+      this.analyser.smoothingTimeConstant = 0.82;
+
+      // LFO targeting filter frequency
+      this.lfoOsc = this.ctx.createOscillator();
+      this.lfoOsc.type = 'sine';
+      this.lfoOsc.frequency.value = this.params.lfoRate;
+      this.lfoGain = this.ctx.createGain();
+      this.lfoGain.gain.value = 0;
+      this.lfoOsc.connect(this.lfoGain);
+      this.lfoGain.connect(this.filterNode.frequency);
+      this.lfoOsc.start();
+
+      // Routing
+      this.filterNode.connect(this.driveNode);
+      this.driveNode.connect(this.masterGain);
+
+      // Delay send
+      this.driveNode.connect(this.delayNode);
+      this.delayNode.connect(this.delayFeedback);
+      this.delayFeedback.connect(this.delayNode);
+      this.delayNode.connect(this.delayWet);
+      this.delayWet.connect(this.masterGain);
+
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      this.applyAllParams();
+    }
+
+    midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    setParam(key, value) {
+      this.params[key] = value;
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      switch (key) {
+        case 'masterVolume':
+          this.masterGain.gain.setTargetAtTime(value, now, 0.015);
+          break;
+        case 'filterEnabled':
+        case 'filterCutoff':
+          this.filterNode.frequency.setTargetAtTime(
+            this.params.filterEnabled ? this.params.filterCutoff : 20000,
+            now,
+            0.02
+          );
+          break;
+        case 'filterResonance':
+          this.filterNode.Q.setTargetAtTime(
+            this.params.filterEnabled ? value : 1,
+            now,
+            0.02
+          );
+          break;
+        case 'lfoRate':
+          this.lfoOsc.frequency.setTargetAtTime(value, now, 0.02);
+          break;
+        case 'lfoEnabled':
+        case 'lfoDepth':
+          this.lfoGain.gain.setTargetAtTime(
+            this.params.lfoEnabled ? this.params.lfoDepth : 0,
+            now,
+            0.02
+          );
+          break;
+        case 'fxEnabled':
+        case 'driveAmount':
+          this.driveNode.curve = this._makeDistortionCurve(
+            this.params.fxEnabled ? this.params.driveAmount : 0
+          );
+          break;
+        case 'delayMix':
+          this.delayWet.gain.setTargetAtTime(
+            this.params.fxEnabled ? value : 0,
+            now,
+            0.02
+          );
+          break;
+        case 'waveform':
+          this.activeVoices.forEach((v) => {
+            v.osc.type = value;
+          });
+          break;
+        case 'detune':
+          this.activeVoices.forEach((v) => {
+            v.osc.detune.setTargetAtTime(value, now, 0.02);
+            if (v.osc2) v.osc2.detune.setTargetAtTime(-value, now, 0.02);
+          });
+          break;
+        case 'subEnabled':
+        case 'subLevel':
+          this.activeVoices.forEach((v) => {
+            if (v.subGain) {
+              v.subGain.gain.setTargetAtTime(
+                this.params.subEnabled ? this.params.subLevel * 0.55 : 0,
+                now,
+                0.02
+              );
+            }
+          });
+          break;
+      }
+    }
+
+    applyAllParams() {
+      Object.keys(this.params).forEach((k) => this.setParam(k, this.params[k]));
+    }
+
+    noteOn(midiNote, velocity = 0.85) {
+      this.init();
+      if (this.activeVoices.has(midiNote)) {
+        this.noteOff(midiNote, true);
+      }
+
+      const now = this.ctx.currentTime;
+      const freq = this.midiToFreq(midiNote);
+
+      const voiceGain = this.ctx.createGain();
+      voiceGain.gain.setValueAtTime(0.0001, now);
+
+      // Main oscillator
+      const osc = this.ctx.createOscillator();
+      osc.type = this.params.waveform;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(this.params.detune, now);
+
+      // Subtle second detuned voice when detune > 2 for instant supersaw/warmth
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = this.params.waveform;
+      osc2.frequency.setValueAtTime(freq, now);
+      osc2.detune.setValueAtTime(-this.params.detune, now);
+      const osc2Gain = this.ctx.createGain();
+      osc2Gain.gain.value = this.params.detune > 1 ? 0.5 : 0.0;
+
+      // Sub-oscillator (-1 octave sine/triangle hybrid)
+      const subOsc = this.ctx.createOscillator();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(freq / 2, now);
+      const subGain = this.ctx.createGain();
+      subGain.gain.value = this.params.subEnabled ? this.params.subLevel * 0.55 : 0;
+
+      osc.connect(voiceGain);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(voiceGain);
+      subOsc.connect(subGain);
+      subGain.connect(voiceGain);
+      voiceGain.connect(this.filterNode);
+
+      // ADSR envelope
+      const attack = Math.max(0.005, this.params.attack);
+      const decay = Math.max(0.02, this.params.decay);
+      const sustain = Math.max(0.01, this.params.sustain) * velocity * 0.45;
+      const peak = velocity * 0.45;
+
+      voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
+      voiceGain.gain.exponentialRampToValueAtTime(
+        Math.max(0.001, sustain),
+        now + attack + decay
+      );
+
+      osc.start(now);
+      osc2.start(now);
+      subOsc.start(now);
+
+      this.activeVoices.set(midiNote, {
+        osc,
+        osc2,
+        subOsc,
+        subGain,
+        voiceGain,
+      });
+    }
+
+    noteOff(midiNote, immediate = false) {
+      if (!this.ctx) return;
+      const voice = this.activeVoices.get(midiNote);
+      if (!voice) return;
+      this.activeVoices.delete(midiNote);
+
+      const now = this.ctx.currentTime;
+      const release = immediate ? 0.02 : Math.max(0.02, this.params.release);
+
+      voice.voiceGain.gain.cancelScheduledValues(now);
+      voice.voiceGain.gain.setValueAtTime(
+        Math.max(0.0001, voice.voiceGain.gain.value),
+        now
+      );
+      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + release);
+
+      const stopAt = now + release + 0.03;
+      try {
+        voice.osc.stop(stopAt);
+        voice.osc2.stop(stopAt);
+        voice.subOsc.stop(stopAt);
+      } catch (_) {}
+    }
+
+    allNotesOff() {
+      Array.from(this.activeVoices.keys()).forEach((n) => this.noteOff(n, true));
+    }
+
+    /**
+     * Comical bootleg tape-chew / tape-stop scam sound effect!
+     */
+    playTapeScamEffect() {
+      this.init();
+      const now = this.ctx.currentTime;
+
+      // Pitch-drooping tape motor whine
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(290, now + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.85);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.92);
+
+      // Crackle/chew noise burst
+      const bufSize = this.ctx.sampleRate * 0.45;
+      const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (i % 900 < 300 ? 0.6 : 0.12);
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const noiseFilter = this.ctx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 1100;
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.28, now + 0.15);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(this.ctx.destination);
+      noise.start(now + 0.15);
+    }
+
+    /**
+     * Cute RPG coin / level-up chime
+     */
+    playCoinChime(isLevelUp = false) {
+      this.init();
+      const now = this.ctx.currentTime;
+      const notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [880, 1318.5];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+        g.gain.setValueAtTime(0.14, now + idx * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.18);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now + idx * 0.075);
+        osc.stop(now + idx * 0.075 + 0.2);
+      });
+    }
+
+    /**
+     * Real Studio WAV Recorder (pure PCM capture -> downloadable .wav Blob)
+     */
+    startRecording() {
+      this.init();
+      if (this.isRecording) return;
+      this.recordedBuffers = [];
+      this.recordedLength = 0;
+      this.isRecording = true;
+
+      // ScriptProcessorNode is universally supported even over file:// without external worklet files
+      this.recorderNode = this.ctx.createScriptProcessor(4096, 1, 1);
+      this.recorderNode.onaudioprocess = (e) => {
+        if (!this.isRecording) return;
+        const input = e.inputBuffer.getChannelData(0);
+        this.recordedBuffers.push(new Float32Array(input));
+        this.recordedLength += input.length;
+      };
+      this.masterGain.connect(this.recorderNode);
+      this.recorderNode.connect(this.ctx.destination);
+    }
+
+    stopRecording() {
+      if (!this.isRecording) return null;
+      this.isRecording = false;
+      if (this.recorderNode) {
+        try {
+          this.masterGain.disconnect(this.recorderNode);
+          this.recorderNode.disconnect();
+        } catch (_) {}
+        this.recorderNode = null;
+      }
+      if (this.recordedLength === 0) return null;
+      return this._encodeWAV(this.recordedBuffers, this.recordedLength, this.ctx.sampleRate);
+    }
+
+    _encodeWAV(buffers, totalLength, sampleRate) {
+      const merged = new Float32Array(totalLength);
+      let offset = 0;
+      for (const b of buffers) {
+        merged.set(b, offset);
+        offset += b.length;
+      }
+
+      const buffer = new ArrayBuffer(44 + merged.length * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (pos, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + merged.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, merged.length * 2, true);
+
+      let idx = 44;
+      for (let i = 0; i < merged.length; i++) {
+        const s = Math.max(-1, Math.min(1, merged[i]));
+        view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        idx += 2;
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    _makeDistortionCurve(amount) {
+      const k = amount * 60;
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
+
+    /**
+     * Optional Web MIDI API auto-connect
+     */
+    initMIDI(onStatus) {
+      if (!navigator.requestMIDIAccess) {
+        if (onStatus) onStatus('Web MIDI not supported in this browser');
+        return;
+      }
+      navigator.requestMIDIAccess().then(
+        (access) => {
+          const bindInputs = () => {
+            let count = 0;
+            access.inputs.forEach((input) => {
+              count++;
+              input.onmidimessage = (msg) => {
+                const [cmd, note, vel] = msg.data;
+                if (cmd === 144 && vel > 0) {
+                  if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
+                } else if (cmd === 128 || (cmd === 144 && vel === 0)) {
+                  if (this.onMidiNote) this.onMidiNote('off', note, 0);
+                }
+              };
+            });
+            if (onStatus) {
+              onStatus(count > 0 ? `MIDI Connected (${count} device${count > 1 ? 's' : ''})` : 'No USB MIDI device detected');
+            }
+          };
+          bindInputs();
+          access.onstatechange = bindInputs;
+        },
+        () => {
+          if (onStatus) onStatus('MIDI permission denied');
+        }
+      );
+    }
+  }
+
+  KG.SynthEngine = SynthEngine;
+})(window);

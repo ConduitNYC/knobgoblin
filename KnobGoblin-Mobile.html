@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="playful">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ff595e" />
+  <title>KnobGoblin Mobile &amp; Tablet</title>
+  <style>
+/* ============================================================
+   KnobGoblin Mobile & Tablet (Samsung S24+ & Galaxy Tab)
+   ============================================================ */
+:root,
+html[data-skin="playful"] {
+  --bg: #f4f3ee; --surface: #ffffff; --surface-2: #eae7dc; --text: #1f2421;
+  --muted: #5c635f; --accent: #ff595e; --accent-2: #1982c4; --accent-3: #ffca3a;
+  --border: #d5d1c4; --radius: 14px; --font: system-ui, -apple-system, 'Roboto', sans-serif;
+  --scope-bg: #1d2228; --scope-line: #8ac926;
+}
+html[data-skin="studio"] {
+  --bg: #121418; --surface: #1b1f27; --surface-2: #242a35; --text: #eef2f7;
+  --muted: #9aa5b5; --accent: #00d4ff; --accent-2: #7c5cff; --accent-3: #22c55e;
+  --border: #2e3645; --radius: 12px; --font: system-ui, 'Roboto', sans-serif;
+  --scope-bg: #0b0e13; --scope-line: #00d4ff;
+}
+html[data-skin="vintage"] {
+  --bg: #2b1d14; --surface: #3b2a1e; --surface-2: #4c3727; --text: #f7ead9;
+  --muted: #cbb79e; --accent: #e09f3e; --accent-2: #d95d39; --accent-3: #9e2a2b;
+  --border: #6b4e37; --radius: 8px; --font: Georgia, serif;
+  --scope-bg: #171e17; --scope-line: #e09f3e;
+}
+html[data-skin="cyberpunk"] {
+  --bg: #090414; --surface: #140b29; --surface-2: #1f113d; --text: #f5ecff;
+  --muted: #b097d4; --accent: #ff2a85; --accent-2: #00f5d4; --accent-3: #fee440;
+  --border: #4c1d95; --radius: 10px; --font: system-ui, 'Roboto', sans-serif;
+  --scope-bg: #05020a; --scope-line: #00f5d4;
+}
+html[data-skin="pixel"] {
+  --bg: #1e2230; --surface: #2d3247; --surface-2: #3c425c; --text: #fefae0;
+  --muted: #b5bdd9; --accent: #ffbe0b; --accent-2: #fb5607; --accent-3: #8338ec;
+  --border: #fefae0; --radius: 3px; --font: 'Courier New', monospace;
+  --scope-bg: #10141f; --scope-line: #ffbe0b;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); height: 100%; overflow-x: hidden;
+}
+
+#app {
+  max-width: 1200px; margin: 0 auto; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 10px);
+  gap: 8px;
+}
+
+/* TOP HUD */
+.hud {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-icon { font-size: 24px; }
+.brand h1 { margin: 0; font-size: 16px; line-height: 1.1; }
+.xp-row { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.xp-bar { width: 64px; height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.xp-fill { height: 100%; width: 0%; background: var(--accent-2); transition: width 0.25s; }
+.hud-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.coin-pill {
+  background: var(--surface-2); border: 2px solid var(--accent-3);
+  border-radius: 99px; padding: 4px 10px; font-weight: 800; font-size: 13px;
+}
+
+/* BUTTONS */
+.btn {
+  border: none; border-radius: 10px; padding: 8px 11px; font-family: inherit;
+  font-weight: 700; font-size: 12px; cursor: pointer; touch-action: manipulation;
+}
+.btn:active { transform: scale(0.95); }
+.btn:disabled { opacity: 0.45; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px dashed var(--border); }
+.btn-ghost.active-on { background: var(--accent-2); color: #fff; border-style: solid; }
+.btn-unlock { background: var(--accent-3); color: #1a1a1a; }
+.btn-record { background: #e63946; color: #fff; }
+.btn-tiny { padding: 5px 9px; font-size: 12px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+/* GRIMBLE BAR */
+.grimble-bar {
+  display: flex; align-items: center; gap: 8px; background: var(--surface);
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 7px 10px; font-size: 12px; line-height: 1.3;
+}
+.grimble-avatar { font-size: 20px; flex-shrink: 0; }
+.grimble-name { color: var(--accent); margin-right: 4px; }
+
+/* SIGNAL FLOW */
+.signal-flow {
+  display: flex; align-items: center; gap: 4px; overflow-x: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 5px 8px; font-size: 10px; white-space: nowrap;
+}
+.sf-node { padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: var(--muted); font-weight: 700; }
+.sf-node.lit { background: var(--accent); color: #fff; box-shadow: 0 0 8px var(--accent); }
+
+/* MOBILE WORKBENCH TABS (Shown on S24+ Phone, hidden on Tablet) */
+.mobile-nav {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+}
+.mob-tab {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 4px; font-weight: 700; font-size: 12px; cursor: pointer;
+}
+.mob-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* WORKBENCH AREA */
+.workbench {
+  flex: 1; display: flex; flex-direction: column; gap: 8px;
+}
+.wb-section { display: none; flex-direction: column; gap: 8px; }
+.wb-section.mob-active { display: flex; }
+
+.modules-grid {
+  display: grid; grid-template-columns: 1fr; gap: 8px;
+}
+
+/* SAMSUNG TABLET LAYOUT (>= 740px) */
+@media (min-width: 740px) {
+  .mobile-nav { display: none; }
+  .workbench {
+    display: grid; grid-template-columns: 1fr 290px; align-items: start; gap: 10px;
+  }
+  .wb-section { display: flex !important; }
+  .modules-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1060px) {
+  .modules-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.module {
+  position: relative; background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 11px; display: flex; flex-direction: column; gap: 8px;
+  overflow: hidden;
+}
+.module-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.module-head h2 { margin: 0; font-size: 14px; }
+.tag-free, .tag-mod, .tag-sketchy, .tag-legit {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+}
+.tag-free { background: var(--accent-2); color: #fff; }
+.tag-mod { background: var(--surface-2); color: var(--muted); }
+.tag-sketchy { background: #ffca3a; color: #1a1a1a; }
+.tag-legit { background: #22c55e; color: #fff; }
+
+.control-group {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 5px 6px; border-radius: 8px; background: var(--surface-2);
+}
+.ctrl-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; gap: 6px; }
+.ctrl-label-wrap { display: flex; align-items: center; gap: 6px; }
+.info-btn {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--accent); font-weight: 800; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  padding: 0; flex-shrink: 0;
+}
+.ctrl-val { font-weight: 800; color: var(--accent); }
+
+/* Touch-friendly bigger slider thumbs for S24+ & Tablet */
+input[type="range"] {
+  width: 100%; height: 28px; accent-color: var(--accent); touch-action: pan-x;
+}
+
+.wave-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.wave-btn {
+  padding: 8px 4px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer;
+}
+.wave-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mini-note { margin: 0; font-size: 11px; color: var(--muted); }
+
+/* LOCK OVERLAY */
+.unlockable .lock-overlay {
+  position: absolute; inset: 0; background: rgba(15, 18, 24, 0.86); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; padding: 12px; z-index: 3;
+}
+.unlockable.unlocked .lock-overlay { display: none; }
+
+/* TAPE DECK */
+.tape-window {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--scope-bg); color: #fff; padding: 10px 12px; border-radius: 8px;
+}
+.reel { font-size: 24px; }
+.reel.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.tape-deck.scam-shake { animation: shake 0.45s ease-in-out 2; border-color: #e63946; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-1deg); }
+  75% { transform: translateX(6px) rotate(1deg); }
+}
+.tape-readout { text-align: center; font-family: monospace; }
+#tape-status { font-size: 10px; color: #ffca3a; font-weight: 700; }
+#tape-timer { font-size: 16px; font-weight: 700; }
+.tape-actions { display: flex; gap: 6px; }
+.tape-actions .btn { flex: 1; }
+
+#scope-canvas {
+  width: 100%; height: 96px; background: var(--scope-bg); border-radius: 8px; display: block;
+}
+
+.preset-actions { display: flex; gap: 6px; }
+.preset-actions .btn { flex: 1; }
+.presets-list { display: flex; flex-direction: column; gap: 6px; }
+.preset-btn {
+  text-align: left; padding: 9px 10px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600;
+}
+
+/* STICKY PLAY DECK FOR THUMB PLAY */
+.play-deck {
+  position: sticky; bottom: 0; z-index: 20;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
+}
+.deck-tabs { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+.deck-tab {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 9px; font-weight: 700; font-size: 11px; cursor: pointer;
+}
+.deck-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.octave-wrap { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+.deck-panel { display: none; }
+.deck-panel.active { display: block; }
+
+/* MULTI-TOUCH PIANO */
+.piano-keys {
+  position: relative; display: flex; height: 122px; user-select: none; touch-action: none;
+}
+@media (min-width: 740px) {
+  .piano-keys { height: 148px; }
+}
+.key-white {
+  flex: 1; background: #fff; color: #333; border: 1px solid #bbb;
+  border-radius: 0 0 8px 8px; display: flex; flex-direction: column;
+  justify-content: flex-end; align-items: center; padding-bottom: 8px;
+  font-size: 12px; font-weight: 800; touch-action: none;
+}
+.key-white.active { background: var(--accent-3); transform: translateY(2px); }
+.key-black { position: relative; width: 0; z-index: 2; }
+.key-black-inner {
+  position: absolute; left: -14px; top: 0; width: 28px; height: 74px;
+  background: #1f2428; color: #eee; border-radius: 0 0 6px 6px;
+  display: flex; justify-content: center; align-items: flex-end; padding-bottom: 6px;
+  font-size: 10px; font-weight: 700; touch-action: none;
+}
+.key-black-inner.active { background: var(--accent); }
+
+/* CHORD PADS */
+.chord-pads-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; touch-action: none;
+}
+@media (min-width: 740px) {
+  .chord-pads-grid { grid-template-columns: repeat(6, 1fr); }
+}
+.chord-pad {
+  background: var(--surface-2); border: 2px solid var(--border); border-radius: 10px;
+  padding: 16px 6px; text-align: center; user-select: none; touch-action: none;
+}
+.chord-pad.active { background: var(--accent); color: #fff; transform: scale(0.96); }
+.chord-pad strong { display: block; font-size: 15px; }
+.chord-pad span { font-size: 11px; opacity: 0.85; }
+
+/* SEQUENCER */
+.seq-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+.seq-steps { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.seq-step {
+  background: var(--surface-2); border: 2px solid var(--border); border-radius: 8px;
+  padding: 12px 2px; text-align: center; font-size: 11px; font-weight: 800;
+}
+.seq-step.on { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+.seq-step.playing { outline: 3px solid var(--accent-3); }
+
+.panel-locked {
+  padding: 14px; text-align: center; background: var(--surface-2); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px;
+}
+
+/* TAP-TO-EXPLAIN / HOVER TOOLTIP CARD */
+.tip-sheet {
+  position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 1100;
+  max-width: 520px; margin: 0 auto;
+  background: #141820; color: #f4f6fa; border: 2px solid var(--accent);
+  border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  font-size: 13px; line-height: 1.45;
+}
+.tip-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.tip-title { font-weight: 800; color: var(--accent-3); font-size: 14px; }
+.tip-tier2 { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.14); color: #8ce99a; }
+.tip-tier3 { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.14); color: #74c0fc; font-family: monospace; font-size: 11px; }
+.tip-footer { margin-top: 6px; font-size: 11px; color: #adb5bd; }
+
+/* MODALS */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+  display: flex; align-items: center; justify-content: center; z-index: 1200; padding: 12px;
+}
+.modal-card {
+  background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+  width: 100%; max-width: 640px; max-height: 86dvh; overflow-y: auto; padding: 14px;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.modal-head h2 { margin: 0; font-size: 17px; }
+.shop-grimble-box {
+  display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+  padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;
+}
+.shop-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.shop-tab {
+  padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700;
+}
+.shop-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.shop-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
+.shop-item {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.shop-item h3 { margin: 0 0 4px; font-size: 14px; }
+.shop-item p { margin: 0; font-size: 12px; color: var(--muted); }
+.quests-list { display: flex; flex-direction: column; gap: 8px; }
+.quest-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--surface-2); padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+}
+.quest-row.done { opacity: 0.65; border-color: #22c55e; }
+
+.toast {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  background: #141820; color: #fff; border: 2px solid var(--accent-3);
+  border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 700;
+  z-index: 1300; max-width: 92vw; text-align: center;
+}
+.hidden { display: none !important; }
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-icon">👺</span>
+        <div>
+          <h1>KnobGoblin</h1>
+          <div class="xp-row">
+            <span id="hud-level">Lv.1</span>
+            <div class="xp-bar"><div id="hud-xp-fill" class="xp-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <div class="coin-pill">🪙 <span id="hud-coins">20</span></div>
+        <button id="btn-shop" class="btn btn-primary">🛒 Shop</button>
+        <button id="btn-quests" class="btn btn-secondary">📜</button>
+        <button id="btn-freejam" class="btn btn-ghost">🔓 Jam: OFF</button>
+      </div>
+    </header>
+
+    <section class="grimble-bar">
+      <div class="grimble-avatar">👺</div>
+      <div><strong class="grimble-name">Grimble:</strong><span id="grimble-quote">"Tap any '?' button to learn what a knob does! Play notes &amp; bring me coins!"</span></div>
+    </section>
+
+    <section class="signal-flow">
+      <span class="sf-node" data-sig="osc">OSC</span>→
+      <span class="sf-node" data-sig="sub">SUB</span>→
+      <span class="sf-node" data-sig="filter">FILTER</span>→
+      <span class="sf-node" data-sig="env">ENV</span>→
+      <span class="sf-node" data-sig="lfo">LFO</span>→
+      <span class="sf-node" data-sig="fx">FX</span>→
+      <span class="sf-node" data-sig="out">OUT</span>
+    </section>
+
+    <nav class="mobile-nav">
+      <button class="mob-tab active" data-wb="synth">🎛️ Synth</button>
+      <button class="mob-tab" data-wb="tape">📼 Tape &amp; Scope</button>
+      <button class="mob-tab" data-wb="presets">✨ Presets</button>
+    </nav>
+
+    <main class="workbench">
+      <div class="wb-section mob-active" id="wb-synth">
+        <div class="modules-grid">
+          <div class="module">
+            <div class="module-head"><h2>1. Oscillator</h2><span class="tag-free">STARTER</span></div>
+            <div class="control-group" data-tip="waveform">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Wave Shape</label></span></div>
+              <div class="wave-buttons">
+                <button class="wave-btn" data-wave="sine">Sine</button>
+                <button class="wave-btn" data-wave="triangle">Tri</button>
+                <button class="wave-btn active" data-wave="sawtooth">Saw</button>
+                <button class="wave-btn" data-wave="square">Sqr</button>
+              </div>
+            </div>
+            <div class="control-group" data-tip="detune">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Supersaw Spread</label></span><span class="ctrl-val" id="val-detune">0</span></div>
+              <input type="range" id="ctrl-detune" min="0" max="35" step="1" value="0" />
+            </div>
+            <div class="control-group" data-tip="masterVolume">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Master Volume</label></span><span class="ctrl-val" id="val-masterVolume">45%</span></div>
+              <input type="range" id="ctrl-masterVolume" min="0" max="1" step="0.01" value="0.45" />
+            </div>
+          </div>
+
+          <div class="module">
+            <div class="module-head"><h2>2. Shape (ADSR)</h2><span class="tag-free">STARTER</span></div>
+            <div class="control-group" data-tip="attack">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Attack</label></span><span class="ctrl-val" id="val-attack">0.03s</span></div>
+              <input type="range" id="ctrl-attack" min="0.005" max="1.2" step="0.005" value="0.03" />
+            </div>
+            <div class="control-group" data-tip="decay">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Decay</label></span><span class="ctrl-val" id="val-decay">0.20s</span></div>
+              <input type="range" id="ctrl-decay" min="0.02" max="1.2" step="0.01" value="0.20" />
+            </div>
+            <div class="control-group" data-tip="sustain">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Sustain</label></span><span class="ctrl-val" id="val-sustain">70%</span></div>
+              <input type="range" id="ctrl-sustain" min="0.05" max="1" step="0.01" value="0.70" />
+            </div>
+            <div class="control-group" data-tip="release">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Release</label></span><span class="ctrl-val" id="val-release">0.35s</span></div>
+              <input type="range" id="ctrl-release" min="0.03" max="2.0" step="0.01" value="0.35" />
+            </div>
+          </div>
+
+          <div class="module unlockable" data-requires="mod_filter">
+            <div class="module-head"><h2>3. Blanket Filter</h2><span class="tag-mod">LOW-PASS</span></div>
+            <div class="control-group" data-tip="filterCutoff">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Filter Cutoff</label></span><span class="ctrl-val" id="val-filterCutoff">2400 Hz</span></div>
+              <input type="range" id="ctrl-filterCutoff" min="120" max="10000" step="10" value="2400" />
+            </div>
+            <div class="control-group" data-tip="filterResonance">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Resonance</label></span><span class="ctrl-val" id="val-filterResonance">2.5</span></div>
+              <input type="range" id="ctrl-filterResonance" min="0.5" max="16" step="0.1" value="2.5" />
+            </div>
+            <div class="lock-overlay"><div>🔒</div><strong>Blanket Filter</strong><button class="btn btn-unlock" data-buy="mod_filter">Unlock (35 🪙)</button></div>
+          </div>
+
+          <div class="module unlockable" data-requires="mod_sub">
+            <div class="module-head"><h2>4. Sub-Bass</h2><span class="tag-mod">-1 OCT</span></div>
+            <div class="control-group" data-tip="subLevel">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Sub Weight</label></span><span class="ctrl-val" id="val-subLevel">0%</span></div>
+              <input type="range" id="ctrl-subLevel" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <div class="lock-overlay"><div>🔒</div><strong>Sub-Bass Thumper</strong><button class="btn btn-unlock" data-buy="mod_sub">Unlock (55 🪙)</button></div>
+          </div>
+
+          <div class="module unlockable" data-requires="mod_lfo">
+            <div class="module-head"><h2>5. Robot Wobble</h2><span class="tag-mod">LFO</span></div>
+            <div class="control-group" data-tip="lfoRate">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Wobble Speed</label></span><span class="ctrl-val" id="val-lfoRate">3.5 Hz</span></div>
+              <input type="range" id="ctrl-lfoRate" min="0.2" max="14" step="0.1" value="3.5" />
+            </div>
+            <div class="control-group" data-tip="lfoDepth">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Wobble Amount</label></span><span class="ctrl-val" id="val-lfoDepth">0</span></div>
+              <input type="range" id="ctrl-lfoDepth" min="0" max="2200" step="10" value="0" />
+            </div>
+            <div class="lock-overlay"><div>🔒</div><strong>Robot Wobble (LFO)</strong><button class="btn btn-unlock" data-buy="mod_lfo">Unlock (80 🪙)</button></div>
+          </div>
+
+          <div class="module unlockable" data-requires="mod_fx">
+            <div class="module-head"><h2>6. Vibe FX</h2><span class="tag-mod">DRIVE+ECHO</span></div>
+            <div class="control-group" data-tip="driveAmount">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Warm Drive</label></span><span class="ctrl-val" id="val-driveAmount">0%</span></div>
+              <input type="range" id="ctrl-driveAmount" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <div class="control-group" data-tip="delayMix">
+              <div class="ctrl-top"><span class="ctrl-label-wrap"><button class="info-btn" type="button">?</button><label>Space Echo</label></span><span class="ctrl-val" id="val-delayMix">0%</span></div>
+              <input type="range" id="ctrl-delayMix" min="0" max="0.7" step="0.01" value="0" />
+            </div>
+            <div class="lock-overlay"><div>🔒</div><strong>Warm Drive &amp; Echo</strong><button class="btn btn-unlock" data-buy="mod_fx">Unlock (110 🪙)</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-section" id="wb-tape">
+        <div class="module tape-deck" id="tape-deck-card" data-tip="recorder">
+          <div class="module-head">
+            <h2 id="tape-title">📼 100% FREE Tape Deck</h2>
+            <span id="tape-badge" class="tag-sketchy">TOTALLY LEGIT</span>
+          </div>
+          <div class="tape-window">
+            <div class="reel" id="reel-left">◎</div>
+            <div class="tape-readout"><div id="tape-status">READY TO RECORD</div><div id="tape-timer">00:00.0</div></div>
+            <div class="reel" id="reel-right">◎</div>
+          </div>
+          <div class="tape-actions">
+            <button id="btn-record" class="btn btn-record">● REC</button>
+            <button id="btn-stop-rec" class="btn btn-secondary" disabled>■ STOP &amp; SAVE</button>
+          </div>
+          <p id="tape-subnote" class="mini-note">Free bonus recorder included! Tap REC to try it!</p>
+        </div>
+
+        <div class="module unlockable" data-requires="vis_scope">
+          <div class="module-head"><h2>📈 Live Oscilloscope</h2><span class="tag-mod">VISUAL</span></div>
+          <canvas id="scope-canvas" width="280" height="96"></canvas>
+          <div class="lock-overlay"><div>🔒</div><strong>Live Oscilloscope</strong><button class="btn btn-unlock" data-buy="vis_scope">Unlock (45 🪙)</button></div>
+        </div>
+      </div>
+
+      <div class="wb-section" id="wb-presets">
+        <div class="module">
+          <div class="module-head"><h2>🎛️ Sounds &amp; Tricks</h2></div>
+          <div class="preset-actions">
+            <button id="btn-randomize" class="btn btn-secondary">🎲 Surprise (🔒75🪙)</button>
+            <button id="btn-save-preset" class="btn btn-secondary">💾 Save (🔒85🪙)</button>
+          </div>
+          <div id="presets-list" class="presets-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <section class="play-deck">
+      <div class="deck-tabs">
+        <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
+        <button class="deck-tab" data-tab="chords" id="tab-chords">✨ Chords 🔒</button>
+        <button class="deck-tab" data-tab="seq" id="tab-seq">🔁 Loop 🔒</button>
+        <div class="octave-wrap">
+          <button id="oct-down" class="btn btn-tiny">−</button>
+          <span>Oct <strong id="oct-val">3</strong></span>
+          <button id="oct-up" class="btn btn-tiny">+</button>
+        </div>
+      </div>
+      <div class="deck-panel active" id="panel-piano"><div id="piano-keys" class="piano-keys"></div></div>
+      <div class="deck-panel" id="panel-chords">
+        <div id="chords-locked" class="panel-locked">🔒 Unlock <strong>Chord Pads</strong> (50 🪙) for instant one-finger chords!<button class="btn btn-unlock" data-buy="mode_chords">Unlock (50 🪙)</button></div>
+        <div id="chord-pads-grid" class="chord-pads-grid hidden"></div>
+      </div>
+      <div class="deck-panel" id="panel-seq">
+        <div id="seq-locked" class="panel-locked">🔒 Unlock <strong>8-Step Loop Sequencer</strong> (70 🪙) to loop hands-free!<button class="btn btn-unlock" data-buy="mode_seq">Unlock (70 🪙)</button></div>
+        <div id="seq-controls" class="hidden">
+          <div class="seq-top"><button id="seq-play" class="btn btn-primary">▶ Play</button><label>BPM: <strong id="seq-bpm-val">112</strong> <input type="range" id="seq-bpm" min="70" max="160" value="112" style="width:110px;height:18px;vertical-align:middle;" /></label></div>
+          <div id="seq-steps" class="seq-steps"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="tip-sheet" class="tip-sheet hidden">
+    <div class="tip-head"><span class="tip-title" id="tip-title">Control</span><button id="tip-close" class="btn btn-tiny">✕</button></div>
+    <div id="tip-t1"></div>
+    <div id="tip-t2" class="tip-tier2 hidden"></div>
+    <div id="tip-t3" class="tip-tier3 hidden"></div>
+    <div id="tip-footer" class="tip-footer"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="modal-shop" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h2>🛒 Grimble's Shop</h2><div style="display:flex;gap:8px;align-items:center;"><span class="coin-pill">🪙 <span id="shop-coins">20</span></span><button class="btn btn-tiny" data-close="modal-shop">✕</button></div></div>
+      <div class="shop-grimble-box"><span style="font-size:24px;">👺</span><p id="shop-grimble-say" style="margin:0;">"Totally legitimate studio gear — fresh off the truck!"</p></div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-cat="modules">Modules</button>
+        <button class="shop-tab" data-cat="learning">Tips &amp; Scope</button>
+        <button class="shop-tab" data-cat="tools">Modes &amp; WAV</button>
+        <button class="shop-tab" data-cat="skins">5 Skins</button>
+        <button class="shop-tab" data-cat="mythic">📜 Secret</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <div id="modal-quests" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h2>📜 Sound Quests</h2><button class="btn btn-tiny" data-close="modal-quests">✕</button></div>
+      <div id="quests-list" class="quests-list"></div>
+    </div>
+  </div>
+
+  <div id="modal-blueprints" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h2>📜 SUPER SECRET HARDWARE BLUEPRINTS</h2><button class="btn btn-tiny" data-close="modal-blueprints">✕</button></div>
+      <p><strong>CONGRATS, MASTER GOBLIN!</strong> Phase 2 DIY Hardware &amp; Kickstarter Limited Edition preview:</p>
+      <ul>
+        <li><strong>Brain:</strong> Raspberry Pi Zero 2 W / Pi 4 (or Teensy / Daisy Seed for bare-metal Rust DSP)</li>
+        <li><strong>Controls:</strong> 6x Rotary Encoders + 12x Tactile Mechanical Keys</li>
+        <li><strong>Screen:</strong> 3.5" IPS Mini Display running KnobGoblin UI + Oscilloscope</li>
+        <li><strong>Kickstarter Limited Edition:</strong> Hand-built numbered aluminum/walnut synth for backers!</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+/**
+ * KnobGoblin Audio Engine (Web Audio API)
+ * Cleanly separated from UI and game logic so it can later be swapped
+ * for a native Rust/WASM DSP engine in Tauri / Pro builds.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  class SynthEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.filterNode = null;
+      this.driveNode = null;
+      this.delayNode = null;
+      this.delayFeedback = null;
+      this.delayWet = null;
+      this.analyser = null;
+      this.lfoOsc = null;
+      this.lfoGain = null;
+
+      this.activeVoices = new Map(); // midiNote -> voice object
+
+      // Recording state (pure PCM WAV capture)
+      this.isRecording = false;
+      this.recorderNode = null;
+      this.recordedBuffers = [];
+      this.recordedLength = 0;
+
+      // Synth parameters
+      this.params = {
+        waveform: 'sawtooth',
+        detune: 0,
+        masterVolume: 0.45,
+        attack: 0.03,
+        decay: 0.2,
+        sustain: 0.7,
+        release: 0.35,
+        filterEnabled: false,
+        filterCutoff: 2400,
+        filterResonance: 2.5,
+        subEnabled: false,
+        subLevel: 0.0,
+        lfoEnabled: false,
+        lfoRate: 3.5,
+        lfoDepth: 0,
+        fxEnabled: false,
+        driveAmount: 0,
+        delayMix: 0,
+      };
+
+      // MIDI callback
+      this.onMidiNote = null;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return;
+      }
+
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      // Master chain: Voices -> Filter -> Drive -> (Dry + Delay) -> MasterGain -> Analyser -> Destination
+      this.filterNode = this.ctx.createBiquadFilter();
+      this.filterNode.type = 'lowpass';
+      this.filterNode.frequency.value = 20000; // wide open until unlocked
+      this.filterNode.Q.value = 1;
+
+      this.driveNode = this.ctx.createWaveShaper();
+      this.driveNode.curve = this._makeDistortionCurve(0);
+      this.driveNode.oversample = '2x';
+
+      // Simple warm stereo-feel echo/delay
+      this.delayNode = this.ctx.createDelay(1.0);
+      this.delayNode.delayTime.value = 0.28;
+      this.delayFeedback = this.ctx.createGain();
+      this.delayFeedback.gain.value = 0.35;
+      this.delayWet = this.ctx.createGain();
+      this.delayWet.gain.value = 0;
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.params.masterVolume;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 1024;
+      this.analyser.smoothingTimeConstant = 0.82;
+
+      // LFO targeting filter frequency
+      this.lfoOsc = this.ctx.createOscillator();
+      this.lfoOsc.type = 'sine';
+      this.lfoOsc.frequency.value = this.params.lfoRate;
+      this.lfoGain = this.ctx.createGain();
+      this.lfoGain.gain.value = 0;
+      this.lfoOsc.connect(this.lfoGain);
+      this.lfoGain.connect(this.filterNode.frequency);
+      this.lfoOsc.start();
+
+      // Routing
+      this.filterNode.connect(this.driveNode);
+      this.driveNode.connect(this.masterGain);
+
+      // Delay send
+      this.driveNode.connect(this.delayNode);
+      this.delayNode.connect(this.delayFeedback);
+      this.delayFeedback.connect(this.delayNode);
+      this.delayNode.connect(this.delayWet);
+      this.delayWet.connect(this.masterGain);
+
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      this.applyAllParams();
+    }
+
+    midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    setParam(key, value) {
+      this.params[key] = value;
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      switch (key) {
+        case 'masterVolume':
+          this.masterGain.gain.setTargetAtTime(value, now, 0.015);
+          break;
+        case 'filterEnabled':
+        case 'filterCutoff':
+          this.filterNode.frequency.setTargetAtTime(
+            this.params.filterEnabled ? this.params.filterCutoff : 20000,
+            now,
+            0.02
+          );
+          break;
+        case 'filterResonance':
+          this.filterNode.Q.setTargetAtTime(
+            this.params.filterEnabled ? value : 1,
+            now,
+            0.02
+          );
+          break;
+        case 'lfoRate':
+          this.lfoOsc.frequency.setTargetAtTime(value, now, 0.02);
+          break;
+        case 'lfoEnabled':
+        case 'lfoDepth':
+          this.lfoGain.gain.setTargetAtTime(
+            this.params.lfoEnabled ? this.params.lfoDepth : 0,
+            now,
+            0.02
+          );
+          break;
+        case 'fxEnabled':
+        case 'driveAmount':
+          this.driveNode.curve = this._makeDistortionCurve(
+            this.params.fxEnabled ? this.params.driveAmount : 0
+          );
+          break;
+        case 'delayMix':
+          this.delayWet.gain.setTargetAtTime(
+            this.params.fxEnabled ? value : 0,
+            now,
+            0.02
+          );
+          break;
+        case 'waveform':
+          this.activeVoices.forEach((v) => {
+            v.osc.type = value;
+          });
+          break;
+        case 'detune':
+          this.activeVoices.forEach((v) => {
+            v.osc.detune.setTargetAtTime(value, now, 0.02);
+            if (v.osc2) v.osc2.detune.setTargetAtTime(-value, now, 0.02);
+          });
+          break;
+        case 'subEnabled':
+        case 'subLevel':
+          this.activeVoices.forEach((v) => {
+            if (v.subGain) {
+              v.subGain.gain.setTargetAtTime(
+                this.params.subEnabled ? this.params.subLevel * 0.55 : 0,
+                now,
+                0.02
+              );
+            }
+          });
+          break;
+      }
+    }
+
+    applyAllParams() {
+      Object.keys(this.params).forEach((k) => this.setParam(k, this.params[k]));
+    }
+
+    noteOn(midiNote, velocity = 0.85) {
+      this.init();
+      if (this.activeVoices.has(midiNote)) {
+        this.noteOff(midiNote, true);
+      }
+
+      const now = this.ctx.currentTime;
+      const freq = this.midiToFreq(midiNote);
+
+      const voiceGain = this.ctx.createGain();
+      voiceGain.gain.setValueAtTime(0.0001, now);
+
+      // Main oscillator
+      const osc = this.ctx.createOscillator();
+      osc.type = this.params.waveform;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(this.params.detune, now);
+
+      // Subtle second detuned voice when detune > 2 for instant supersaw/warmth
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = this.params.waveform;
+      osc2.frequency.setValueAtTime(freq, now);
+      osc2.detune.setValueAtTime(-this.params.detune, now);
+      const osc2Gain = this.ctx.createGain();
+      osc2Gain.gain.value = this.params.detune > 1 ? 0.5 : 0.0;
+
+      // Sub-oscillator (-1 octave sine/triangle hybrid)
+      const subOsc = this.ctx.createOscillator();
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(freq / 2, now);
+      const subGain = this.ctx.createGain();
+      subGain.gain.value = this.params.subEnabled ? this.params.subLevel * 0.55 : 0;
+
+      osc.connect(voiceGain);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(voiceGain);
+      subOsc.connect(subGain);
+      subGain.connect(voiceGain);
+      voiceGain.connect(this.filterNode);
+
+      // ADSR envelope
+      const attack = Math.max(0.005, this.params.attack);
+      const decay = Math.max(0.02, this.params.decay);
+      const sustain = Math.max(0.01, this.params.sustain) * velocity * 0.45;
+      const peak = velocity * 0.45;
+
+      voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
+      voiceGain.gain.exponentialRampToValueAtTime(
+        Math.max(0.001, sustain),
+        now + attack + decay
+      );
+
+      osc.start(now);
+      osc2.start(now);
+      subOsc.start(now);
+
+      this.activeVoices.set(midiNote, {
+        osc,
+        osc2,
+        subOsc,
+        subGain,
+        voiceGain,
+      });
+    }
+
+    noteOff(midiNote, immediate = false) {
+      if (!this.ctx) return;
+      const voice = this.activeVoices.get(midiNote);
+      if (!voice) return;
+      this.activeVoices.delete(midiNote);
+
+      const now = this.ctx.currentTime;
+      const release = immediate ? 0.02 : Math.max(0.02, this.params.release);
+
+      voice.voiceGain.gain.cancelScheduledValues(now);
+      voice.voiceGain.gain.setValueAtTime(
+        Math.max(0.0001, voice.voiceGain.gain.value),
+        now
+      );
+      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + release);
+
+      const stopAt = now + release + 0.03;
+      try {
+        voice.osc.stop(stopAt);
+        voice.osc2.stop(stopAt);
+        voice.subOsc.stop(stopAt);
+      } catch (_) {}
+    }
+
+    allNotesOff() {
+      Array.from(this.activeVoices.keys()).forEach((n) => this.noteOff(n, true));
+    }
+
+    /**
+     * Comical bootleg tape-chew / tape-stop scam sound effect!
+     */
+    playTapeScamEffect() {
+      this.init();
+      const now = this.ctx.currentTime;
+
+      // Pitch-drooping tape motor whine
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(290, now + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.85);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.92);
+
+      // Crackle/chew noise burst
+      const bufSize = this.ctx.sampleRate * 0.45;
+      const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (i % 900 < 300 ? 0.6 : 0.12);
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const noiseFilter = this.ctx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 1100;
+      const noiseGain = this.ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.28, now + 0.15);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(this.ctx.destination);
+      noise.start(now + 0.15);
+    }
+
+    /**
+     * Cute RPG coin / level-up chime
+     */
+    playCoinChime(isLevelUp = false) {
+      this.init();
+      const now = this.ctx.currentTime;
+      const notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [880, 1318.5];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+        g.gain.setValueAtTime(0.14, now + idx * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.18);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now + idx * 0.075);
+        osc.stop(now + idx * 0.075 + 0.2);
+      });
+    }
+
+    /**
+     * Real Studio WAV Recorder (pure PCM capture -> downloadable .wav Blob)
+     */
+    startRecording() {
+      this.init();
+      if (this.isRecording) return;
+      this.recordedBuffers = [];
+      this.recordedLength = 0;
+      this.isRecording = true;
+
+      // ScriptProcessorNode is universally supported even over file:// without external worklet files
+      this.recorderNode = this.ctx.createScriptProcessor(4096, 1, 1);
+      this.recorderNode.onaudioprocess = (e) => {
+        if (!this.isRecording) return;
+        const input = e.inputBuffer.getChannelData(0);
+        this.recordedBuffers.push(new Float32Array(input));
+        this.recordedLength += input.length;
+      };
+      this.masterGain.connect(this.recorderNode);
+      this.recorderNode.connect(this.ctx.destination);
+    }
+
+    stopRecording() {
+      if (!this.isRecording) return null;
+      this.isRecording = false;
+      if (this.recorderNode) {
+        try {
+          this.masterGain.disconnect(this.recorderNode);
+          this.recorderNode.disconnect();
+        } catch (_) {}
+        this.recorderNode = null;
+      }
+      if (this.recordedLength === 0) return null;
+      return this._encodeWAV(this.recordedBuffers, this.recordedLength, this.ctx.sampleRate);
+    }
+
+    _encodeWAV(buffers, totalLength, sampleRate) {
+      const merged = new Float32Array(totalLength);
+      let offset = 0;
+      for (const b of buffers) {
+        merged.set(b, offset);
+        offset += b.length;
+      }
+
+      const buffer = new ArrayBuffer(44 + merged.length * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (pos, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + merged.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, merged.length * 2, true);
+
+      let idx = 44;
+      for (let i = 0; i < merged.length; i++) {
+        const s = Math.max(-1, Math.min(1, merged[i]));
+        view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        idx += 2;
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    _makeDistortionCurve(amount) {
+      const k = amount * 60;
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
+
+    /**
+     * Optional Web MIDI API auto-connect
+     */
+    initMIDI(onStatus) {
+      if (!navigator.requestMIDIAccess) {
+        if (onStatus) onStatus('Web MIDI not supported in this browser');
+        return;
+      }
+      navigator.requestMIDIAccess().then(
+        (access) => {
+          const bindInputs = () => {
+            let count = 0;
+            access.inputs.forEach((input) => {
+              count++;
+              input.onmidimessage = (msg) => {
+                const [cmd, note, vel] = msg.data;
+                if (cmd === 144 && vel > 0) {
+                  if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
+                } else if (cmd === 128 || (cmd === 144 && vel === 0)) {
+                  if (this.onMidiNote) this.onMidiNote('off', note, 0);
+                }
+              };
+            });
+            if (onStatus) {
+              onStatus(count > 0 ? `MIDI Connected (${count} device${count > 1 ? 's' : ''})` : 'No USB MIDI device detected');
+            }
+          };
+          bindInputs();
+          access.onstatechange = bindInputs;
+        },
+        () => {
+          if (onStatus) onStatus('MIDI permission denied');
+        }
+      );
+    }
+  }
+
+  KG.SynthEngine = SynthEngine;
+})(window);
+
+/**
+ * KnobGoblin Game Data
+ * - Tiered tooltips (Tier 1: ELI5, Tier 2: Try This!, Tier 3: Nerdy Studio Specs)
+ * - Grimble's Shady Synth Shop catalog (modules, tooltips, visuals, modes, 5 skins, mythic blueprints)
+ * - Sound Quests & Explained Presets
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  KG.TOOLTIPS = {
+    waveform: {
+      title: 'Wave Shape (Oscillator)',
+      signal: 'osc',
+      tier1: 'The raw flavor of your sound! Sine is smooth like a flute, Saw is buzzy like a laser, Square sounds like retro video games.',
+      tier2: 'Try holding a low note and clicking between Sine, Triangle, Sawtooth, and Square to hear how bright or smooth each one feels.',
+      tier3: 'Oscillator 1 generates periodic waveforms with different harmonic series: Sine (fundamental only), Triangle (odd harmonics, soft rolloff), Square (strong odd harmonics), Sawtooth (all integer harmonics — ideal for subtractive filtering).',
+    },
+    detune: {
+      title: 'Supersaw Spread (Detune)',
+      signal: 'osc',
+      tier1: 'Splits your note into two slightly mismatched twins so the sound gets wide, thick, and dreamy.',
+      tier2: 'Switch to Sawtooth, turn this up to ~18, and play a chord — instant Synthwave / EDM supersaw!',
+      tier3: 'Applies symmetrical +/- pitch offset in cents across dual oscillator voices, creating chorus-like phase beating and perceived stereo/harmonic thickness.',
+    },
+    masterVolume: {
+      title: 'Master Volume',
+      signal: 'out',
+      tier1: 'How loud the whole synth shouts at your speakers.',
+      tier2: 'If you crank Sub-Bass or Warm Drive, nudge this down slightly so everything stays punchy without clipping.',
+      tier3: 'Final output GainNode attenuation stage before the AnalyserNode and DAC output.',
+    },
+    attack: {
+      title: 'Attack (Fade-In)',
+      signal: 'env',
+      tier1: 'How fast a note wakes up when you press a key — left is an instant drum-like snap, right is a slow dreamy swell.',
+      tier2: 'Turn Attack up past 0.4s and hold 3 keys together to turn any buzzy lead into a lush Lo-Fi pad.',
+      tier3: 'ADSR Attack time (seconds) controlling the linear ramp from 0.0001 to peak voice amplitude upon NoteOn.',
+    },
+    decay: {
+      title: 'Decay (Drop-Off)',
+      signal: 'env',
+      tier1: 'After the initial pop, how fast the volume settles down to its cruising level.',
+      tier2: 'Set Sustain low and Decay around 0.25s for snappy House/Trap plucks!',
+      tier3: 'ADSR Decay time (seconds) for the exponential ramp from peak gain down to the Sustain level.',
+    },
+    sustain: {
+      title: 'Sustain (Hold Level)',
+      signal: 'env',
+      tier1: 'How loud the note stays for as long as you keep your finger glued to the key.',
+      tier2: 'Drop Sustain near 0 for percussive plucks, or push it to 1.0 for organ-like sustained leads.',
+      tier3: 'ADSR Sustain amplitude ratio (0.0 to 1.0 of peak velocity gain) held until NoteOff.',
+    },
+    release: {
+      title: 'Release (Fade-Out Tail)',
+      signal: 'env',
+      tier1: 'How long the note lingers in the air after you let go of the key.',
+      tier2: 'Raise Release to ~0.8s on a soft Triangle wave for cozy lo-fi electric-piano vibes.',
+      tier3: 'ADSR Release time (seconds) for exponential decay to silence triggered on NoteOff.',
+    },
+    filterCutoff: {
+      title: 'Filter Cutoff',
+      signal: 'filter',
+      tier1: 'Like putting a cozy blanket over a speaker — turn left for warm & muffled, right for bright & sharp.',
+      tier2: 'Hold a chord (or start the Step Sequencer) and slowly sweep this knob left-to-right. That classic EDM build-up sound is literally this knob!',
+      tier3: '12dB/oct Low-Pass BiquadFilter cutoff frequency (120 Hz – 12,000 Hz). Attenuates harmonic overtones above the cutoff point.',
+    },
+    filterResonance: {
+      title: 'Filter Resonance (Spice)',
+      signal: 'filter',
+      tier1: 'Adds a juicy, whistly "zing" right at the edge where the blanket starts muffling the sound.',
+      tier2: 'Push Resonance to ~8 and sweep Cutoff slowly — hello classic acid/synthwave squelch!',
+      tier3: 'Filter Q factor (0.5 – 18). Boosts frequencies narrowly centered around the cutoff frequency, approaching self-oscillation at high values.',
+    },
+    subLevel: {
+      title: 'Sub-Bass Weight',
+      signal: 'sub',
+      tier1: 'Sneaks a deep, booming bass twin one octave lower underneath every note you play.',
+      tier2: 'Play low notes (A, S, D on your keyboard) and slide this past 60% to feel instant Trap/House low-end.',
+      tier3: 'Dedicated sine-wave sub-oscillator tuned to f/2 (-12 semitones), summed pre-filter for clean fundamental low-end weight.',
+    },
+    lfoRate: {
+      title: 'Wobble Speed (LFO Rate)',
+      signal: 'lfo',
+      tier1: 'An invisible robot hand that twists the Filter Cutoff back and forth for you — this sets how fast it wiggles.',
+      tier2: 'Turn Wobble Depth up first, then sweep Speed from slow breathing (0.5 Hz) to wild dubstep wobble (8+ Hz)!',
+      tier3: 'Low-Frequency Oscillator frequency (0.2 Hz – 14 Hz) modulating the BiquadFilter frequency parameter.',
+    },
+    lfoDepth: {
+      title: 'Wobble Amount (LFO Depth)',
+      signal: 'lfo',
+      tier1: 'How far the invisible robot hand turns the filter knob. Zero = sleeping robot, High = big pulsing wobble.',
+      tier2: 'Set Cutoff to ~1200 Hz and Depth to ~800 for a hypnotic synthwave pulse.',
+      tier3: 'Modulation gain (in Hz) applied from the LFO oscillator into the filter frequency AudioParam.',
+    },
+    driveAmount: {
+      title: 'Warm Drive (Crunch)',
+      signal: 'fx',
+      tier1: 'Toasts your sound like warm vintage speakers — a little adds cozy grit, a lot goes full rock-n-roll.',
+      tier2: 'Add 25% Drive with a low-cutoff Sawtooth bass for rich analog warmth.',
+      tier3: 'Soft-clipping WaveShaperNode nonlinear transfer curve with 2x oversampling, adding warm odd/even harmonic saturation.',
+    },
+    delayMix: {
+      title: 'Space Echo (Delay)',
+      signal: 'fx',
+      tier1: 'Bounces your notes off imaginary canyon walls so melodies feel huge and dreamy.',
+      tier2: 'Turn Echo to 40%, shorten Attack/Decay to a pluck, and tap a few notes on the Chord Pads!',
+      tier3: 'Feedback delay line (280ms delayTime, 35% feedback) blended via a parallel wet GainNode.',
+    },
+    recorder: {
+      title: 'Tape Recorder',
+      signal: 'out',
+      tier1: 'Records whatever you jam so you can save it! (Wait... why does this free deck look taped together?)',
+      tier2: 'Hit Record and play a quick riff — if you upgraded to the Real Studio Recorder, it downloads a crisp .wav file!',
+      tier3: 'Captures raw 16-bit mono PCM audio frames directly from the master bus and encodes a standard RIFF/WAVE file in-browser.',
+    },
+  };
+
+  KG.SHOP_ITEMS = [
+    // --- SYNTH MODULES ---
+    {
+      id: 'mod_filter',
+      category: 'modules',
+      name: 'Blanket Filter (Low-Pass)',
+      price: 35,
+      icon: '🎛️',
+      desc: 'Unlocks Filter Cutoff & Resonance — the #1 secret to warm lo-fi and EDM sweeps.',
+      grimble: '"Fresh off the truck! Makes any harsh buzz sound like buttered toast."',
+    },
+    {
+      id: 'mod_sub',
+      category: 'modules',
+      name: 'Sub-Bass Thumper',
+      price: 55,
+      icon: '🔊',
+      desc: 'Adds a deep -1 octave bass twin underneath every note for heavy House & Trap.',
+      grimble: '"Careful, kid — crank this too high and your neighbor\'s goldfish will start raving."',
+    },
+    {
+      id: 'mod_lfo',
+      category: 'modules',
+      name: 'Robot Wobble (LFO)',
+      price: 80,
+      icon: '🤖',
+      desc: 'Automatically wiggles your filter for pulsing pads and EDM wobbles.',
+      grimble: '"Why twist knobs yourself when a tiny goblin robot can do it for ya?"',
+    },
+    {
+      id: 'mod_fx',
+      category: 'modules',
+      name: 'Warm Drive & Space Echo',
+      price: 110,
+      icon: '✨',
+      desc: 'Unlocks vintage saturation Drive + dreamy canyon Echo delay.',
+      grimble: '"Instant vibe sauce. Makes even one-finger playing sound like a movie soundtrack."',
+    },
+
+    // --- TOOLTIPS & LEARNING ---
+    {
+      id: 'tip_tier2',
+      category: 'learning',
+      name: 'Tooltip Upgrade Lv.2: "Try This!"',
+      price: 40,
+      icon: '💡',
+      desc: 'Every mouseover popup now includes a playful hands-on mini-experiment.',
+      grimble: '"Tired of guessing? I scribbled my secret recipes on the back of every sticker."',
+    },
+    {
+      id: 'tip_tier3',
+      category: 'learning',
+      name: 'Tooltip Upgrade Lv.3: Nerdy Specs',
+      price: 95,
+      icon: '🧠',
+      desc: 'Unlocks real studio terminology (Hz, Q factor, harmonics, ADSR) inside every popup.',
+      grimble: '"Ooh, look at Professor Audio over here! Real studio lingo unlocked."',
+    },
+    {
+      id: 'vis_scope',
+      category: 'learning',
+      name: 'Live Oscilloscope',
+      price: 45,
+      icon: '📈',
+      desc: 'Watch your sound wave literally morph and dance in real time as you turn knobs.',
+      grimble: '"Seeing the wiggle makes the wiggle make sense. Trust the goblin."',
+    },
+    {
+      id: 'vis_flow',
+      category: 'learning',
+      name: 'Signal-Flow Highlighter',
+      price: 50,
+      icon: '⚡',
+      desc: 'Hovering any knob lights up the exact path sound travels through your synth.',
+      grimble: '"Follow the glowing wires, kid — that\'s how real studio wizards think."',
+    },
+    {
+      id: 'tool_presets',
+      category: 'learning',
+      name: 'Explained Presets Pack',
+      price: 65,
+      icon: '📚',
+      desc: 'Unlocks starter presets (Lo-Fi Pad, House Bass, Supersaw Lead) with plain-English breakdowns.',
+      grimble: '"Four certified bangers — plus a cheat sheet explaining WHY they slap."',
+    },
+    {
+      id: 'tool_random',
+      category: 'learning',
+      name: '"Surprise Me" Randomizer',
+      price: 75,
+      icon: '🎲',
+      desc: 'Generates a fresh sound with one click and tells you what it tweaked.',
+      grimble: '"Happy accidents are how half of electronic music was invented!"',
+    },
+
+    // --- INPUT & SAVING ---
+    {
+      id: 'mode_chords',
+      category: 'tools',
+      name: 'Scale-Lock Chord Pads',
+      price: 50,
+      icon: '🎹',
+      desc: 'One-finger musical chords in C Minor — literally impossible to hit a wrong note!',
+      grimble: '"Instant songwriter mode. Press any pad and pretend you took 10 years of piano."',
+    },
+    {
+      id: 'mode_seq',
+      category: 'tools',
+      name: '8-Step Loop Sequencer',
+      price: 70,
+      icon: '🔁',
+      desc: 'Loops a melody hands-free so you can twist knobs with both hands and hear the magic.',
+      grimble: '"Press Play, grab the filter knob, and boom — you\'re a live DJ."',
+    },
+    {
+      id: 'real_recorder',
+      category: 'tools',
+      name: 'Real Studio WAV Recorder',
+      price: 60,
+      icon: '🎙️',
+      desc: 'Replaces the busted bootleg deck with a legit recorder that exports real .wav files!',
+      grimble: '"NOW we\'re talking! Genuine studio quality — zero tape-chewing guaranteed.*"',
+    },
+    {
+      id: 'tool_save_presets',
+      category: 'tools',
+      name: 'Personal Preset Vault',
+      price: 85,
+      icon: '💾',
+      desc: 'Name, save, and reload your own custom synth patches right in your browser.',
+      grimble: '"Never lose a magical 2am sound ever again."',
+    },
+
+    // --- SKINS (ALL 5 VIBES) ---
+    {
+      id: 'skin_playful',
+      category: 'skins',
+      name: 'Playful Toy-Lab (OP-1)',
+      price: 0,
+      icon: '🎨',
+      desc: 'Clean, bright, minimalist toy-synth vibe. (Default)',
+      skinKey: 'playful',
+      grimble: '"Your starter coat of paint — crisp and friendly!"',
+    },
+    {
+      id: 'skin_studio',
+      category: 'skins',
+      name: 'Sleek Modern Studio',
+      price: 45,
+      icon: '🖤',
+      desc: 'Matte dark studio faceplate with crisp glowing cyan LEDs.',
+      skinKey: 'studio',
+      grimble: '"Makes your bedroom feel like a million-dollar mastering studio."',
+    },
+    {
+      id: 'skin_vintage',
+      category: 'skins',
+      name: 'Vintage Analog Wood',
+      price: 75,
+      icon: '🪵',
+      desc: 'Warm walnut wood panels, brushed brass accents, and retro hardware charm.',
+      skinKey: 'vintage',
+      grimble: '"Smells faintly of 1978 and warm vacuum tubes."',
+    },
+    {
+      id: 'skin_cyberpunk',
+      category: 'skins',
+      name: 'Cyberpunk Neon Grid',
+      price: 90,
+      icon: '🌆',
+      desc: 'Glowing magenta & electric cyan synthwave arcade aesthetic.',
+      skinKey: 'cyberpunk',
+      grimble: '"Put on your sunglasses indoors, synthrunner."',
+    },
+    {
+      id: 'skin_pixel',
+      category: 'skins',
+      name: 'Cozy Pixel Indie Game',
+      price: 110,
+      icon: '👾',
+      desc: 'Chunky retro RPG borders and nostalgic handheld charm.',
+      skinKey: 'pixel',
+      grimble: '"Press Start to drop a chiptune-fueled bassline!"',
+    },
+
+    // --- END-GAME MYTHIC ---
+    {
+      id: 'mythic_blueprints',
+      category: 'mythic',
+      name: 'SUPER SECRET HARDWARE BLUEPRINTS',
+      price: 500,
+      icon: '📜',
+      desc: 'The ultimate KnobGoblin unlock! Reveals the Phase 2 DIY Hardware Synth & Kickstarter Limited Edition roadmap.',
+      grimble: '"WHOA! You actually saved up 500 coins?! Okay kid... step into the back room. Here\'s how we build the REAL physical KnobGoblin."',
+    },
+  ];
+
+  KG.QUESTS = [
+    {
+      id: 'q_first_notes',
+      title: 'First Noise',
+      desc: 'Play 5 notes on the keyboard or piano.',
+      reward: 30,
+      xp: 25,
+      target: 5,
+    },
+    {
+      id: 'q_hover_curious',
+      title: 'Curious Goblin',
+      desc: 'Hover over 4 different controls to read their popups.',
+      reward: 35,
+      xp: 25,
+      target: 4,
+    },
+    {
+      id: 'q_bootleg_scam',
+      title: 'Test the "Free" Tape Deck',
+      desc: 'Hit Record on the FREE Tape Deck and hold on for 4 seconds...',
+      reward: 65,
+      xp: 40,
+      target: 1,
+    },
+    {
+      id: 'q_filter_sweep',
+      title: 'Blanket Over the Speaker',
+      desc: 'Unlock the Filter and sweep Cutoff below 650 Hz while playing.',
+      reward: 60,
+      xp: 40,
+      target: 1,
+    },
+    {
+      id: 'q_sub_rumble',
+      title: 'Sub-Bass Rumble',
+      desc: 'Unlock Sub-Bass and push Weight above 50%.',
+      reward: 75,
+      xp: 50,
+      target: 1,
+    },
+    {
+      id: 'q_wobble',
+      title: 'Wobble Wizard',
+      desc: 'Unlock Robot Wobble (LFO) and turn Depth above 400.',
+      reward: 90,
+      xp: 60,
+      target: 1,
+    },
+    {
+      id: 'q_seq_jam',
+      title: 'Hands-Free Producer',
+      desc: 'Unlock the Step Sequencer, press Play, and tweak any knob while it loops.',
+      reward: 110,
+      xp: 80,
+      target: 1,
+    },
+  ];
+
+  KG.EXPLAINED_PRESETS = [
+    {
+      name: 'Cozy Lo-Fi Pad',
+      why: 'Slow Attack + warm low Filter Cutoff + a touch of Detune and Echo turns a sharp wave into a dreamy blanket.',
+      params: {
+        waveform: 'triangle',
+        detune: 14,
+        attack: 0.38,
+        decay: 0.35,
+        sustain: 0.8,
+        release: 0.85,
+        filterCutoff: 950,
+        filterResonance: 2.2,
+        subLevel: 0.25,
+        lfoRate: 1.2,
+        lfoDepth: 120,
+        driveAmount: 0.15,
+        delayMix: 0.35,
+      },
+    },
+    {
+      name: 'Punchy House Bass',
+      why: 'Sawtooth + heavy Sub-Bass + snappy short Decay + medium-low Filter Cutoff gives that tight club bounce.',
+      params: {
+        waveform: 'sawtooth',
+        detune: 5,
+        attack: 0.01,
+        decay: 0.22,
+        sustain: 0.35,
+        release: 0.18,
+        filterCutoff: 620,
+        filterResonance: 4.8,
+        subLevel: 0.78,
+        lfoRate: 2.0,
+        lfoDepth: 0,
+        driveAmount: 0.32,
+        delayMix: 0.05,
+      },
+    },
+    {
+      name: 'EDM Supersaw Lead',
+      why: 'Wide Detune splits the Sawtooth into huge stereo-like twins, while bright Cutoff & Echo make it soar.',
+      params: {
+        waveform: 'sawtooth',
+        detune: 24,
+        attack: 0.02,
+        decay: 0.25,
+        sustain: 0.85,
+        release: 0.45,
+        filterCutoff: 6800,
+        filterResonance: 2.0,
+        subLevel: 0.2,
+        lfoRate: 4.5,
+        lfoDepth: 80,
+        driveAmount: 0.2,
+        delayMix: 0.32,
+      },
+    },
+    {
+      name: 'Synthwave Wobble',
+      why: 'High Filter Resonance + medium Robot Wobble (LFO) makes the sound breathe and pulse automatically.',
+      params: {
+        waveform: 'square',
+        detune: 10,
+        attack: 0.04,
+        decay: 0.3,
+        sustain: 0.75,
+        release: 0.5,
+        filterCutoff: 1300,
+        filterResonance: 7.5,
+        subLevel: 0.45,
+        lfoRate: 4.2,
+        lfoDepth: 780,
+        driveAmount: 0.25,
+        delayMix: 0.28,
+      },
+    },
+  ];
+
+  KG.CHORD_PADS = [
+    { name: 'Cm7', label: 'Moody Lo-Fi', notes: [48, 51, 55, 58] },
+    { name: 'Abmaj7', label: 'Dreamy Drift', notes: [44, 48, 51, 55] },
+    { name: 'EbMaj7', label: 'Warm Sunset', notes: [51, 55, 58, 62] },
+    { name: 'Fm7', label: 'Late Night', notes: [53, 56, 60, 63] },
+    { name: 'Gm7', label: 'Retro Pulse', notes: [55, 58, 62, 65] },
+    { name: 'Bb6', label: 'Lift Off', notes: [46, 50, 53, 55] },
+  ];
+
+  KG.GRIMBLE_LINES = {
+    welcome: '"Psst! Welcome to KnobGoblin! Play some notes, hover over knobs to learn \'em, and bring me Synth Coins for the good stuff."',
+    scamConfess: '"BWAHAHAHA! Hey, the sticker said FREE, not WORKING! Look, no refunds — here\'s 65 pity coins. Go buy my Real Studio WAV Recorder in the shop!"',
+    broke: '"Nice try, pal! Go jam some notes or finish a Sound Quest — Grimble doesn\'t take IOUs!"',
+    freeJamOn: '"Free-Jam Mode ON! Everything\'s unlocked so you can test the whole toybox. Turn it off anytime to keep playing the RPG!"',
+    freeJamOff: '"Back to RPG Mode! Earn those coins the goblin way!"',
+  };
+})(window);
+
+/**
+ * KnobGoblin Game State & Progression Manager
+ * Persists coins, XP, unlocks, quests, active skin, and custom presets in localStorage.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const STORAGE_KEY = 'knobgoblin_save_v01';
+
+  const DEFAULT_STATE = {
+    coins: 20,
+    xp: 0,
+    level: 1,
+    owned: ['skin_playful'],
+    activeSkin: 'playful',
+    freeJam: false,
+    scamTriggered: false,
+    discoveredTooltips: [],
+    notesPlayed: 0,
+    questProgress: {},
+    completedQuests: [],
+    customPresets: [],
+  };
+
+  class GameState {
+    constructor() {
+      this.state = this._load();
+      this.listeners = [];
+    }
+
+    _load() {
+      try {
+        const raw = global.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    save() {
+      try {
+        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      } catch (_) {}
+      this.listeners.forEach((fn) => fn(this.state));
+    }
+
+    subscribe(fn) {
+      this.listeners.push(fn);
+    }
+
+    reset() {
+      this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      this.save();
+    }
+
+    has(itemId) {
+      if (this.state.freeJam && itemId !== 'mythic_blueprints') return true;
+      return this.state.owned.includes(itemId);
+    }
+
+    isOwnedRaw(itemId) {
+      return this.state.owned.includes(itemId);
+    }
+
+    addRewards(coins, xp = 0) {
+      let leveledUp = false;
+      this.state.coins += coins;
+      this.state.xp += xp;
+      const needed = this.state.level * 100;
+      if (this.state.xp >= needed) {
+        this.state.xp -= needed;
+        this.state.level += 1;
+        this.state.coins += 25; // level-up bonus!
+        leveledUp = true;
+      }
+      this.save();
+      return { leveledUp, level: this.state.level };
+    }
+
+    buyItem(itemId) {
+      const item = KG.SHOP_ITEMS.find((i) => i.id === itemId);
+      if (!item) return { ok: false, reason: 'missing' };
+      if (this.isOwnedRaw(itemId)) {
+        if (item.skinKey) {
+          this.state.activeSkin = item.skinKey;
+          this.save();
+        }
+        return { ok: true, alreadyOwned: true, item };
+      }
+      if (this.state.coins < item.price) {
+        return { ok: false, reason: 'broke', item };
+      }
+      this.state.coins -= item.price;
+      this.state.owned.push(itemId);
+      if (item.skinKey) {
+        this.state.activeSkin = item.skinKey;
+      }
+      this.save();
+      return { ok: true, item };
+    }
+
+    setSkin(skinKey) {
+      this.state.activeSkin = skinKey;
+      this.save();
+    }
+
+    toggleFreeJam() {
+      this.state.freeJam = !this.state.freeJam;
+      this.save();
+      return this.state.freeJam;
+    }
+
+    recordTooltipHover(controlKey) {
+      if (!this.state.discoveredTooltips.includes(controlKey)) {
+        this.state.discoveredTooltips.push(controlKey);
+        this.addRewards(3, 5);
+        return this.advanceQuest('q_hover_curious', this.state.discoveredTooltips.length);
+      }
+      return null;
+    }
+
+    recordNotePlayed() {
+      this.state.notesPlayed += 1;
+      // Earn 1 coin every 3 notes played so jamming always feels rewarding
+      if (this.state.notesPlayed % 3 === 0) {
+        this.addRewards(2, 3);
+      } else {
+        this.save();
+      }
+      return this.advanceQuest('q_first_notes', this.state.notesPlayed);
+    }
+
+    advanceQuest(questId, value) {
+      if (this.state.completedQuests.includes(questId)) return null;
+      const q = KG.QUESTS.find((x) => x.id === questId);
+      if (!q) return null;
+      this.state.questProgress[questId] = Math.min(q.target, Math.max(this.state.questProgress[questId] || 0, value));
+      if (this.state.questProgress[questId] >= q.target) {
+        this.state.completedQuests.push(questId);
+        const res = this.addRewards(q.reward, q.xp);
+        return { completed: q, leveledUp: res.leveledUp };
+      }
+      this.save();
+      return null;
+    }
+
+    saveCustomPreset(name, params) {
+      this.state.customPresets.push({
+        id: 'cp_' + Date.now(),
+        name: name.trim() || 'My Patch',
+        params: JSON.parse(JSON.stringify(params)),
+      });
+      this.save();
+    }
+  }
+
+  KG.GameState = GameState;
+})(window);
+
+/**
+ * KnobGoblin Mobile & Tablet UI Controller (Samsung S24+ & Galaxy Tab)
+ * Features multi-touch pointer keys/chords, tap-to-explain (?) tooltips + hover support.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = global.KnobGoblin;
+  const synth = new KG.SynthEngine();
+  const game = new KG.GameState();
+
+  const KEYS = [
+    { key: 'a', offset: 0, label: 'C', black: false },
+    { key: 'w', offset: 1, label: 'C#', black: true },
+    { key: 's', offset: 2, label: 'D', black: false },
+    { key: 'e', offset: 3, label: 'D#', black: true },
+    { key: 'd', offset: 4, label: 'E', black: false },
+    { key: 'f', offset: 5, label: 'F', black: false },
+    { key: 't', offset: 6, label: 'F#', black: true },
+    { key: 'g', offset: 7, label: 'G', black: false },
+    { key: 'y', offset: 8, label: 'G#', black: true },
+    { key: 'h', offset: 9, label: 'A', black: false },
+    { key: 'u', offset: 10, label: 'A#', black: true },
+    { key: 'j', offset: 11, label: 'B', black: false },
+    { key: 'k', offset: 12, label: 'C+', black: false },
+  ];
+
+  let baseOctave = 3;
+  const activePointers = new Map(); // pointerId -> { midi, el }
+  const heldPCKeys = new Set();
+  let activeShopCategory = 'modules';
+
+  let tapeTimerId = null;
+  let tapeStartTime = 0;
+  let bootlegBroken = false;
+
+  const seqPattern = [
+    { on: true, note: 48, label: 'C3' },
+    { on: false, note: 51, label: 'Eb3' },
+    { on: true, note: 55, label: 'G3' },
+    { on: true, note: 51, label: 'Eb3' },
+    { on: true, note: 58, label: 'Bb3' },
+    { on: false, note: 55, label: 'G3' },
+    { on: true, note: 53, label: 'F3' },
+    { on: true, note: 51, label: 'Eb3' },
+  ];
+  let seqRunning = false;
+  let seqTimer = null;
+  let seqIndex = 0;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.add('hidden'), 3000);
+  }
+
+  function setGrimble(line) {
+    $('grimble-quote').textContent = line;
+  }
+
+  function handleQuestResult(res) {
+    if (!res || !res.completed) return;
+    synth.playCoinChime(res.leveledUp);
+    showToast(`★ ${res.completed.title} Complete! (+${res.completed.reward} 🪙)`);
+    setGrimble(`"Boom! '${res.completed.title}' done! Take ${res.completed.reward} Synth Coins!"`);
+  }
+
+  function syncUI() {
+    const s = game.state;
+    document.documentElement.setAttribute('data-skin', s.activeSkin || 'playful');
+    $('hud-coins').textContent = s.coins;
+    $('shop-coins').textContent = s.coins;
+    $('hud-level').textContent = `Lv.${s.level}`;
+    $('hud-xp-fill').style.width = `${Math.min(100, Math.round((s.xp / (s.level * 100)) * 100))}%`;
+
+    const fj = $('btn-freejam');
+    fj.textContent = s.freeJam ? '🔓 Jam: ON' : '🔓 Jam: OFF';
+    fj.classList.toggle('active-on', s.freeJam);
+
+    document.querySelectorAll('.unlockable').forEach((el) => {
+      el.classList.toggle('unlocked', game.has(el.getAttribute('data-requires')));
+    });
+
+    synth.setParam('filterEnabled', game.has('mod_filter'));
+    synth.setParam('subEnabled', game.has('mod_sub'));
+    synth.setParam('lfoEnabled', game.has('mod_lfo'));
+    synth.setParam('fxEnabled', game.has('mod_fx'));
+
+    const hasChords = game.has('mode_chords');
+    $('tab-chords').textContent = hasChords ? '✨ Chords' : '✨ Chords 🔒';
+    $('chords-locked').classList.toggle('hidden', hasChords);
+    $('chord-pads-grid').classList.toggle('hidden', !hasChords);
+
+    const hasSeq = game.has('mode_seq');
+    $('tab-seq').textContent = hasSeq ? '🔁 Loop' : '🔁 Loop 🔒';
+    $('seq-locked').classList.toggle('hidden', hasSeq);
+    $('seq-controls').classList.toggle('hidden', !hasSeq);
+
+    $('btn-randomize').textContent = game.has('tool_random') ? '🎲 Surprise Me!' : '🎲 Surprise (🔒75🪙)';
+    $('btn-save-preset').textContent = game.has('tool_save_presets') ? '💾 Save Patch' : '💾 Save (🔒85🪙)';
+
+    if (game.has('real_recorder')) {
+      $('tape-title').textContent = '🎙️ Studio WAV Recorder';
+      $('tape-badge').textContent = 'LEGIT';
+      $('tape-badge').className = 'tag-legit';
+      if (!synth.isRecording) {
+        $('tape-status').textContent = 'READY (.WAV)';
+        $('tape-subnote').textContent = 'Tap REC, jam, then STOP to save a real .wav to your Samsung Downloads!';
+      }
+      $('btn-record').disabled = synth.isRecording;
+    } else if (bootlegBroken) {
+      $('tape-title').textContent = '📼 BUSTED Bootleg Deck';
+      $('tape-badge').textContent = 'SCAMMED!';
+      $('tape-badge').className = 'tag-sketchy';
+      $('tape-status').textContent = 'TAPE CHEWED!';
+      $('tape-subnote').textContent = 'Bootleg deck chewed the tape! Buy the Real Studio WAV Recorder in Shop (60 🪙).';
+    }
+
+    renderPresetsList();
+    if (!$('modal-shop').classList.contains('hidden')) renderShop();
+    if (!$('modal-quests').classList.contains('hidden')) renderQuests();
+  }
+
+  function highlightSignal(sig) {
+    document.querySelectorAll('.sf-node').forEach((n) => n.classList.remove('lit'));
+    if (!sig || !game.has('vis_flow')) return;
+    const node = document.querySelector(`.sf-node[data-sig="${sig}"]`);
+    if (node) node.classList.add('lit');
+  }
+
+  function showTooltip(key) {
+    const info = KG.TOOLTIPS[key];
+    if (!info) return;
+    handleQuestResult(game.recordTooltipHover(key));
+    highlightSignal(info.signal);
+
+    $('tip-title').textContent = info.title;
+    $('tip-t1').textContent = info.tier1;
+
+    const hasT2 = game.has('tip_tier2');
+    const hasT3 = game.has('tip_tier3');
+    $('tip-t2').textContent = `💡 Try This: ${info.tier2}`;
+    $('tip-t2').classList.toggle('hidden', !hasT2);
+    $('tip-t3').textContent = `🧠 Studio Spec: ${info.tier3}`;
+    $('tip-t3').classList.toggle('hidden', !hasT3);
+
+    $('tip-footer').textContent = !hasT2
+      ? '🔒 Upgrade Tooltips in Shop to unlock "Try This!" tips'
+      : !hasT3
+      ? '🔒 Upgrade to Lv.3 Tooltips in Shop for Nerdy Studio Specs'
+      : '★ Max Tooltip Level (Lv.3)';
+
+    $('tip-sheet').classList.remove('hidden');
+  }
+
+  function bindTooltips() {
+    $('tip-close').addEventListener('click', () => {
+      $('tip-sheet').classList.add('hidden');
+      highlightSignal(null);
+    });
+    document.querySelectorAll('[data-tip]').forEach((el) => {
+      const key = el.getAttribute('data-tip');
+      // Tap ? button on mobile/tablet
+      const qBtn = el.querySelector('.info-btn');
+      if (qBtn) {
+        qBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showTooltip(key);
+        });
+      }
+      // Also support mouseover on Samsung DeX / trackpad
+      el.addEventListener('mouseenter', () => {
+        if (window.matchMedia('(hover: hover)').matches) showTooltip(key);
+      });
+    });
+  }
+
+  function bindControls() {
+    document.querySelectorAll('.wave-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.wave-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        synth.setParam('waveform', btn.dataset.wave);
+        if (seqRunning) handleQuestResult(game.advanceQuest('q_seq_jam', 1));
+      });
+    });
+
+    const defs = [
+      { id: 'detune', fmt: (v) => `${v}` },
+      { id: 'masterVolume', fmt: (v) => `${Math.round(v * 100)}%` },
+      { id: 'attack', fmt: (v) => `${Number(v).toFixed(2)}s` },
+      { id: 'decay', fmt: (v) => `${Number(v).toFixed(2)}s` },
+      { id: 'sustain', fmt: (v) => `${Math.round(v * 100)}%` },
+      { id: 'release', fmt: (v) => `${Number(v).toFixed(2)}s` },
+      { id: 'filterCutoff', fmt: (v) => `${Math.round(v)} Hz` },
+      { id: 'filterResonance', fmt: (v) => `${Number(v).toFixed(1)}` },
+      { id: 'subLevel', fmt: (v) => `${Math.round(v * 100)}%` },
+      { id: 'lfoRate', fmt: (v) => `${Number(v).toFixed(1)} Hz` },
+      { id: 'lfoDepth', fmt: (v) => `${Math.round(v)}` },
+      { id: 'driveAmount', fmt: (v) => `${Math.round(v * 100)}%` },
+      { id: 'delayMix', fmt: (v) => `${Math.round(v * 100)}%` },
+    ];
+
+    defs.forEach(({ id, fmt }) => {
+      const el = $(`ctrl-${id}`);
+      const valEl = $(`val-${id}`);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const val = parseFloat(el.value);
+        valEl.textContent = fmt(val);
+        synth.setParam(id, val);
+        if (id === 'filterCutoff' && game.has('mod_filter') && val < 650) {
+          handleQuestResult(game.advanceQuest('q_filter_sweep', 1));
+        }
+        if (id === 'subLevel' && game.has('mod_sub') && val >= 0.5) {
+          handleQuestResult(game.advanceQuest('q_sub_rumble', 1));
+        }
+        if (id === 'lfoDepth' && game.has('mod_lfo') && val >= 400) {
+          handleQuestResult(game.advanceQuest('q_wobble', 1));
+        }
+        if (seqRunning) handleQuestResult(game.advanceQuest('q_seq_jam', 1));
+      });
+    });
+  }
+
+  function applyParamsToUI(params) {
+    Object.keys(params).forEach((k) => {
+      synth.setParam(k, params[k]);
+      if (k === 'waveform') {
+        document.querySelectorAll('.wave-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.wave === params[k]);
+        });
+      } else {
+        const el = $(`ctrl-${k}`);
+        if (el) {
+          el.value = params[k];
+          el.dispatchEvent(new Event('input'));
+        }
+      }
+    });
+  }
+
+  function bindTapeDeck() {
+    const btnRec = $('btn-record');
+    const btnStop = $('btn-stop-rec');
+    const reelL = $('reel-left');
+    const reelR = $('reel-right');
+    const card = $('tape-deck-card');
+
+    function stopReels() {
+      reelL.classList.remove('spinning');
+      reelR.classList.remove('spinning');
+      clearInterval(tapeTimerId);
+      tapeTimerId = null;
+    }
+
+    btnRec.addEventListener('click', () => {
+      synth.init();
+      if (game.has('real_recorder')) {
+        synth.startRecording();
+        btnRec.disabled = true;
+        btnStop.disabled = false;
+        reelL.classList.add('spinning');
+        reelR.classList.add('spinning');
+        $('tape-status').textContent = 'RECORDING .WAV...';
+        tapeStartTime = Date.now();
+        tapeTimerId = setInterval(() => {
+          const sec = (Date.now() - tapeStartTime) / 1000;
+          $('tape-timer').textContent = `00:${sec.toFixed(1).padStart(4, '0')}`;
+        }, 100);
+        return;
+      }
+
+      btnRec.disabled = true;
+      btnStop.disabled = true;
+      reelL.classList.add('spinning');
+      reelR.classList.add('spinning');
+      $('tape-status').textContent = 'RECORDING (FREE!)';
+      tapeStartTime = Date.now();
+      const breakAtMs = 3600 + Math.random() * 800;
+
+      tapeTimerId = setInterval(() => {
+        const elapsed = Date.now() - tapeStartTime;
+        $('tape-timer').textContent = `00:${(elapsed / 1000).toFixed(1).padStart(4, '0')}`;
+        if (elapsed > breakAtMs - 850 && elapsed < breakAtMs) {
+          $('tape-status').textContent = 'UH OH... WOBBLING...';
+        }
+        if (elapsed >= breakAtMs) {
+          stopReels();
+          bootlegBroken = true;
+          game.state.scamTriggered = true;
+          game.save();
+          synth.playTapeScamEffect();
+          card.classList.add('scam-shake');
+          setTimeout(() => card.classList.remove('scam-shake'), 1000);
+          setGrimble(KG.GRIMBLE_LINES.scamConfess);
+          showToast('📼 SCAMMED! Tape chewed! Check Grimble\'s Shop!');
+          handleQuestResult(game.advanceQuest('q_bootleg_scam', 1));
+          btnRec.disabled = false;
+          syncUI();
+        }
+      }, 100);
+    });
+
+    btnStop.addEventListener('click', () => {
+      if (!synth.isRecording) return;
+      stopReels();
+      const wavBlob = synth.stopRecording();
+      btnRec.disabled = false;
+      btnStop.disabled = true;
+      $('tape-status').textContent = 'SAVED .WAV!';
+      if (wavBlob) {
+        const url = URL.createObjectURL(wavBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `knobgoblin-jam-${Date.now()}.wav`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        showToast('🎙️ Saved .WAV to Downloads!');
+      }
+    });
+  }
+
+  // Multi-touch Piano Keys
+  function buildPiano() {
+    const container = $('piano-keys');
+    container.innerHTML = '';
+
+    const bindTouchKey = (el, midi) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { midi, el });
+        synth.noteOn(midi);
+        el.classList.add('active');
+        handleQuestResult(game.recordNotePlayed());
+      });
+      const release = (e) => {
+        const hit = activePointers.get(e.pointerId);
+        if (!hit) return;
+        activePointers.delete(e.pointerId);
+        synth.noteOff(hit.midi);
+        hit.el.classList.remove('active');
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    };
+
+    KEYS.forEach((k) => {
+      const midi = (baseOctave + 1) * 12 + k.offset;
+      if (!k.black) {
+        const el = document.createElement('div');
+        el.className = 'key-white';
+        el.dataset.key = k.key;
+        el.textContent = k.label;
+        bindTouchKey(el, midi);
+        container.appendChild(el);
+      } else {
+        const wrap = document.createElement('div');
+        wrap.className = 'key-black';
+        const inner = document.createElement('div');
+        inner.className = 'key-black-inner';
+        inner.dataset.key = k.key;
+        inner.textContent = k.label;
+        bindTouchKey(inner, midi);
+        wrap.appendChild(inner);
+        container.appendChild(wrap);
+      }
+    });
+  }
+
+  function buildChordPads() {
+    const grid = $('chord-pads-grid');
+    grid.innerHTML = '';
+    KG.CHORD_PADS.forEach((pad) => {
+      const btn = document.createElement('button');
+      btn.className = 'chord-pad';
+      btn.innerHTML = `<strong>${pad.name}</strong><span>${pad.label}</span>`;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        btn.classList.add('active');
+        pad.notes.forEach((n) => synth.noteOn(n, 0.62));
+        handleQuestResult(game.recordNotePlayed());
+      });
+      const up = () => {
+        btn.classList.remove('active');
+        pad.notes.forEach((n) => synth.noteOff(n));
+      };
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      grid.appendChild(btn);
+    });
+  }
+
+  function buildSequencer() {
+    const wrap = $('seq-steps');
+    wrap.innerHTML = '';
+    seqPattern.forEach((step, idx) => {
+      const el = document.createElement('div');
+      el.className = 'seq-step' + (step.on ? ' on' : '');
+      el.id = `seq-step-${idx}`;
+      el.innerHTML = `${idx + 1}<br><small>${step.label}</small>`;
+      el.addEventListener('click', () => {
+        step.on = !step.on;
+        el.classList.toggle('on', step.on);
+      });
+      wrap.appendChild(el);
+    });
+
+    $('seq-bpm').addEventListener('input', (e) => {
+      $('seq-bpm-val').textContent = e.target.value;
+      if (seqRunning) { stopSeq(); startSeq(); }
+    });
+    $('seq-play').addEventListener('click', () => (seqRunning ? stopSeq() : startSeq()));
+  }
+
+  function startSeq() {
+    synth.init();
+    seqRunning = true;
+    $('seq-play').textContent = '■ Stop';
+    const stepMs = (60 / (parseInt($('seq-bpm').value, 10) || 112) / 2) * 1000;
+    const tick = () => {
+      document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
+      const cur = seqPattern[seqIndex];
+      const el = $(`seq-step-${seqIndex}`);
+      if (el) el.classList.add('playing');
+      if (cur.on) {
+        synth.noteOn(cur.note, 0.8);
+        setTimeout(() => synth.noteOff(cur.note), stepMs * 0.75);
+      }
+      seqIndex = (seqIndex + 1) % seqPattern.length;
+    };
+    tick();
+    seqTimer = setInterval(tick, stepMs);
+  }
+
+  function stopSeq() {
+    seqRunning = false;
+    clearInterval(seqTimer);
+    seqTimer = null;
+    $('seq-play').textContent = '▶ Play';
+    document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
+    synth.allNotesOff();
+  }
+
+  function renderPresetsList() {
+    const list = $('presets-list');
+    const hasStarter = game.has('tool_presets');
+    const hasCustom = game.has('tool_save_presets');
+    if (!hasStarter && game.state.customPresets.length === 0) {
+      list.innerHTML = `<div class="mini-note">🔒 Unlock Explained Presets Pack (65 🪙) in Shop to load starter Lo-Fi, House &amp; Supersaw sounds!</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    if (hasStarter) {
+      KG.EXPLAINED_PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.className = 'preset-btn';
+        b.textContent = `▶ ${p.name}`;
+        b.addEventListener('click', () => {
+          applyParamsToUI(p.params);
+          setGrimble(`"${p.name}: ${p.why}"`);
+          showToast(`Loaded: ${p.name}`);
+        });
+        list.appendChild(b);
+      });
+    }
+    if (hasCustom) {
+      game.state.customPresets.forEach((cp) => {
+        const b = document.createElement('button');
+        b.className = 'preset-btn';
+        b.textContent = `💾 ${cp.name}`;
+        b.addEventListener('click', () => {
+          applyParamsToUI(cp.params);
+          showToast(`Loaded: ${cp.name}`);
+        });
+        list.appendChild(b);
+      });
+    }
+  }
+
+  function openShop(cat = activeShopCategory) {
+    activeShopCategory = cat;
+    document.querySelectorAll('.shop-tab').forEach((t) => t.classList.toggle('active', t.dataset.cat === cat));
+    renderShop();
+    $('modal-shop').classList.remove('hidden');
+  }
+
+  function renderShop() {
+    const grid = $('shop-grid');
+    grid.innerHTML = '';
+    KG.SHOP_ITEMS.filter((i) => i.category === activeShopCategory).forEach((item) => {
+      const owned = game.isOwnedRaw(item.id);
+      const eq = item.skinKey && game.state.activeSkin === item.skinKey;
+      const card = document.createElement('div');
+      card.className = 'shop-item';
+      let label = `Buy (${item.price} 🪙)`;
+      let cls = 'btn btn-unlock';
+      if (owned && item.skinKey) { label = eq ? '✓ Equipped' : 'Equip Skin'; cls = 'btn btn-secondary'; }
+      else if (owned && item.id === 'mythic_blueprints') { label = '📜 Open Blueprints'; cls = 'btn btn-primary'; }
+      else if (owned) { label = '✓ Owned'; cls = 'btn btn-secondary'; }
+      card.innerHTML = `<div><h3>${item.icon} ${item.name}</h3><p>${item.desc}</p></div><button class="${cls}">${label}</button>`;
+      card.querySelector('button').addEventListener('click', () => {
+        if (owned && item.id === 'mythic_blueprints') {
+          $('modal-shop').classList.add('hidden');
+          $('modal-blueprints').classList.remove('hidden');
+          return;
+        }
+        const res = game.buyItem(item.id);
+        if (!res.ok) {
+          $('shop-grimble-say').textContent = KG.GRIMBLE_LINES.broke;
+          showToast(`Need ${item.price - game.state.coins} more coins!`);
+          return;
+        }
+        synth.playCoinChime(item.id === 'mythic_blueprints');
+        $('shop-grimble-say').textContent = item.grimble;
+        setGrimble(item.grimble);
+        showToast(res.alreadyOwned ? `Equipped ${item.name}!` : `Unlocked ${item.name}!`);
+        if (item.id === 'mythic_blueprints') {
+          $('modal-shop').classList.add('hidden');
+          $('modal-blueprints').classList.remove('hidden');
+        }
+        syncUI();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderQuests() {
+    const list = $('quests-list');
+    list.innerHTML = '';
+    KG.QUESTS.forEach((q) => {
+      const done = game.state.completedQuests.includes(q.id);
+      const prog = game.state.questProgress[q.id] || 0;
+      const row = document.createElement('div');
+      row.className = 'quest-row' + (done ? ' done' : '');
+      row.innerHTML = `<div><strong>${done ? '✅' : '★'} ${q.title}</strong><div class="mini-note">${q.desc} (${done ? q.target : prog}/${q.target})</div></div><span class="coin-pill">+${q.reward} 🪙</span>`;
+      list.appendChild(row);
+    });
+  }
+
+  function startScopeLoop() {
+    const canvas = $('scope-canvas');
+    const c = canvas.getContext('2d');
+    const data = new Uint8Array(1024);
+    function draw() {
+      requestAnimationFrame(draw);
+      if (!game.has('vis_scope')) return;
+      const st = getComputedStyle(document.documentElement);
+      c.fillStyle = st.getPropertyValue('--scope-bg').trim() || '#0b0e13';
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.lineWidth = 2.2;
+      c.strokeStyle = st.getPropertyValue('--scope-line').trim() || '#00d4ff';
+      c.beginPath();
+      if (synth.analyser) {
+        synth.analyser.getByteTimeDomainData(data);
+        const slice = canvas.width / data.length;
+        for (let i = 0; i < data.length; i++) {
+          const y = (data[i] / 128.0) * (canvas.height / 2);
+          if (i === 0) c.moveTo(0, y);
+          else c.lineTo(i * slice, y);
+        }
+      } else {
+        c.moveTo(0, canvas.height / 2);
+        c.lineTo(canvas.width, canvas.height / 2);
+      }
+      c.stroke();
+    }
+    draw();
+  }
+
+  function boot() {
+    buildPiano();
+    buildChordPads();
+    buildSequencer();
+    bindControls();
+    bindTooltips();
+    bindTapeDeck();
+
+    // Mobile section tabs (S24+ Phone)
+    document.querySelectorAll('.mob-tab').forEach((t) => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.mob-tab').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.wb-section').forEach((x) => x.classList.remove('mob-active'));
+        t.classList.add('active');
+        $(`wb-${t.dataset.wb}`).classList.add('mob-active');
+      });
+    });
+
+    // Play deck tabs
+    document.querySelectorAll('.deck-tab').forEach((t) => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.deck-tab').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.deck-panel').forEach((x) => x.classList.remove('active'));
+        t.classList.add('active');
+        $(`panel-${t.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    $('oct-down').addEventListener('click', () => { baseOctave = Math.max(1, baseOctave - 1); $('oct-val').textContent = baseOctave; buildPiano(); });
+    $('oct-up').addEventListener('click', () => { baseOctave = Math.min(5, baseOctave + 1); $('oct-val').textContent = baseOctave; buildPiano(); });
+
+    $('btn-shop').addEventListener('click', () => openShop());
+    $('btn-quests').addEventListener('click', () => { renderQuests(); $('modal-quests').classList.remove('hidden'); });
+    $('btn-freejam').addEventListener('click', () => {
+      const on = game.toggleFreeJam();
+      setGrimble(on ? KG.GRIMBLE_LINES.freeJamOn : KG.GRIMBLE_LINES.freeJamOff);
+      showToast(on ? '🔓 Free-Jam Sandbox ON!' : '🔒 RPG Mode ON!');
+    });
+
+    document.querySelectorAll('[data-close]').forEach((b) => {
+      b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden'));
+    });
+    document.querySelectorAll('.shop-tab').forEach((t) => {
+      t.addEventListener('click', () => openShop(t.dataset.cat));
+    });
+    document.querySelectorAll('[data-buy]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const item = KG.SHOP_ITEMS.find((i) => i.id === b.dataset.buy);
+        openShop(item ? item.category : 'modules');
+      });
+    });
+
+    $('btn-randomize').addEventListener('click', () => {
+      if (!game.has('tool_random')) { openShop('learning'); return; }
+      const waves = ['sine', 'triangle', 'sawtooth', 'square'];
+      const w = waves[Math.floor(Math.random() * waves.length)];
+      const cut = Math.round(350 + Math.random() * 5500);
+      applyParamsToUI({
+        waveform: w, detune: Math.round(Math.random() * 26),
+        attack: Number((0.01 + Math.random() * 0.45).toFixed(2)),
+        filterCutoff: cut, filterResonance: Number((1 + Math.random() * 8).toFixed(1)),
+        subLevel: Number((Math.random() * 0.8).toFixed(2)),
+        lfoRate: Number((0.8 + Math.random() * 7).toFixed(1)),
+        lfoDepth: Math.round(Math.random() * 900),
+        driveAmount: Number((Math.random() * 0.45).toFixed(2)),
+        delayMix: Number((Math.random() * 0.4).toFixed(2)),
+      });
+      setGrimble(`"Surprise! Rolled ${w} wave + ${cut} Hz cutoff. Tap a key!"`);
+    });
+
+    $('btn-save-preset').addEventListener('click', () => {
+      if (!game.has('tool_save_presets')) { openShop('tools'); return; }
+      const name = global.prompt('Name your custom synth patch:', 'My Samsung Patch');
+      if (!name) return;
+      game.saveCustomPreset(name, synth.params);
+      showToast(`💾 Saved "${name}"!`);
+    });
+
+    // Optional physical Bluetooth/USB keyboard support (Samsung DeX / Tab keyboard)
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat || e.target.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      const def = KEYS.find((x) => x.key === k);
+      if (!def || heldPCKeys.has(k)) return;
+      heldPCKeys.add(k);
+      const midi = (baseOctave + 1) * 12 + def.offset;
+      synth.noteOn(midi);
+      const el = document.querySelector(`[data-key="${k}"]`);
+      if (el) el.classList.add('active');
+      handleQuestResult(game.recordNotePlayed());
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (!heldPCKeys.has(k)) return;
+      heldPCKeys.delete(k);
+      const def = KEYS.find((x) => x.key === k);
+      if (!def) return;
+      synth.noteOff((baseOctave + 1) * 12 + def.offset);
+      const el = document.querySelector(`[data-key="${k}"]`);
+      if (el) el.classList.remove('active');
+    });
+
+    game.subscribe(syncUI);
+    syncUI();
+    startScopeLoop();
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})(window);
+
+  </script>
+</body>
+</html>
