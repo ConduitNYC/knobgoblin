@@ -45,6 +45,8 @@ $css
       <div><strong class="grimble-name">Grimble:</strong><span id="grimble-quote">"Tap any '?' button to learn what a knob does! Play notes &amp; bring me coins!"</span></div>
     </section>
 
+    <button type="button" id="midi-status" class="midi-status">🎹 MIDI: tap to connect</button>
+
     <section class="signal-flow">
       <span class="sf-node" data-sig="osc">OSC</span>→
       <span class="sf-node" data-sig="sub">SUB</span>→

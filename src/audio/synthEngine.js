@@ -453,7 +453,9 @@
       };
 
       if (!navigator.requestMIDIAccess) {
-        report('Web MIDI not supported in this browser');
+        report(global.isSecureContext === false
+          ? 'MIDI blocked: page must be opened over https'
+          : 'Web MIDI not supported in this browser');
         return;
       }
 
@@ -498,7 +500,7 @@
           bindInputs();
           access.onstatechange = bindInputs;
         },
-        () => report('MIDI permission denied')
+        (err) => report(`MIDI unavailable (${(err && err.name) || 'permission denied'})`)
       );
     }
   }

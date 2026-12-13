@@ -96,6 +96,11 @@ html, body {
   padding: 7px 10px; font-size: 12px; line-height: 1.3;
 }
 .grimble-avatar { font-size: 20px; flex-shrink: 0; }
+.midi-status {
+  display: block; width: 100%; flex-shrink: 0; padding: 4px 8px;
+  font: inherit; font-size: 11px; color: var(--accent);
+  background: transparent; border: 0; text-align: center; cursor: pointer;
+}
 .grimble-name { color: var(--accent); margin-right: 4px; }
 
 /* SIGNAL FLOW */
@@ -379,6 +384,8 @@ input[type="range"] {
       <div class="grimble-avatar">👺</div>
       <div><strong class="grimble-name">Grimble:</strong><span id="grimble-quote">"Tap any '?' button to learn what a knob does! Play notes &amp; bring me coins!"</span></div>
     </section>
+
+    <button type="button" id="midi-status" class="midi-status">🎹 MIDI: tap to connect</button>
 
     <section class="signal-flow">
       <span class="sf-node" data-sig="osc">OSC</span>→
@@ -1046,38 +1053,62 @@ input[type="range"] {
     }
 
     /**
-     * Optional Web MIDI API auto-connect
+     * Optional Web MIDI API auto-connect (all 16 channels, hot-plug aware)
      */
     initMIDI(onStatus) {
+      const report = (text) => {
+        if (onStatus) onStatus(text);
+      };
+
       if (!navigator.requestMIDIAccess) {
-        if (onStatus) onStatus('Web MIDI not supported in this browser');
+        report(global.isSecureContext === false
+          ? 'MIDI blocked: page must be opened over https'
+          : 'Web MIDI not supported in this browser');
         return;
       }
+
+      report('MIDI: waiting for permission...');
       navigator.requestMIDIAccess().then(
         (access) => {
-          const bindInputs = () => {
-            let count = 0;
-            access.inputs.forEach((input) => {
-              count++;
-              input.onmidimessage = (msg) => {
-                const [cmd, note, vel] = msg.data;
-                if (cmd === 144 && vel > 0) {
-                  if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
-                } else if (cmd === 128 || (cmd === 144 && vel === 0)) {
-                  if (this.onMidiNote) this.onMidiNote('off', note, 0);
-                }
-              };
-            });
-            if (onStatus) {
-              onStatus(count > 0 ? `MIDI Connected (${count} device${count > 1 ? 's' : ''})` : 'No USB MIDI device detected');
+          const held = new Map(); // "inputId:channel:note" -> note
+
+          const handle = (inputId, msg) => {
+            const [status, note, vel] = msg.data;
+            const type = status & 0xf0; // message type, ignoring the channel
+            const id = `${inputId}:${status & 0x0f}:${note}`;
+            if (type === 0x90 && vel > 0) {
+              held.set(id, note);
+              if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
+            } else if (type === 0x80 || (type === 0x90 && vel === 0)) {
+              held.delete(id);
+              if (this.onMidiNote) this.onMidiNote('off', note, 0);
             }
           };
+
+          const bindInputs = () => {
+            const names = [];
+            const connected = new Set();
+            access.inputs.forEach((input) => {
+              if (input.state === 'disconnected') return;
+              connected.add(input.id);
+              names.push(input.name || 'MIDI device');
+              input.onmidimessage = (msg) => handle(input.id, msg);
+            });
+
+            // Release notes left hanging by an unplugged device
+            held.forEach((note, id) => {
+              if (connected.has(id.split(':').slice(0, -2).join(':'))) return;
+              held.delete(id);
+              if (this.onMidiNote) this.onMidiNote('off', note, 0);
+            });
+
+            report(names.length ? `MIDI: ${names.join(', ')}` : 'No USB MIDI device detected');
+          };
+
           bindInputs();
           access.onstatechange = bindInputs;
         },
-        () => {
-          if (onStatus) onStatus('MIDI permission denied');
-        }
+        (err) => report(`MIDI unavailable (${(err && err.name) || 'permission denied'})`)
       );
     }
   }
@@ -2077,6 +2108,7 @@ input[type="range"] {
         const el = document.createElement('div');
         el.className = 'key-white';
         el.dataset.key = k.key;
+        el.dataset.midi = midi;
         el.textContent = k.label;
         bindTouchKey(el, midi);
         container.appendChild(el);
@@ -2086,6 +2118,7 @@ input[type="range"] {
         const inner = document.createElement('div');
         inner.className = 'key-black-inner';
         inner.dataset.key = k.key;
+        inner.dataset.midi = midi;
         inner.textContent = k.label;
         bindTouchKey(inner, midi);
         wrap.appendChild(inner);
@@ -2295,6 +2328,30 @@ input[type="range"] {
     draw();
   }
 
+  function bindMIDI() {
+    const status = $('midi-status');
+    const connect = () => synth.initMIDI((text) => { status.textContent = `🎹 ${text}`; });
+
+    // Android keeps audio muted until the screen is touched; MIDI doesn't count
+    window.addEventListener('pointerdown', () => synth.init(), { once: true });
+
+    synth.onMidiNote = (type, note, vel) => {
+      const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
+      if (type === 'on') {
+        synth.noteOn(note, vel);
+        if (key) key.classList.add('active');
+        if (synth.ctx.state === 'suspended') showToast('🔇 MIDI received! Tap the screen once for sound.');
+        handleQuestResult(game.recordNotePlayed());
+      } else {
+        synth.noteOff(note);
+        if (key) key.classList.remove('active');
+      }
+    };
+
+    status.addEventListener('click', connect); // retry / re-ask permission
+    connect();
+  }
+
   function boot() {
     buildPiano();
     buildChordPads();
@@ -2397,6 +2454,7 @@ input[type="range"] {
       if (el) el.classList.remove('active');
     });
 
+    bindMIDI();
     game.subscribe(syncUI);
     syncUI();
     startScopeLoop();

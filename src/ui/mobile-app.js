@@ -356,6 +356,7 @@
         const el = document.createElement('div');
         el.className = 'key-white';
         el.dataset.key = k.key;
+        el.dataset.midi = midi;
         el.textContent = k.label;
         bindTouchKey(el, midi);
         container.appendChild(el);
@@ -365,6 +366,7 @@
         const inner = document.createElement('div');
         inner.className = 'key-black-inner';
         inner.dataset.key = k.key;
+        inner.dataset.midi = midi;
         inner.textContent = k.label;
         bindTouchKey(inner, midi);
         wrap.appendChild(inner);
@@ -574,6 +576,30 @@
     draw();
   }
 
+  function bindMIDI() {
+    const status = $('midi-status');
+    const connect = () => synth.initMIDI((text) => { status.textContent = `🎹 ${text}`; });
+
+    // Android keeps audio muted until the screen is touched; MIDI doesn't count
+    window.addEventListener('pointerdown', () => synth.init(), { once: true });
+
+    synth.onMidiNote = (type, note, vel) => {
+      const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
+      if (type === 'on') {
+        synth.noteOn(note, vel);
+        if (key) key.classList.add('active');
+        if (synth.ctx.state === 'suspended') showToast('🔇 MIDI received! Tap the screen once for sound.');
+        handleQuestResult(game.recordNotePlayed());
+      } else {
+        synth.noteOff(note);
+        if (key) key.classList.remove('active');
+      }
+    };
+
+    status.addEventListener('click', connect); // retry / re-ask permission
+    connect();
+  }
+
   function boot() {
     buildPiano();
     buildChordPads();
@@ -676,6 +702,7 @@
       if (el) el.classList.remove('active');
     });
 
+    bindMIDI();
     game.subscribe(syncUI);
     syncUI();
     startScopeLoop();
