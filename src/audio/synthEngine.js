@@ -445,38 +445,60 @@
     }
 
     /**
-     * Optional Web MIDI API auto-connect
+     * Optional Web MIDI API auto-connect (all 16 channels, hot-plug aware)
      */
     initMIDI(onStatus) {
+      const report = (text) => {
+        if (onStatus) onStatus(text);
+      };
+
       if (!navigator.requestMIDIAccess) {
-        if (onStatus) onStatus('Web MIDI not supported in this browser');
+        report('Web MIDI not supported in this browser');
         return;
       }
+
+      report('MIDI: waiting for permission...');
       navigator.requestMIDIAccess().then(
         (access) => {
-          const bindInputs = () => {
-            let count = 0;
-            access.inputs.forEach((input) => {
-              count++;
-              input.onmidimessage = (msg) => {
-                const [cmd, note, vel] = msg.data;
-                if (cmd === 144 && vel > 0) {
-                  if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
-                } else if (cmd === 128 || (cmd === 144 && vel === 0)) {
-                  if (this.onMidiNote) this.onMidiNote('off', note, 0);
-                }
-              };
-            });
-            if (onStatus) {
-              onStatus(count > 0 ? `MIDI Connected (${count} device${count > 1 ? 's' : ''})` : 'No USB MIDI device detected');
+          const held = new Map(); // "inputId:channel:note" -> note
+
+          const handle = (inputId, msg) => {
+            const [status, note, vel] = msg.data;
+            const type = status & 0xf0; // message type, ignoring the channel
+            const id = `${inputId}:${status & 0x0f}:${note}`;
+            if (type === 0x90 && vel > 0) {
+              held.set(id, note);
+              if (this.onMidiNote) this.onMidiNote('on', note, vel / 127);
+            } else if (type === 0x80 || (type === 0x90 && vel === 0)) {
+              held.delete(id);
+              if (this.onMidiNote) this.onMidiNote('off', note, 0);
             }
           };
+
+          const bindInputs = () => {
+            const names = [];
+            const connected = new Set();
+            access.inputs.forEach((input) => {
+              if (input.state === 'disconnected') return;
+              connected.add(input.id);
+              names.push(input.name || 'MIDI device');
+              input.onmidimessage = (msg) => handle(input.id, msg);
+            });
+
+            // Release notes left hanging by an unplugged device
+            held.forEach((note, id) => {
+              if (connected.has(id.split(':').slice(0, -2).join(':'))) return;
+              held.delete(id);
+              if (this.onMidiNote) this.onMidiNote('off', note, 0);
+            });
+
+            report(names.length ? `MIDI: ${names.join(', ')}` : 'No USB MIDI device detected');
+          };
+
           bindInputs();
           access.onstatechange = bindInputs;
         },
-        () => {
-          if (onStatus) onStatus('MIDI permission denied');
-        }
+        () => report('MIDI permission denied')
       );
     }
   }

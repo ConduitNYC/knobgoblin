@@ -847,12 +847,24 @@
     bindModalsAndTabs();
 
     // MIDI auto-hook
+    // Browsers keep audio muted until the page gets a click or key press,
+    // and MIDI messages don't count, so unlock on the first real one.
+    const unlockAudio = () => synth.init();
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+
     synth.onMidiNote = (type, note, vel) => {
+      const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (type === 'on') {
         synth.noteOn(note, vel);
+        if (key) key.classList.add('active');
+        if (synth.ctx.state === 'suspended') {
+          showToast('🔇 MIDI received! Click anywhere once to turn on sound.');
+        }
         handleQuestResult(game.recordNotePlayed());
       } else {
         synth.noteOff(note);
+        if (key) key.classList.remove('active');
       }
     };
     synth.initMIDI((status) => {
