@@ -357,6 +357,226 @@ input[type="range"] {
 }
 .hidden { display: none !important; }
 
+/* A/B compare, module bypass, last-take tray */
+.ab-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 5px 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.ab-badge { font-size: 11px; font-weight: 800; margin-right: auto; white-space: nowrap; color: var(--accent); }
+.ab-btn {
+  padding: 7px 9px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  touch-action: manipulation; user-select: none;
+}
+.ab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ab-btn:disabled { opacity: 0.45; cursor: default; }
+.ab-hold { touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bypass-btn {
+  margin-left: auto; order: 1; padding: 3px 8px; font-family: inherit; font-size: 10px; font-weight: 800;
+  border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  cursor: pointer; touch-action: manipulation;
+}
+.bypass-btn.off { background: #e63946; color: #fff; border-color: #e63946; }
+.take-tray { display: flex; flex-direction: column; gap: 6px; }
+.take-name { font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.take-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.take-actions .btn { flex: 1; }
+.take-webview { margin: 0; }
+
+.take-tray.hidden, .take-share.hidden { display: none !important; }
+
+/* 808 dock sits under the sticky play deck on phones */
+@media (max-width: 739px) {
+  .play-deck { bottom: 48px; }
+  .tip-sheet { bottom: 60px; }
+}
+
+/* ============================================================
+   808 Rack + Patch Bay (shared by index.html and the mobile build)
+   Colours come from the active skin's variables.
+   ============================================================ */
+.rack808 { min-width: 0; }
+.rack-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 740px) { .rack-grid { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; } }
+@media (min-width: 960px) { .rack-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
+
+/* brushed metal over the skin's panel colour */
+.hw-panel {
+  min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  border: 2px solid var(--border); border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, rgba(0,0,0,0.035) 1px 2px, transparent 2px 4px),
+    linear-gradient(160deg, var(--surface), var(--surface-2) 55%, var(--surface));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(0,0,0,0.16);
+}
+.hw-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hw-title { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.hw-title h2 { margin: 0; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.hw-close { display: none; }
+
+.hw-btn, .hw-close, .kg-dock-btn {
+  font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px; box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+.hw-btn:active { transform: translateY(1px); box-shadow: none; }
+.hw-btn.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.hw-go.on { background: var(--accent); color: #fff; }
+.hw-danger { color: #fff; background: #c92a37; border-color: #c92a37; }
+
+/* transport + recessed display */
+.hw-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hw-lcd {
+  display: flex; gap: 14px; margin-left: auto; padding: 4px 12px; border-radius: 6px;
+  background: var(--scope-bg); color: var(--scope-line); font-family: Consolas, monospace;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+}
+.hw-lcd div { display: flex; flex-direction: column; align-items: center; min-width: 28px; }
+.hw-lcd small { font-size: 9px; opacity: 0.75; }
+.hw-lcd strong { font-size: 16px; }
+
+/* rotary knobs */
+.kg-knob-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); justify-items: center; gap: 8px 4px; }
+.kg-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; user-select: none; }
+.kg-dial {
+  --angle: 0deg; position: relative; width: 42px; height: 42px; border-radius: 50%;
+  transform: rotate(var(--angle)); cursor: ns-resize; touch-action: none;
+  background: radial-gradient(circle at 50% 50%, #555c66 0 45%, #2a2f37 70%, #171a1f);
+  border: 2px solid var(--border); box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+.kg-dial:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kg-pointer { position: absolute; left: calc(50% - 2px); top: 3px; width: 4px; height: 13px; border-radius: 2px; background: var(--accent); }
+.kg-knob-label { font-size: 10px; font-weight: 800; text-align: center; white-space: nowrap; }
+.kg-knob-val { font-size: 10px; color: var(--muted); }
+.kg-knob.locked .kg-dial { opacity: 0.4; cursor: pointer; }
+
+/* pads */
+.pad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 960px) { .pad-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.drum-pad {
+  position: relative; overflow: hidden; height: 74px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font: inherit; color: #f2f4f8; cursor: pointer;
+  background: linear-gradient(#4a505b, #2b2f37); border: 2px solid #15171b; border-radius: 9px;
+  box-shadow: 0 4px 0 #111318; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.drum-pad strong { font-size: 17px; position: relative; }
+.drum-pad small { font-size: 9px; opacity: 0.8; position: relative; }
+.drum-pad.lane { border-color: var(--accent); }
+.drum-pad.active { transform: translateY(3px); box-shadow: 0 1px 0 #111318; }
+.pad-vel { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--accent); opacity: 0.28; }
+.drum-pad.active .pad-vel { opacity: 0.7; }
+
+/* step strip */
+.lane-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; }
+.step-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+@media (min-width: 960px) { .step-strip { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+.step-btn {
+  min-width: 0; height: 46px; padding: 3px 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--surface-2); border: 2px solid var(--border); border-radius: 6px; touch-action: manipulation;
+}
+.step-btn:nth-child(4n+1) { border-bottom-color: var(--accent); }
+.step-led { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,0.3); }
+.step-num { font-size: 9px; font-weight: 800; }
+.step-pips { display: flex; gap: 1px; height: 4px; }
+.step-pips i { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
+.step-btn[data-val="1"] .step-led { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.step-btn[data-val="2"] { background: var(--accent); color: #fff; }
+.step-btn[data-val="2"] .step-led { background: #fff; box-shadow: 0 0 8px #fff; }
+.step-btn[data-val="2"] .step-pips i { background: #fff; }
+.step-btn.playing { outline: 3px solid var(--accent-3); outline-offset: -1px; }
+
+.bar-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bar-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.bar-group small { font-size: 9px; font-weight: 800; color: var(--muted); }
+.bar-group .hw-btn.outside { opacity: 0.45; }
+
+/* patch bay */
+.cable-count { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.jumper-prompt {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; font-size: 12px;
+  border: 2px dashed var(--accent-3); border-radius: 8px;
+}
+.patch-board {
+  position: relative; display: flex; justify-content: space-between; gap: 30px; padding: 8px;
+  background: var(--scope-bg); border-radius: 10px; color: #e8ecf2;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+.jack-col { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 0; }
+.jack-col small { font-size: 9px; font-weight: 800; opacity: 0.6; }
+.jack-in small { text-align: right; }
+.jack {
+  position: relative; z-index: 2; /* taps go to the jack, not a cable hanging over it */
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 4px; font: inherit;
+  color: inherit; background: transparent; border: 1px solid transparent; border-radius: 8px;
+  cursor: pointer; touch-action: none; user-select: none; text-align: left;
+}
+.jack-in .jack { flex-direction: row-reverse; text-align: right; }
+.jack-label { font-size: 10px; font-weight: 700; line-height: 1.2; max-width: 92px; }
+.jack-hole {
+  --jack: #555; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle, #05060a 0 38%, var(--jack) 40% 62%, #aeb4bd 64%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+.jack.armed { border-color: var(--accent); background: rgba(255,255,255,0.12); }
+.jack.target { border-color: #5cff8a; background: rgba(92,255,138,0.14); }
+.patch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 1; }
+.patch-svg .cable { fill: none; stroke-width: 5; stroke-linecap: round; opacity: 0.9; pointer-events: stroke; cursor: pointer; }
+.patch-svg .cable.selected { stroke-width: 8; opacity: 1; }
+.patch-svg .cable-live { fill: none; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 6; pointer-events: none; }
+.patch-board.dim .patch-svg { opacity: 0.22; }
+.patch-board.dim .patch-svg .cable { pointer-events: none; }
+
+.env-row { display: flex; align-items: center; gap: 8px; }
+.env-row small { font-size: 9px; font-weight: 800; }
+.duck-led { width: 10px; height: 10px; border-radius: 50%; background: rgba(0,0,0,0.35); }
+.duck-led.on { background: var(--accent); box-shadow: 0 0 9px var(--accent); }
+.env-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(0,0,0,0.28); overflow: hidden; }
+.env-fill { display: block; height: 100%; width: 0; background: var(--accent); }
+.cable-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cable-chip {
+  font: inherit; font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 99px; cursor: pointer;
+  color: var(--text); background: var(--surface-2); border: 2px solid var(--jack);
+}
+.cable-chip.on { background: var(--jack); color: #111; }
+.cable-editor {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.cable-editor strong { flex-basis: 100%; font-size: 11px; }
+
+/* ---------- phone: drawers docked at the bottom ---------- */
+.kg-dock { display: none; }
+
+@media (max-width: 739px) {
+  #app { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .kg-dock {
+    display: flex; gap: 6px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+    min-height: 48px; height: calc(48px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 2px solid var(--border);
+  }
+  .kg-dock-btn { flex: 1; font-size: 12px; }
+  .kg-dock-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .kg-dock-patch { border-color: var(--accent); border-width: 2px; }
+
+  .hw-panel.drum-panel, .hw-panel.patch-panel {
+    position: fixed; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; border-radius: var(--radius) var(--radius) 0 0;
+    background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .hw-panel.drum-panel { max-height: calc(100vh - 100px); max-height: min(560px, calc(100dvh - 100px - env(safe-area-inset-bottom, 0px))); }
+  .hw-panel.patch-panel { top: env(safe-area-inset-top, 0px); }
+  .kg-rack-open .hw-panel.drum-panel, .kg-patch-open .hw-panel.patch-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .hw-close { display: inline-block; }
+  .hw-panel > * { flex-shrink: 0; }
+  .patch-board { min-height: 330px; }
+}
+
   </style>
 </head>
 <body>
@@ -534,6 +754,8 @@ input[type="range"] {
       </div>
     </main>
 
+    <div id="rack808-mount"></div>
+
     <section class="play-deck">
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
@@ -553,7 +775,7 @@ input[type="range"] {
       <div class="deck-panel" id="panel-seq">
         <div id="seq-locked" class="panel-locked">🔒 Unlock <strong>8-Step Loop Sequencer</strong> (70 🪙) to loop hands-free!<button class="btn btn-unlock" data-buy="mode_seq">Unlock (70 🪙)</button></div>
         <div id="seq-controls" class="hidden">
-          <div class="seq-top"><button id="seq-play" class="btn btn-primary">▶ Play</button><label>BPM: <strong id="seq-bpm-val">112</strong> <input type="range" id="seq-bpm" min="70" max="160" value="112" style="width:110px;height:18px;vertical-align:middle;" /></label></div>
+          <div class="seq-top"><button id="seq-play" class="btn btn-primary">▶ Play</button><label>BPM: <strong id="seq-bpm-val">112</strong> <input type="range" id="seq-bpm" min="60" max="180" value="112" style="width:110px;height:18px;vertical-align:middle;" /></label></div>
           <div id="seq-steps" class="seq-steps"></div>
         </div>
       </div>
@@ -578,6 +800,7 @@ input[type="range"] {
         <button class="shop-tab active" data-cat="modules">Modules</button>
         <button class="shop-tab" data-cat="learning">Tips &amp; Scope</button>
         <button class="shop-tab" data-cat="tools">Modes &amp; WAV</button>
+        <button class="shop-tab" data-cat="bends">⚡ Circuit Bends</button>
         <button class="shop-tab" data-cat="skins">5 Skins</button>
         <button class="shop-tab" data-cat="mythic">📜 Secret</button>
       </div>
@@ -661,13 +884,43 @@ input[type="range"] {
 
       // MIDI callback
       this.onMidiNote = null;
+
+      // Shared mix bus, patch inputs and clock-scheduled loop voices
+      this.mainMixBus = null;
+      this.pitchModBus = null;
+      this.scheduledVoices = new Set();
+      this.patchCutoffBase = null; // audible base while a cable drives the filter
+      this.patchDelayBase = null;
+      this.onNote = null; // (startTime) for take tracking
+      this._readyFns = [];
+    }
+
+    /** Run fn once the audio graph exists (never creates it). */
+    whenReady(fn) {
+      if (this.ctx) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _resume() {
+      if (this.ctx.state !== 'running') {
+        const p = this.ctx.resume();
+        if (p && p.catch) p.catch(() => {}); // no gesture yet: try again next touch
+      }
+      if (!this._iosUnlocked && this.ctx.createBuffer && this.ctx.createBufferSource) {
+        try {
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+          this._iosUnlocked = true;
+        } catch (_) {}
+      }
     }
 
     init() {
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        this._resume();
         return;
       }
 
@@ -710,20 +963,88 @@ input[type="range"] {
       this.lfoOsc.start();
 
       // Routing
+      // swapGain dips for a few ms during A/B switches to hide clicks
+      this.swapGain = this.ctx.createGain();
       this.filterNode.connect(this.driveNode);
-      this.driveNode.connect(this.masterGain);
+      this.driveNode.connect(this.swapGain);
+      this._buildMasterChain();
+      this.swapGain.connect(this.mainMixBus);
+
+      // Patch bay pitch / FM input, shared by every voice's detune
+      this.pitchModBus = this.ctx.createGain();
 
       // Delay send
       this.driveNode.connect(this.delayNode);
       this.delayNode.connect(this.delayFeedback);
       this.delayFeedback.connect(this.delayNode);
       this.delayNode.connect(this.delayWet);
-      this.delayWet.connect(this.masterGain);
+      this.delayWet.connect(this.swapGain);
 
       this.masterGain.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
 
       this.applyAllParams();
+      this._resume();
+      this._readyFns.splice(0).forEach((fn) => fn());
+    }
+
+    /*
+     * mainMixBus -> drive pre-gain -> soft shaper -> limiter -> masterGain
+     * Unpatched it is a straight wire up to a level of 2.0 (pre master volume).
+     */
+    _buildMasterChain() {
+      const ctx = this.ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+      this.mainMixBus = gain(1);
+      this.masterDrivePreGain = gain(1);
+      const shaperTrim = gain(1 / 3); // fit +/-3 into the shaper's +/-1 input
+      this.masterDriveShaper = ctx.createWaveShaper();
+      const n = 6145;
+      const curve = new Float32Array(n);
+      const knee = 2.0;
+      for (let i = 0; i < n; i++) {
+        const v = ((i * 2) / (n - 1) - 1) * 3;
+        const a = Math.abs(v);
+        const out = a <= knee ? a : knee + 0.6 * Math.tanh((a - knee) / 0.6);
+        curve[i] = (Math.sign(v) * out) / 2;
+      }
+      this.masterDriveShaper.curve = curve;
+      this.masterLimiter = ctx.createDynamicsCompressor();
+      this.masterLimiter.threshold.value = 0;
+      this.masterLimiter.knee.value = 0;
+      this.masterLimiter.ratio.value = 20;
+      this.masterLimiter.attack.value = 0.003;
+      this.masterLimiter.release.value = 0.1;
+      const makeup = gain(2);
+
+      this.mainMixBus.connect(this.masterDrivePreGain);
+      this.masterDrivePreGain.connect(shaperTrim);
+      shaperTrim.connect(this.masterDriveShaper);
+      this.masterDriveShaper.connect(this.masterLimiter);
+      this.masterLimiter.connect(makeup);
+      makeup.connect(this.masterGain);
+
+      this.masterDriveModGain = gain(5);
+      this.masterDriveModGain.connect(this.masterDrivePreGain.gain);
+    }
+
+    connectDrumBus(node) {
+      this.init();
+      node.connect(this.mainMixBus);
+    }
+
+    setPatchCutoffBase(hz) {
+      this.patchCutoffBase = hz;
+      if (this.ctx) this.setParam('filterCutoff', this.params.filterCutoff);
+    }
+
+    setPatchDelayBase(mix) {
+      this.patchDelayBase = mix;
+      if (this.ctx) this.setParam('delayMix', this.params.delayMix);
     }
 
     midiToFreq(midi) {
@@ -742,7 +1063,7 @@ input[type="range"] {
         case 'filterEnabled':
         case 'filterCutoff':
           this.filterNode.frequency.setTargetAtTime(
-            this.params.filterEnabled ? this.params.filterCutoff : 20000,
+            this.params.filterEnabled ? this.params.filterCutoff : this.patchCutoffBase || 20000,
             now,
             0.02
           );
@@ -770,28 +1091,29 @@ input[type="range"] {
           this.driveNode.curve = this._makeDistortionCurve(
             this.params.fxEnabled ? this.params.driveAmount : 0
           );
+          if (key === 'fxEnabled') this.setParam('delayMix', this.params.delayMix);
           break;
-        case 'delayMix':
-          this.delayWet.gain.setTargetAtTime(
-            this.params.fxEnabled ? value : 0,
-            now,
-            0.02
-          );
+        case 'delayMix': {
+          let wet = this.params.fxEnabled ? this.params.delayMix : 0;
+          if (this.patchDelayBase && wet < this.patchDelayBase) wet = this.patchDelayBase;
+          this.delayWet.gain.setTargetAtTime(wet, now, 0.02);
           break;
+        }
         case 'waveform':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             v.osc.type = value;
           });
           break;
         case 'detune':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             v.osc.detune.setTargetAtTime(value, now, 0.02);
+            if (v.osc2Gain) v.osc2Gain.gain.setTargetAtTime(value > 1 ? 0.5 : 0, now, 0.02);
             if (v.osc2) v.osc2.detune.setTargetAtTime(-value, now, 0.02);
           });
           break;
         case 'subEnabled':
         case 'subLevel':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             if (v.subGain) {
               v.subGain.gain.setTargetAtTime(
                 this.params.subEnabled ? this.params.subLevel * 0.55 : 0,
@@ -802,6 +1124,30 @@ input[type="range"] {
           });
           break;
       }
+    }
+
+    /**
+     * Change several sound settings at once without a pop: dip, swap, restore.
+     * this.params updates immediately; the audio follows about 15ms later.
+     */
+    applySound(next) {
+      Object.assign(this.params, next);
+      if (!this.ctx) return;
+      const gain = this.swapGain.gain;
+      const now = this.ctx.currentTime;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(gain.value, now);
+      gain.linearRampToValueAtTime(0.0001, now + 0.012);
+      clearTimeout(this._swapTimer);
+      this._swapTimer = setTimeout(() => {
+        Object.keys(this.params).forEach((k) => {
+          if (k !== 'masterVolume') this.setParam(k, this.params[k]);
+        });
+        const t = this.ctx.currentTime;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(gain.value, t);
+        gain.linearRampToValueAtTime(1, t + 0.015);
+      }, 15);
     }
 
     applyAllParams() {
@@ -815,6 +1161,92 @@ input[type="range"] {
       }
 
       const now = this.ctx.currentTime;
+      const voice = this._createVoice(midiNote, now);
+
+      // ADSR envelope
+      const { attack, decay, sustain, peak } = this._envelope(velocity);
+      voice.voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
+      voice.voiceGain.gain.exponentialRampToValueAtTime(sustain, now + attack + decay);
+
+      this.activeVoices.set(midiNote, voice);
+      if (this.onNote) this.onNote(now);
+    }
+
+    /**
+     * Sample-accurate note for the loop: starts at "when", releases after
+     * "duration". Kept apart from held keys so they never steal each other.
+     */
+    playScheduledNote(midiNote, velocity, when, duration) {
+      this.init();
+      const t = Math.max(when, this.ctx.currentTime);
+      const voice = this._createVoice(midiNote, t);
+      const { attack, decay, sustain, peak } = this._envelope(velocity);
+      const release = Math.max(0.02, this.params.release);
+      const end = t + duration;
+      const g = voice.voiceGain.gain;
+
+      if (duration <= attack) {
+        g.linearRampToValueAtTime(Math.max(0.001, (peak * duration) / attack), end);
+      } else {
+        g.linearRampToValueAtTime(peak, t + attack);
+        if (duration <= attack + decay) {
+          g.exponentialRampToValueAtTime(peak * Math.pow(sustain / peak, (duration - attack) / decay), end);
+        } else {
+          g.exponentialRampToValueAtTime(sustain, t + attack + decay);
+          g.setValueAtTime(sustain, end);
+        }
+      }
+      g.exponentialRampToValueAtTime(0.0001, end + release);
+
+      voice.start = t;
+      voice.end = end + release;
+      this.scheduledVoices.add(voice);
+      this._stopVoice(voice, end + release + 0.03);
+      if (this.onNote) this.onNote(t);
+    }
+
+    stopScheduled() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.scheduledVoices.forEach((v) => {
+        const g = v.voiceGain.gain;
+        const level = Math.max(0.0001, g.value);
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(level, now);
+        g.exponentialRampToValueAtTime(0.0001, now + 0.02);
+        this._stopVoice(v, now + 0.04);
+      });
+    }
+
+    isSounding() {
+      if (this.activeVoices.size) return true;
+      if (!this.ctx) return false;
+      const now = this.ctx.currentTime;
+      return Array.from(this.scheduledVoices).some((v) => v.start <= now && now < v.end);
+    }
+
+    _allVoices() {
+      return Array.from(this.activeVoices.values()).concat(Array.from(this.scheduledVoices));
+    }
+
+    _envelope(velocity) {
+      return {
+        attack: Math.max(0.005, this.params.attack),
+        decay: Math.max(0.02, this.params.decay),
+        sustain: Math.max(0.001, Math.max(0.01, this.params.sustain) * velocity * 0.45),
+        peak: velocity * 0.45,
+      };
+    }
+
+    _stopVoice(voice, stopAt) {
+      try {
+        voice.osc.stop(stopAt);
+        voice.osc2.stop(stopAt);
+        voice.subOsc.stop(stopAt);
+      } catch (_) {}
+    }
+
+    _createVoice(midiNote, now) {
       const freq = this.midiToFreq(midiNote);
 
       const voiceGain = this.ctx.createGain();
@@ -848,29 +1280,28 @@ input[type="range"] {
       subGain.connect(voiceGain);
       voiceGain.connect(this.filterNode);
 
-      // ADSR envelope
-      const attack = Math.max(0.005, this.params.attack);
-      const decay = Math.max(0.02, this.params.decay);
-      const sustain = Math.max(0.01, this.params.sustain) * velocity * 0.45;
-      const peak = velocity * 0.45;
+      // Patch bay pitch modulation reaches every oscillator of the voice
+      const oscs = [osc, osc2, subOsc];
+      oscs.forEach((o) => this.pitchModBus.connect(o.detune));
 
-      voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
-      voiceGain.gain.exponentialRampToValueAtTime(
-        Math.max(0.001, sustain),
-        now + attack + decay
-      );
+      const voice = { osc, osc2, osc2Gain, subOsc, subGain, voiceGain };
+      osc.onended = () => {
+        this.scheduledVoices.delete(voice);
+        oscs.forEach((o) => {
+          try {
+            this.pitchModBus.disconnect(o.detune);
+          } catch (_) {}
+          o.disconnect();
+        });
+        osc2Gain.disconnect();
+        subGain.disconnect();
+        voiceGain.disconnect();
+      };
 
       osc.start(now);
       osc2.start(now);
       subOsc.start(now);
-
-      this.activeVoices.set(midiNote, {
-        osc,
-        osc2,
-        subOsc,
-        subGain,
-        voiceGain,
-      });
+      return voice;
     }
 
     noteOff(midiNote, immediate = false) {
@@ -889,12 +1320,7 @@ input[type="range"] {
       );
       voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + release);
 
-      const stopAt = now + release + 0.03;
-      try {
-        voice.osc.stop(stopAt);
-        voice.osc2.stop(stopAt);
-        voice.subOsc.stop(stopAt);
-      } catch (_) {}
+      this._stopVoice(voice, now + release + 0.03);
     }
 
     allNotesOff() {
@@ -989,7 +1415,12 @@ input[type="range"] {
       this.recorderNode.connect(this.ctx.destination);
     }
 
-    stopRecording() {
+    recordedSeconds() {
+      return this.ctx ? this.recordedLength / this.ctx.sampleRate : 0;
+    }
+
+    /** maxSeconds trims the take to an exact length. */
+    stopRecording(maxSeconds) {
       if (!this.isRecording) return null;
       this.isRecording = false;
       if (this.recorderNode) {
@@ -1000,16 +1431,23 @@ input[type="range"] {
         this.recorderNode = null;
       }
       if (this.recordedLength === 0) return null;
-      return this._encodeWAV(this.recordedBuffers, this.recordedLength, this.ctx.sampleRate);
+      const limit = maxSeconds ? Math.floor(maxSeconds * this.ctx.sampleRate) : this.recordedLength;
+      return this._encodeWAV(
+        this.recordedBuffers,
+        this.recordedLength,
+        this.ctx.sampleRate,
+        Math.min(limit, this.recordedLength)
+      );
     }
 
-    _encodeWAV(buffers, totalLength, sampleRate) {
-      const merged = new Float32Array(totalLength);
+    _encodeWAV(buffers, totalLength, sampleRate, keepLength = totalLength) {
+      let merged = new Float32Array(totalLength);
       let offset = 0;
       for (const b of buffers) {
         merged.set(b, offset);
         offset += b.length;
       }
+      merged = merged.subarray(0, keepLength);
 
       const buffer = new ArrayBuffer(44 + merged.length * 2);
       const view = new DataView(buffer);
@@ -1115,6 +1553,986 @@ input[type="range"] {
 
   KG.SynthEngine = SynthEngine;
 })(window);
+
+/**
+ * KnobGoblin 808 Engine + shared Lookahead Clock.
+ * Pure Web Audio synthesis, no samples, no UI code. Loads in a browser
+ * (window.KnobGoblin) or in Node (module.exports) for tests.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  const VOICES = ['BD', 'SD', 'CH', 'OH', 'CP', 'CB'];
+  // Open hat goes before closed hat so a CH on the same step wins the choke.
+  const STEP_ORDER = ['BD', 'SD', 'CP', 'CB', 'OH', 'CH'];
+  const HAT_FREQS = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
+  const STEPS_PER_BAR = 16;
+  const MAX_BARS = 4;
+  const TOTAL_STEPS = STEPS_PER_BAR * MAX_BARS;
+  const SILENT = 0.0001;
+  const CHOKE_TIME = 0.0045;
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  /* ------------------------------------------------------------
+   * Lookahead clock: setInterval wakes up often, AudioContext time
+   * decides exactly when each 16th step happens.
+   * ------------------------------------------------------------ */
+  class LookaheadClock {
+    constructor({ getContext, bpm = 112, swing = 0, lookahead = 0.1, intervalMs = 25 } = {}) {
+      this.getContext = getContext;
+      this.lookahead = lookahead;
+      this.intervalMs = intervalMs;
+      this.bpm = 112;
+      this.swing = 0;
+      this.setBpm(bpm);
+      this.setSwing(swing);
+      this.running = false;
+      this.drumsEnabled = false;
+      this.synthLoopEnabled = false;
+      this.tick = 0; // 16th-note count since start
+      this.nextStepTime = 0; // unswung time of the next step
+      this.listeners = [];
+      this.onSynthStep = null; // (index 0-7, time, eighthDuration)
+      this._timer = null;
+    }
+
+    setBpm(bpm) {
+      const v = Number(bpm);
+      if (Number.isFinite(v)) this.bpm = clamp(v, 60, 180);
+      return this.bpm;
+    }
+
+    setSwing(swing) {
+      const v = Number(swing);
+      if (Number.isFinite(v)) this.swing = clamp(v, 0, 65);
+      return this.swing;
+    }
+
+    stepDuration() {
+      return 60 / this.bpm / 4;
+    }
+
+    swingOffset(tick) {
+      return tick % 2 ? (this.swing / 100) * (this.stepDuration() * 0.5) : 0;
+    }
+
+    subscribe(fn) {
+      this.listeners.push(fn);
+      return () => {
+        this.listeners = this.listeners.filter((f) => f !== fn);
+      };
+    }
+
+    setDrums(on) {
+      this.drumsEnabled = !!on;
+      this._sync();
+    }
+
+    setSynthLoop(on) {
+      this.synthLoopEnabled = !!on;
+      this._sync();
+    }
+
+    _sync() {
+      const want = this.drumsEnabled || this.synthLoopEnabled;
+      if (want && !this.running) this.start();
+      else if (!want && this.running) this.stop();
+    }
+
+    start() {
+      if (this.running) return;
+      const ctx = this.getContext();
+      if (!ctx) return;
+      this.running = true;
+      this.tick = 0;
+      this.nextStepTime = ctx.currentTime + 0.05;
+      this._timer = setInterval(() => this.pump(), this.intervalMs);
+      this.pump();
+    }
+
+    stop() {
+      this.running = false;
+      clearInterval(this._timer);
+      this._timer = null;
+    }
+
+    /** Schedule every step that falls inside the lookahead window. */
+    pump() {
+      if (!this.running) return;
+      const ctx = this.getContext();
+      // After a long stall (background tab) skip ahead instead of bursting.
+      while (this.nextStepTime < ctx.currentTime - 0.05) this._advance();
+      while (this.nextStepTime < ctx.currentTime + this.lookahead) {
+        const stepDur = this.stepDuration();
+        const time = this.nextStepTime + this.swingOffset(this.tick);
+        this.listeners.forEach((fn) => fn(this.tick, time, stepDur));
+        if (this.synthLoopEnabled && this.tick % 2 === 0 && this.onSynthStep) {
+          this.onSynthStep((this.tick / 2) % 8, time, stepDur * 2);
+        }
+        this._advance();
+      }
+    }
+
+    _advance() {
+      this.nextStepTime += this.stepDuration();
+      this.tick += 1;
+    }
+  }
+
+  /* ------------------------------------------------------------ */
+
+  function starterPattern() {
+    const p = {};
+    VOICES.forEach((v) => { p[v] = new Array(TOTAL_STEPS).fill(0); });
+    const put = (v, steps, val) => steps.forEach((s) => { p[v][s] = val; });
+    put('BD', [0], 2);
+    put('BD', [8, 10], 1);
+    put('SD', [4], 1);
+    put('SD', [12], 2);
+    put('CH', [0, 2, 4, 6, 8, 10, 12], 1);
+    put('OH', [14], 1);
+    return p;
+  }
+
+  const PARAM_RANGES = {
+    tone: [0, 1],
+    decay: [0.12, 1.45],
+    snappy: [0, 1],
+    volume: [0, 1],
+    diodeDrive: [0, 1],
+    bentPitch: [-12, 7],
+  };
+
+  class Drum808Engine {
+    constructor({ clock } = {}) {
+      this.ctx = null;
+      this.clock = clock || null;
+      this.params = { tone: 0.5, decay: 0.5, snappy: 0.55, volume: 0.8, diodeDrive: 0, bentPitch: 0 };
+      this.pattern = starterPattern();
+      this.loopBars = 1;
+      this.diodeClipEnabled = false;
+      this.bentPitchEnabled = false;
+      this.ratchetEnabled = false;
+
+      this.onChoke = null; // (when, { chSource, ohSource })
+      this.onHit = null; // (voice, when, source)
+      this.kickDecayMod = null; // (when) => seconds to add
+
+      this.visualQueue = [];
+      this.cvEvents = [];
+      this.lastKickTime = -1;
+      this.ohActiveUntil = 0;
+      this._oh = null; // open hat envelope { start, peak, end, source }
+      this._ch = null;
+      this._chTimes = []; // scheduled closed hats that may still choke
+      this._ratchet = null;
+      if (this.clock) this.clock.subscribe((tick, time, dur) => this.scheduleStep(tick, time, dur));
+    }
+
+    /* ---------- audio graph ---------- */
+
+    init(ctx) {
+      if (this.ctx) return;
+      this.ctx = ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+
+      this.drumSumBus = gain(1);
+      this.diodeClipShaper = ctx.createWaveShaper();
+      this.diodeClipShaper.oversample = '2x';
+      this.drumMasterGain = gain(this.params.volume);
+      this.limiter = ctx.createDynamicsCompressor();
+      this.limiter.threshold.value = -6;
+      this.limiter.knee.value = 6;
+      this.limiter.ratio.value = 12;
+      this.limiter.attack.value = 0.002;
+      this.limiter.release.value = 0.08;
+      this.outputNode = gain(1);
+      this.kickTap = gain(1);
+      this.masterTap = gain(1);
+
+      this.kickTap.connect(this.drumSumBus);
+      this.drumSumBus.connect(this.diodeClipShaper);
+      this.diodeClipShaper.connect(this.drumMasterGain);
+      this.drumMasterGain.connect(this.limiter);
+      this.drumMasterGain.connect(this.masterTap);
+      this.limiter.connect(this.outputNode);
+
+      // Pre-generated noise, reused by every hit
+      this.noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate), ctx.sampleRate);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      // One pooled metallic oscillator cluster shared by all hats
+      const hatMix = gain(1 / 3);
+      const hatBand = ctx.createBiquadFilter();
+      hatBand.type = 'bandpass';
+      hatBand.frequency.value = 9500;
+      hatBand.Q.value = 0.6;
+      this.hatFilter = ctx.createBiquadFilter();
+      this.hatFilter.type = 'highpass';
+      this.hatFilter.frequency.value = 7000;
+      this.hatOscs = HAT_FREQS.map((f) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.value = f * this.pitchRatio();
+        osc.connect(hatMix);
+        osc.start();
+        return osc;
+      });
+      hatMix.connect(hatBand);
+      hatBand.connect(this.hatFilter);
+      this.chVca = gain(0);
+      this.ohVca = gain(0);
+      this.ratchetVca = gain(0);
+      [this.chVca, this.ohVca, this.ratchetVca].forEach((vca) => {
+        this.hatFilter.connect(vca);
+        vca.connect(this.drumSumBus);
+      });
+
+      this.stepCvNode = ctx.createConstantSource();
+      this.stepCvNode.offset.value = 0;
+      this.stepCvNode.start();
+
+      this._applyDiode();
+    }
+
+    pitchRatio() {
+      return this.bentPitchEnabled ? Math.pow(2, this.params.bentPitch / 12) : 1;
+    }
+
+    setParam(key, value) {
+      const range = PARAM_RANGES[key];
+      const v = Number(value);
+      if (!range || !Number.isFinite(v)) return;
+      this.params[key] = clamp(v, range[0], range[1]);
+      if (!this.ctx) return;
+      if (key === 'volume') {
+        this.drumMasterGain.gain.setTargetAtTime(this.params.volume, this.ctx.currentTime, 0.015);
+      } else if (key === 'diodeDrive') {
+        this._applyDiode();
+      } else if (key === 'bentPitch') {
+        this._applyHatPitch();
+      }
+    }
+
+    setDiodeClipEnabled(on) {
+      if (this.diodeClipEnabled === !!on) return;
+      this.diodeClipEnabled = !!on;
+      this._applyDiode();
+    }
+
+    setBentPitchEnabled(on) {
+      if (this.bentPitchEnabled === !!on) return;
+      this.bentPitchEnabled = !!on;
+      this._applyHatPitch();
+    }
+
+    _applyHatPitch() {
+      if (!this.ctx) return;
+      const ratio = this.pitchRatio();
+      this.hatOscs.forEach((osc, i) => {
+        osc.frequency.setTargetAtTime(HAT_FREQS[i] * ratio, this.ctx.currentTime, 0.02);
+      });
+    }
+
+    // Asymmetric "diode" clipping with the loudness compensation baked in
+    _applyDiode() {
+      if (!this.ctx) return;
+      const drive = this.params.diodeDrive;
+      if (!this.diodeClipEnabled || drive <= 0) {
+        this.diodeClipShaper.curve = null; // straight wire
+        return;
+      }
+      const n = 1025;
+      const curve = new Float32Array(n);
+      const g = 1 + drive * 7;
+      const comp = 1 / (1 + drive * 0.9);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        curve[i] = comp * (x >= 0 ? Math.tanh(g * x) : 0.8 * Math.tanh(g * 0.55 * x));
+      }
+      this.diodeClipShaper.curve = curve;
+    }
+
+    /* ---------- voices ---------- */
+
+    trigger(voice, velocity = 0.85, when, source = 'pad') {
+      if (!this.ctx || VOICES.indexOf(voice) < 0) return;
+      const t = when === undefined ? this.ctx.currentTime : Math.max(when, this.ctx.currentTime);
+      const v = clamp(velocity, 0.05, 1);
+      switch (voice) {
+        case 'BD': this._kick(t, v); break;
+        case 'SD': this._snare(t, v); break;
+        case 'CH': this._closedHat(t, v, source); break;
+        case 'OH': this._openHat(t, v, source); break;
+        case 'CP': this._clap(t, v); break;
+        case 'CB': this._cowbell(t, v); break;
+      }
+      if (this.onHit) this.onHit(voice, t, source);
+    }
+
+    _cleanup(source, nodes) {
+      source.onended = () => nodes.forEach((n) => n.disconnect());
+    }
+
+    _env(param, t, peak, attack, dur) {
+      param.setValueAtTime(SILENT, t);
+      param.linearRampToValueAtTime(peak, t + attack);
+      param.exponentialRampToValueAtTime(SILENT, t + dur);
+    }
+
+    _noise(t, dur) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+      src.start(t);
+      src.stop(t + dur);
+      return src;
+    }
+
+    _filter(type, freq, q) {
+      const f = this.ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      if (q !== undefined) f.Q.value = q;
+      return f;
+    }
+
+    kickDecayAt(when) {
+      const mod = this.kickDecayMod ? this.kickDecayMod(when) : 0;
+      return clamp(this.params.decay + (mod || 0), mod ? 0.1 : 0.12, 1.45);
+    }
+
+    _kick(t, v) {
+      const ratio = this.pitchRatio();
+      const decay = this.kickDecayAt(t);
+      this.lastKickTime = t;
+
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(155 * ratio, t);
+      osc.frequency.exponentialRampToValueAtTime(48 * ratio, t + 0.11);
+      const amp = this.ctx.createGain();
+      this._env(amp.gain, t, v, 0.003, decay);
+      const lp = this._filter('lowpass', 180 + this.params.tone * this.params.tone * 7000);
+      osc.connect(amp);
+      amp.connect(lp);
+      lp.connect(this.kickTap);
+      osc.start(t);
+      osc.stop(t + decay + 0.02);
+      this._cleanup(osc, [osc, amp, lp]);
+
+      const click = this._noise(t, 0.012);
+      const hp = this._filter('highpass', 1200);
+      const clickGain = this.ctx.createGain();
+      this._env(clickGain.gain, t, v * (0.15 + this.params.tone * 0.35), 0.001, 0.01);
+      click.connect(hp);
+      hp.connect(clickGain);
+      clickGain.connect(this.kickTap);
+      this._cleanup(click, [click, hp, clickGain]);
+    }
+
+    _snare(t, v) {
+      const ratio = this.pitchRatio();
+      const { snappy, tone } = this.params;
+      [185, 330].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq * ratio * (i ? 1.004 : 0.996), t);
+        const amp = this.ctx.createGain();
+        this._env(amp.gain, t, v * (i ? 0.25 : 0.45), 0.002, 0.13);
+        osc.connect(amp);
+        amp.connect(this.drumSumBus);
+        osc.start(t);
+        osc.stop(t + 0.15);
+        this._cleanup(osc, [osc, amp]);
+      });
+
+      const dur = 0.09 + snappy * 0.22;
+      const noise = this._noise(t, dur + 0.02);
+      const hp = this._filter('highpass', 900 + tone * 1800);
+      const bp = this._filter('bandpass', 2500 + tone * 4000, 0.5);
+      const amp = this.ctx.createGain();
+      this._env(amp.gain, t, v * (0.2 + snappy * 0.7), 0.002, dur);
+      noise.connect(hp);
+      hp.connect(bp);
+      bp.connect(amp);
+      amp.connect(this.drumSumBus);
+      this._cleanup(noise, [noise, hp, bp, amp]);
+    }
+
+    /* Hats share VCAs, so each envelope is remembered to let a later event
+       rebuild the exact decay curve after cancelling automation. */
+    _envValue(env, t) {
+      const from = env.start + 0.001;
+      if (t <= env.start || t >= env.end) return SILENT;
+      if (t <= from) return env.peak * ((t - env.start) / 0.001);
+      return env.peak * Math.pow(SILENT / env.peak, (t - from) / (env.end - from));
+    }
+
+    _cutVca(param, env, t, fade) {
+      param.cancelScheduledValues(t);
+      if (env && t > env.start + 0.001 && t < env.end) {
+        param.exponentialRampToValueAtTime(Math.max(SILENT, this._envValue(env, t)), t);
+      } else {
+        param.setValueAtTime(SILENT, t);
+      }
+      param.linearRampToValueAtTime(SILENT, t + fade);
+    }
+
+    chokeOpenHat(t, chSource) {
+      const oh = this._oh;
+      if (!oh || this.ohActiveUntil <= t || oh.start > t) return false;
+      this._cutVca(this.ohVca.gain, oh, t, CHOKE_TIME);
+      oh.end = t; // already handled
+      this.ohActiveUntil = t + CHOKE_TIME;
+      if (this.onChoke) this.onChoke(t, { chSource, ohSource: oh.source });
+      return true;
+    }
+
+    _closedHat(t, v, source) {
+      this.chokeOpenHat(t, source);
+      this._chTimes = this._chTimes.filter((c) => c.time > this.ctx.currentTime);
+      this._chTimes.push({ time: t, source });
+      const g = this.chVca.gain;
+      if (this._ch && t < this._ch.end) this._cutVca(g, this._ch, t, 0.001);
+      else g.cancelScheduledValues(t);
+      const env = { start: t + 0.001, peak: v * 0.8, end: t + 0.05 };
+      g.setValueAtTime(SILENT, env.start);
+      g.linearRampToValueAtTime(env.peak, env.start + 0.001);
+      g.exponentialRampToValueAtTime(SILENT, env.end);
+      this._ch = env;
+    }
+
+    _openHat(t, v, source) {
+      const dur = 0.32 + this.params.decay * 0.25;
+      const g = this.ohVca.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(SILENT, t);
+      g.linearRampToValueAtTime(v * 0.65, t + 0.001);
+      g.exponentialRampToValueAtTime(SILENT, t + dur);
+      this._oh = { start: t, peak: v * 0.65, end: t + dur, source };
+      this.ohActiveUntil = t + dur;
+      // A closed hat already queued after this moment still has to choke it
+      const next = this._chTimes
+        .filter((c) => c.time >= t && c.time < t + dur)
+        .sort((a, b) => a.time - b.time)[0];
+      if (next) this.chokeOpenHat(next.time, next.source);
+    }
+
+    _clap(t, v) {
+      const { snappy, tone } = this.params;
+      const tail = 0.2 + snappy * 0.14;
+      const noise = this._noise(t, 0.02 + tail + 0.02);
+      const bp = this._filter('bandpass', 800 + tone * 600, 1.4);
+      const amp = this.ctx.createGain();
+      const g = amp.gain;
+      [0, 0.01].forEach((off) => {
+        g.setValueAtTime(v, t + off);
+        g.exponentialRampToValueAtTime(v * 0.12, t + off + 0.009);
+      });
+      g.setValueAtTime(v, t + 0.02);
+      g.exponentialRampToValueAtTime(SILENT, t + 0.02 + tail);
+      noise.connect(bp);
+      bp.connect(amp);
+      amp.connect(this.drumSumBus);
+      this._cleanup(noise, [noise, bp, amp]);
+    }
+
+    _cowbell(t, v) {
+      const ratio = this.pitchRatio();
+      const bp = this._filter('bandpass', 780 * ratio, 4);
+      const amp = this.ctx.createGain();
+      amp.gain.setValueAtTime(SILENT, t);
+      amp.gain.linearRampToValueAtTime(v * 0.9, t + 0.002);
+      amp.gain.exponentialRampToValueAtTime(v * 0.25, t + 0.045);
+      amp.gain.exponentialRampToValueAtTime(SILENT, t + 0.36);
+      bp.connect(amp);
+      amp.connect(this.drumSumBus);
+      const oscs = [540, 800].map((freq) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq * ratio, t);
+        osc.connect(bp);
+        osc.start(t);
+        osc.stop(t + 0.38);
+        return osc;
+      });
+      this._cleanup(oscs[0], [oscs[0], oscs[1], bp, amp]);
+    }
+
+    /* ---------- ratchet (1/32 hat roll) ---------- */
+
+    startRatchet(voiceId, velocity = 0.8) {
+      if (!this.ctx || !this.ratchetEnabled || (voiceId !== 'CH' && voiceId !== 'OH')) return false;
+      this.stopRatchet();
+      const bpm = () => (this.clock ? this.clock.bpm : 112);
+      const half = () => 60 / bpm() / 8;
+      let next = this.ctx.currentTime;
+      if (this.clock && this.clock.running) {
+        const origin = this.clock.nextStepTime;
+        next = origin + Math.ceil((next - origin) / half()) * half();
+      }
+      const pump = () => {
+        while (next < this.ctx.currentTime + 0.08) {
+          const len = half() * 0.85;
+          const g = this.ratchetVca.gain;
+          this.chokeOpenHat(next, 'pad');
+          g.setValueAtTime(SILENT, next);
+          g.linearRampToValueAtTime(clamp(velocity, 0.05, 1) * 0.7, next + 0.001);
+          g.exponentialRampToValueAtTime(SILENT, next + (voiceId === 'CH' ? Math.min(len, 0.04) : len));
+          if (this.onHit) this.onHit(voiceId, next, 'ratchet');
+          next += half();
+        }
+      };
+      this.ratchetVca.gain.cancelScheduledValues(this.ctx.currentTime);
+      this._ratchet = setInterval(pump, 25);
+      pump();
+      return true;
+    }
+
+    stopRatchet() {
+      if (!this._ratchet) return;
+      clearInterval(this._ratchet);
+      this._ratchet = null;
+      const g = this.ratchetVca.gain;
+      const now = this.ctx.currentTime;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(SILENT, g.value), now);
+      g.linearRampToValueAtTime(0, now + 0.005);
+    }
+
+    /* ---------- pattern + sequencing ---------- */
+
+    loopSteps() {
+      return this.loopBars * STEPS_PER_BAR;
+    }
+
+    setLoopBars(n) {
+      if (n === 1 || n === 2 || n === 4) this.loopBars = n;
+    }
+
+    cycleStep(voice, step) {
+      this.pattern[voice][step] = (this.pattern[voice][step] + 1) % 3;
+      return this.pattern[voice][step];
+    }
+
+    copyBar(from, to) {
+      VOICES.forEach((v) => {
+        const src = this.pattern[v].slice(from * STEPS_PER_BAR, (from + 1) * STEPS_PER_BAR);
+        this.pattern[v].splice(to * STEPS_PER_BAR, STEPS_PER_BAR, ...src);
+      });
+    }
+
+    clearLane(voice, bar) {
+      this.pattern[voice].fill(0, bar * STEPS_PER_BAR, (bar + 1) * STEPS_PER_BAR);
+    }
+
+    scheduleStep(tick, time, stepDur) {
+      if (!this.ctx || (this.clock && !this.clock.drumsEnabled)) return;
+      const step = tick % this.loopSteps();
+      const level = VOICES.reduce((max, v) => Math.max(max, this.pattern[v][step]), 0);
+      if (level) this._emitCv(level === 2 ? 1 : 0.5, time, stepDur);
+      STEP_ORDER.forEach((v) => {
+        const val = this.pattern[v][step];
+        if (val) this.trigger(v, val === 2 ? 1 : 0.7, time, 'seq');
+      });
+      this.visualQueue.push({ step, bar: Math.floor(step / STEPS_PER_BAR), time });
+      if (this.visualQueue.length > 64) this.visualQueue.shift();
+    }
+
+    _emitCv(level, time, stepDur) {
+      const tau = stepDur / 3;
+      const offset = this.stepCvNode.offset;
+      offset.setValueAtTime(level, time);
+      offset.setTargetAtTime(0, time + 0.005, tau);
+      this.cvEvents.push({ time, level, tau });
+      if (this.cvEvents.length > 16) this.cvEvents.shift();
+    }
+
+    /** Control-rate copy of the step CV at a given audio time. */
+    getStepCv(time) {
+      for (let i = this.cvEvents.length - 1; i >= 0; i--) {
+        const e = this.cvEvents[i];
+        if (e.time <= time) return e.level * Math.exp(-Math.max(0, time - e.time - 0.005) / e.tau);
+      }
+      return 0;
+    }
+
+    /** Latest step that has actually started sounding, for the playhead. */
+    drainVisual(now) {
+      let due = null;
+      while (this.visualQueue.length && this.visualQueue[0].time <= now) due = this.visualQueue.shift();
+      return due;
+    }
+
+    /* ---------- persistence ---------- */
+
+    exportState() {
+      return {
+        params: Object.assign({}, this.params),
+        loopBars: this.loopBars,
+        pattern: VOICES.reduce((o, v) => {
+          o[v] = this.pattern[v].join('');
+          return o;
+        }, {}),
+      };
+    }
+
+    importState(state) {
+      if (!state) return;
+      Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+      this.setLoopBars(state.loopBars);
+      VOICES.forEach((v) => {
+        const row = state.pattern && state.pattern[v];
+        if (typeof row !== 'string') return;
+        for (let i = 0; i < TOTAL_STEPS; i++) this.pattern[v][i] = clamp(Number(row[i]) || 0, 0, 2);
+      });
+    }
+  }
+
+  Drum808Engine.VOICES = VOICES;
+  Drum808Engine.HAT_FREQS = HAT_FREQS;
+  Drum808Engine.STEPS_PER_BAR = STEPS_PER_BAR;
+
+  KG.Drum808Engine = Drum808Engine;
+  KG.LookaheadClock = LookaheadClock;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { Drum808Engine, LookaheadClock };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * KnobGoblin Patch Bay: virtual patch cables between synth and 808.
+ * Audio routing only, no UI code. Works before audio exists: cables are
+ * remembered and wired up when attach() is called.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  const SOURCES = {
+    lfo: 'LFO Out',
+    env_follow: '808 Env Follow',
+    step_cv: 'Step CV / Accent',
+    noise: 'Noise Out',
+  };
+
+  // scale = how much a ±100% cable moves the destination
+  const DESTINATIONS = {
+    synth_cutoff: { label: 'Synth Cutoff', scale: 3200 },
+    synth_pitch: { label: 'Synth Pitch / FM', scale: 1200 },
+    kick_decay: { label: '808 Kick Decay', scale: 0.9, control: true },
+    hat_cutoff: { label: '808 Hat Cutoff', scale: 4500 },
+    master_drive: { label: 'Master Drive', scale: 1 },
+    delay_fb: { label: 'Delay Feedback', scale: 1 },
+  };
+
+  const BASE_LIMIT = 2;
+  const JUMPER_LIMIT = 6;
+  const DEFAULT_DEPTH = 0.65;
+  const DUCK_DEPTH = -0.75;
+  const CUTOFF_BASE = 2800;
+  const DELAY_WET_BASE = 0.3;
+  const RAMP = 0.01;
+  const UNPLUG_MS = 15;
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  class PatchBay {
+    constructor({ synth, drum, isUnlocked } = {}) {
+      this.synth = synth;
+      this.drum = drum;
+      this.isUnlocked = isUnlocked || (() => false);
+      this.ctx = null;
+      this.cables = [];
+      this.tap = 'kick';
+      this.envValue = 0;
+      this.ducking = false;
+      this.onDuck = null;
+      this._nextId = 1;
+    }
+
+    /* ---------- audio ---------- */
+
+    /** Call once synth and drum engine both have their nodes. */
+    attach() {
+      if (this.ctx || !this.synth.ctx || !this.drum.ctx) return;
+      const ctx = (this.ctx = this.synth.ctx);
+      const curve = (n, fn) => {
+        const c = new Float32Array(n);
+        for (let i = 0; i < n; i++) c[i] = fn((i * 2) / (n - 1) - 1);
+        return c;
+      };
+
+      // Envelope follower: tap -> rectify -> smooth -> calibrate -> clamp 0..1
+      this.envIn = ctx.createGain();
+      const rect = ctx.createWaveShaper();
+      rect.curve = curve(1025, Math.abs);
+      const smooth = ctx.createBiquadFilter();
+      smooth.type = 'lowpass';
+      smooth.frequency.value = 18;
+      smooth.Q.value = 0.5;
+      const cal = ctx.createGain();
+      cal.gain.value = 1.8;
+      this.envOut = ctx.createWaveShaper();
+      this.envOut.curve = curve(1025, (x) => clamp(x, 0, 1));
+      this.envIn.connect(rect);
+      rect.connect(smooth);
+      smooth.connect(cal);
+      cal.connect(this.envOut);
+      this._tapNode().connect(this.envIn);
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.drum.noiseBuffer;
+      noise.loop = true;
+      noise.start();
+
+      this.sourceNodes = {
+        lfo: this.synth.lfoOsc,
+        env_follow: this.envOut,
+        step_cv: this.drum.stepCvNode,
+        noise,
+      };
+
+      // Small analysers give control-rate readouts of the sources
+      this.meters = {};
+      ['lfo', 'env_follow'].forEach((id) => {
+        const a = ctx.createAnalyser();
+        a.fftSize = 32;
+        this.sourceNodes[id].connect(a);
+        this.meters[id] = a;
+      });
+      this._meterBuf = new Float32Array(32);
+
+      // Delay feedback: all cables are summed then hard-limited, so the
+      // loop gain stays at base 0.35 ± 0.5, never above 0.85.
+      this.delaySum = ctx.createGain();
+      const delayClamp = ctx.createWaveShaper();
+      delayClamp.curve = curve(3, (x) => x);
+      this.delayScale = ctx.createGain();
+      this.delayScale.gain.value = 0.5;
+      this.delaySum.connect(delayClamp);
+      delayClamp.connect(this.delayScale);
+      this.delayScale.connect(this.synth.delayFeedback.gain);
+
+      this.destInputs = {
+        synth_cutoff: this.synth.filterNode.frequency,
+        synth_pitch: this.synth.pitchModBus,
+        hat_cutoff: this.drum.hatFilter.frequency,
+        master_drive: this.synth.masterDriveModGain,
+        delay_fb: this.delaySum,
+      };
+
+      this.drum.kickDecayMod = (when) => this.kickDecayOffset(when);
+      this.cables.forEach((c) => this._wire(c));
+      this._updateBases();
+    }
+
+    _tapNode() {
+      return this.tap === 'master' ? this.drum.masterTap : this.drum.kickTap;
+    }
+
+    _wire(cable) {
+      if (!this.ctx || DESTINATIONS[cable.to].control) return;
+      const now = this.ctx.currentTime;
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(cable.depth * DESTINATIONS[cable.to].scale, now + RAMP);
+      this.sourceNodes[cable.from].connect(g);
+      g.connect(this.destInputs[cable.to]);
+      cable.node = g;
+    }
+
+    _unwire(cable) {
+      const g = cable.node;
+      if (!g) return;
+      cable.node = null;
+      const now = this.ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(0, now + RAMP);
+      setTimeout(() => {
+        try {
+          this.sourceNodes[cable.from].disconnect(g);
+        } catch (_) {}
+        g.disconnect();
+      }, UNPLUG_MS);
+    }
+
+    _updateBases() {
+      const has = (to) => this.cables.some((c) => c.to === to);
+      if (this.synth.setPatchCutoffBase) {
+        this.synth.setPatchCutoffBase(has('synth_cutoff') ? CUTOFF_BASE : null);
+      }
+      if (this.synth.setPatchDelayBase) {
+        this.synth.setPatchDelayBase(has('delay_fb') ? DELAY_WET_BASE : null);
+      }
+    }
+
+    /* ---------- control rate ---------- */
+
+    controlValue(from, when) {
+      if (!this.ctx) return 0;
+      if (from === 'step_cv') return this.drum.getStepCv(when);
+      if (from === 'noise') return Math.random() * 2 - 1;
+      const meter = this.meters[from];
+      meter.getFloatTimeDomainData(this._meterBuf);
+      return this._meterBuf[this._meterBuf.length - 1] || 0;
+    }
+
+    kickDecayOffset(when) {
+      return this.cables
+        .filter((c) => c.to === 'kick_decay')
+        .reduce((sum, c) => sum + this.controlValue(c.from, when) * c.depth * DESTINATIONS.kick_decay.scale, 0);
+    }
+
+    /** Poll from an animation frame to drive meters and the duck flag. */
+    sample() {
+      this.envValue = this.ctx ? clamp(this.controlValue('env_follow', this.ctx.currentTime), 0, 1) : 0;
+      this.ducking =
+        this.envValue > 0.12 &&
+        this.cables.some((c) => c.from === 'env_follow' && c.to === 'synth_cutoff' && c.depth < 0);
+      if (this.ducking && this.onDuck) this.onDuck(this.envValue);
+      return { env: this.envValue, ducking: this.ducking };
+    }
+
+    /* ---------- patching ---------- */
+
+    maxCables() {
+      return this.isUnlocked() ? JUMPER_LIMIT : BASE_LIMIT;
+    }
+
+    defaultDepth(from, to) {
+      return from === 'env_follow' && to === 'synth_cutoff' ? DUCK_DEPTH : DEFAULT_DEPTH;
+    }
+
+    // Destinations whose audio is heard by a source (static wiring)
+    feedsSources(to, tap = this.tap) {
+      return to === 'hat_cutoff' && tap === 'master' ? ['env_follow'] : [];
+    }
+
+    /** True if from -> to would close an audio-rate loop outside delay_fb. */
+    createsCycle(from, to, tap = this.tap) {
+      const seen = new Set();
+      const queue = [to];
+      while (queue.length) {
+        const dest = queue.shift();
+        // control-rate inputs and the clamped delay path can't run away
+        if (dest === 'delay_fb' || (DESTINATIONS[dest] && DESTINATIONS[dest].control)) continue;
+        for (const src of this.feedsSources(dest, tap)) {
+          if (src === from) return true;
+          if (seen.has(src)) continue;
+          seen.add(src);
+          this.cables.filter((c) => c.from === src).forEach((c) => queue.push(c.to));
+        }
+      }
+      return false;
+    }
+
+    find(from, to) {
+      return this.cables.find((c) => c.from === from && c.to === to) || null;
+    }
+
+    connect(from, to, depth) {
+      if (!SOURCES[from] || !DESTINATIONS[to]) return { ok: false, reason: 'unknown_jack' };
+      const existing = this.find(from, to);
+      if (existing) return { ok: false, reason: 'duplicate', cable: existing };
+      if (from === 'env_follow' && to === 'synth_cutoff' && !this.isUnlocked()) {
+        return { ok: false, reason: 'requires_jumper_pack' };
+      }
+      if (this.cables.length >= this.maxCables()) return { ok: false, reason: 'limit' };
+      if (this.createsCycle(from, to)) return { ok: false, reason: 'feedback_cycle' };
+      const d = Number.isFinite(depth) ? clamp(depth, -1, 1) : this.defaultDepth(from, to);
+      const cable = { id: this._nextId++, from, to, depth: d, node: null };
+      this.cables.push(cable);
+      this._wire(cable);
+      this._updateBases();
+      return { ok: true, cable };
+    }
+
+    disconnect(id) {
+      const i = this.cables.findIndex((c) => c.id === id);
+      if (i < 0) return false;
+      const [cable] = this.cables.splice(i, 1);
+      this._unwire(cable);
+      this._updateBases();
+      return true;
+    }
+
+    disconnectAll() {
+      this.cables.slice().forEach((c) => this.disconnect(c.id));
+    }
+
+    setDepth(id, depth) {
+      const cable = this.cables.find((c) => c.id === id);
+      if (!cable || !Number.isFinite(depth)) return false;
+      cable.depth = clamp(depth, -1, 1);
+      if (cable.node) {
+        const g = cable.node.gain;
+        const now = this.ctx.currentTime;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(cable.depth * DESTINATIONS[cable.to].scale, now + RAMP);
+      }
+      return true;
+    }
+
+    setFollowerTap(tap) {
+      if (tap !== 'kick' && tap !== 'master') return false;
+      if (tap === this.tap) return true;
+      const loops = this.cables.some(
+        (c) => c.from === 'env_follow' && this.createsCycle(c.from, c.to, tap)
+      );
+      if (loops) return false;
+      if (this.ctx) this._tapNode().disconnect(this.envIn);
+      this.tap = tap;
+      if (this.ctx) this._tapNode().connect(this.envIn);
+      return true;
+    }
+
+    /** Drop whatever the current unlock level no longer allows. */
+    enforceLimits() {
+      const before = this.cables.length;
+      if (!this.isUnlocked()) {
+        const duck = this.find('env_follow', 'synth_cutoff');
+        if (duck) this.disconnect(duck.id);
+      }
+      this.cables.slice(this.maxCables()).forEach((c) => this.disconnect(c.id));
+      return before !== this.cables.length;
+    }
+
+    exportState() {
+      return this.cables.map((c) => ({ from: c.from, to: c.to, depth: c.depth }));
+    }
+
+    importState(cables) {
+      this.disconnectAll();
+      (Array.isArray(cables) ? cables : []).forEach((c) => {
+        if (c) this.connect(c.from, c.to, c.depth);
+      });
+    }
+  }
+
+  PatchBay.SOURCES = SOURCES;
+  PatchBay.DESTINATIONS = DESTINATIONS;
+
+  KG.PatchBay = PatchBay;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { PatchBay };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /**
  * KnobGoblin Game Data
@@ -1232,6 +2650,34 @@ input[type="range"] {
       tier1: 'Records whatever you jam so you can save it! (Wait... why does this free deck look taped together?)',
       tier2: 'Hit Record and play a quick riff — if you upgraded to the Real Studio Recorder, it downloads a crisp .wav file!',
       tier3: 'Captures raw 16-bit mono PCM audio frames directly from the master bus and encodes a standard RIFF/WAVE file in-browser.',
+    },
+    drum808: {
+      title: '808 Drum Rack',
+      signal: 'out',
+      tier1: 'Your robot drummer! Press ▶ 808 and it plays the lit-up steps around and around.',
+      tier2: 'Pick BD, tap a few empty steps, then drag the Decay knob up for a booming bass drum.',
+      tier3: 'Six voices synthesized live (no samples) into their own bus: clipper, level, and a 12:1 limiter. A lookahead clock schedules every hit on the audio clock.',
+    },
+    drumPads: {
+      title: 'Drum Pads',
+      signal: 'out',
+      tier1: 'Smack a pad to hear a drum. Hit higher on the pad to hit harder.',
+      tier2: 'Tap OH (open hat) and then quickly CH (closed hat) — the closed hat shuts the open one up.',
+      tier3: 'Velocity 0.35–1.0 from the vertical hit position (plus pen/touch pressure). CH and OH share an exclusive choke group.',
+    },
+    stepStrip: {
+      title: '16-Step Strip',
+      signal: 'out',
+      tier1: 'Each box is a tiny slice of time. Tap once to play a drum there, twice to hit it harder, three times to clear.',
+      tier2: 'Choose CH and light every box, then accent every fourth one for instant groove.',
+      tier3: '16th-note grid, up to 4 bars. Swing delays every second 16th by up to 65% of half a step.',
+    },
+    patchBay: {
+      title: 'Patch Bay',
+      signal: 'lfo',
+      tier1: 'Stretchy cables! Plug an OUT hole into an IN hole and one thing starts wiggling another.',
+      tier2: 'Plug LFO Out into Synth Pitch, hold a note, and twist the cable\'s Depth knob.',
+      tier3: 'Audio-rate modulation through a bipolar attenuverter per cable. Delay Feedback is the only feedback path and is clamped at 0.85.',
     },
   };
 
@@ -1420,6 +2866,44 @@ input[type="range"] {
       grimble: '"Press Start to drop a chiptune-fueled bassline!"',
     },
 
+    // --- CIRCUIT BENDS (808 + PATCH BAY) ---
+    {
+      id: 'bend_ratchet',
+      category: 'bends',
+      name: 'Ratchet Trigger',
+      price: 55,
+      icon: '🥁',
+      desc: 'Long-press the CH or OH pad for a clock-synced 1/32 hi-hat roll.',
+      grimble: '"Trap hats on demand! I soldered that button myself. Mostly."',
+    },
+    {
+      id: 'bend_diode',
+      category: 'bends',
+      name: 'Overdriven Diode Clip',
+      price: 65,
+      icon: '🔥',
+      desc: 'Lopsided diode saturation on the kick / 808 bus, with its own Clip knob.',
+      grimble: '"Two diodes and bad intentions. Your kick drum will never be polite again."',
+    },
+    {
+      id: 'bend_pitch',
+      category: 'bends',
+      name: 'Bent Pitch Chip',
+      price: 75,
+      icon: '🧩',
+      desc: 'Drop or detune the whole drum machine from -12 to +7 semitones.',
+      grimble: '"Found it in a melted toy keyboard. Drums go DOWN. Way down."',
+    },
+    {
+      id: 'bend_jumper',
+      category: 'bends',
+      name: 'Alligator Clip Jumper Pack',
+      price: 90,
+      icon: '🐊',
+      desc: '6 patch cables at once, and unlocks 808 Env Follower → Synth Filter ducking.',
+      grimble: '"Six genuine snappy clips! Warranty void the moment you look at them."',
+    },
+
     // --- END-GAME MYTHIC ---
     {
       id: 'mythic_blueprints',
@@ -1487,6 +2971,38 @@ input[type="range"] {
       desc: 'Unlock the Step Sequencer, press Play, and tweak any knob while it loops.',
       reward: 110,
       xp: 80,
+      target: 1,
+    },
+    {
+      id: 'q_808_choke',
+      title: 'Hat Choker',
+      desc: 'Choke an Open Hat with a Closed Hat.',
+      reward: 30,
+      xp: 35,
+      target: 1,
+    },
+    {
+      id: 'q_808_patch',
+      title: 'Patch Goblin',
+      desc: 'Connect a patch cable and turn its Attenuverter while audio plays.',
+      reward: 35,
+      xp: 40,
+      target: 1,
+    },
+    {
+      id: 'q_808_sidechain',
+      title: 'Kick-Duck Sorcery',
+      desc: 'Patch 808 Env Follow → Synth Cutoff with negative depth while Kick & Synth play.',
+      reward: 55,
+      xp: 65,
+      target: 1,
+    },
+    {
+      id: 'q_808_tape_loop',
+      title: '4-Second Bootleg Beat',
+      desc: 'Record a 4-second take with 808 drums + live-patched synth.',
+      reward: 50,
+      xp: 60,
       target: 1,
     },
   ];
@@ -1585,6 +3101,12 @@ input[type="range"] {
     broke: '"Nice try, pal! Go jam some notes or finish a Sound Quest — Grimble doesn\'t take IOUs!"',
     freeJamOn: '"Free-Jam Mode ON! Everything\'s unlocked so you can test the whole toybox. Turn it off anytime to keep playing the RPG!"',
     freeJamOff: '"Back to RPG Mode! Earn those coins the goblin way!"',
+    drum808: '"That there\'s the 808. Press ▶ 808, then poke the steps until your head nods."',
+    patchFirst: '"Cables! Tap the cable or its tag, then twist the Depth knob. Negative depth flips it upside down."',
+    jumperNeeded: '"Those jacks need real hardware, kid. Alligator Clip Jumper Pack, Circuit Bends shelf, 90 coins."',
+    patchCycle: '"Whoa! That loops straight back into itself. I like my speakers un-exploded."',
+    bendLocked: '"That knob ain\'t wired up yet. Check the Circuit Bends shelf."',
+    takeKept: '"The deck died, but I fished your last 4 seconds out of its guts. Check Last Take!"',
   };
 })(window);
 
@@ -1611,6 +3133,9 @@ input[type="range"] {
     questProgress: {},
     completedQuests: [],
     customPresets: [],
+    drum808: null,
+    patchCables: [],
+    drumPadHits: 0,
   };
 
   class GameState {
@@ -1723,6 +3248,13 @@ input[type="range"] {
       return this.advanceQuest('q_first_notes', this.state.notesPlayed);
     }
 
+    // Manual pad hits only: a slow coin drip, 1 coin per 8 hits
+    recordDrumPadHit() {
+      this.state.drumPadHits += 1;
+      if (this.state.drumPadHits % 8 === 0) this.addRewards(1, 2);
+      else this.save();
+    }
+
     advanceQuest(questId, value) {
       if (this.state.completedQuests.includes(questId)) return null;
       const q = KG.QUESTS.find((x) => x.id === questId);
@@ -1737,17 +3269,1353 @@ input[type="range"] {
       return null;
     }
 
-    saveCustomPreset(name, params) {
-      this.state.customPresets.push({
+    // rack = optional { drum808, patchCables } snapshot
+    saveCustomPreset(name, params, rack) {
+      const preset = {
         id: 'cp_' + Date.now(),
         name: name.trim() || 'My Patch',
         params: JSON.parse(JSON.stringify(params)),
-      });
+      };
+      if (rack) Object.assign(preset, JSON.parse(JSON.stringify(rack)));
+      this.state.customPresets.push(preset);
       this.save();
     }
   }
 
   KG.GameState = GameState;
+})(window);
+
+/**
+ * KnobGoblin beta fixes, shared by the desktop and phone/tablet UIs:
+ *   - TakeTray: last recording (play, download, share, where-did-it-go help)
+ *   - ABCompare: Before (A) / After (B) sound slots and module bypass
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  // Master volume is left out on purpose so A/B never jumps in loudness.
+  const SOUND_KEYS = [
+    'waveform', 'detune', 'attack', 'decay', 'sustain', 'release',
+    'filterCutoff', 'filterResonance', 'subLevel', 'lfoRate', 'lfoDepth',
+    'driveAmount', 'delayMix',
+  ];
+
+  const MODULES = ['filter', 'sub', 'lfo', 'fx'];
+
+  const IN_APP_UA = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|GSA\/|Discord|WhatsApp|Snapchat|Twitter|TikTok|musical_ly/i;
+
+  function isInAppBrowser() {
+    if (global.KnobGoblinAndroid || global.navigator.standalone) return false;
+    const ua = navigator.userAgent;
+    if (IN_APP_UA.test(ua)) return true;
+    // iOS WebViews usually leave "Safari/" out of the user agent
+    return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua);
+  }
+
+  function blobToBase64(blob, cb) {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const str = typeof reader.result === 'string' ? reader.result : '';
+      const idx = str.indexOf(',');
+      cb(idx >= 0 ? str.slice(idx + 1) : str);
+    };
+    reader.readAsDataURL(blob);
+  }
+
+  function takeName(date) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `knobgoblin-${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}` +
+      `-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}.wav`;
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    if (tag === 'button') node.type = 'button';
+    return node;
+  }
+
+  /* ------------------------------------------------------------ */
+
+  class TakeTray {
+    constructor({ card, toast }) {
+      this.toast = toast;
+      this.take = null; // { blob, name, url }
+      this.player = null;
+
+      this.root = el('div', 'take-tray hidden');
+      this.label = el('div', 'take-name');
+      const row = el('div', 'take-actions');
+      this.playBtn = el('button', 'btn btn-secondary take-play', '▶ Play');
+      const dlBtn = el('button', 'btn btn-primary take-download', '⬇ Download .wav');
+      this.shareBtn = el('button', 'btn btn-secondary take-share hidden', '↗ Share / Save');
+      row.append(this.playBtn, dlBtn, this.shareBtn);
+      this.root.append(this.label, row);
+
+      card.querySelector('.tape-actions').after(this.root);
+      if (isInAppBrowser()) {
+        const tip = el('p', 'mini-note take-webview', "If saving doesn't start, open KnobGoblin in Chrome or Safari.");
+        this.root.after(tip);
+      }
+
+      this.playBtn.addEventListener('click', () => this.togglePlay());
+      dlBtn.addEventListener('click', () => this.download());
+      this.shareBtn.addEventListener('click', () => this.share());
+    }
+
+    setTake(blob) {
+      this.stop();
+      if (this.take) {
+        const old = this.take.url;
+        // give a download that is still starting time to read the old file
+        setTimeout(() => URL.revokeObjectURL(old), 30000);
+      }
+      const name = takeName(new Date());
+      this.take = { blob, name, url: URL.createObjectURL(blob) };
+      this.label.textContent = `Last take: ${name}`;
+      this.root.classList.remove('hidden');
+
+      const file = this.file();
+      const hasAndroidShare = !!(global.KnobGoblinAndroid && typeof global.KnobGoblinAndroid.shareWav === 'function');
+      const canShare = hasAndroidShare || !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+      this.shareBtn.classList.toggle('hidden', !canShare);
+    }
+
+    file() {
+      try {
+        return new File([this.take.blob], this.take.name, { type: 'audio/wav' });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    download() {
+      if (!this.take) return;
+      if (global.KnobGoblinAndroid && typeof global.KnobGoblinAndroid.saveWav === 'function') {
+        const name = this.take.name;
+        blobToBase64(this.take.blob, (b64) => {
+          const ok = global.KnobGoblinAndroid.saveWav(name, b64);
+          this.toast(ok ? `Saved ${name} to Downloads` : 'Could not save .wav — try Share / Save');
+        });
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = this.take.url;
+      a.download = this.take.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      this.toast(`Saving ${this.take.name} → check your device's Downloads folder`);
+    }
+
+    share() {
+      if (!this.take) return;
+      if (global.KnobGoblinAndroid && typeof global.KnobGoblinAndroid.shareWav === 'function') {
+        const name = this.take.name;
+        blobToBase64(this.take.blob, (b64) => {
+          global.KnobGoblinAndroid.shareWav(name, b64);
+        });
+        return;
+      }
+      const file = this.file();
+      if (!file) return;
+      navigator.share({ files: [file] }).catch((err) => {
+        if (err && err.name === 'AbortError') return; // user closed the sheet
+        this.toast('Sharing failed. Use Download .wav instead.');
+      });
+    }
+
+    togglePlay() {
+      if (this.player) {
+        this.stop();
+        return;
+      }
+      if (!this.take) return;
+      const player = new Audio(this.take.url);
+      this.player = player;
+      this.playBtn.textContent = '■ Stop';
+      const done = () => {
+        if (this.player === player) this.stop();
+      };
+      player.addEventListener('ended', done);
+      const started = player.play();
+      if (started) {
+        started.catch(() => {
+          if (this.player !== player) return;
+          this.stop();
+          this.toast("Couldn't play the take here. Try Download .wav.");
+        });
+      }
+    }
+
+    stop() {
+      if (this.player) {
+        this.player.pause();
+        this.player = null;
+      }
+      this.playBtn.textContent = '▶ Play';
+    }
+  }
+
+  /* ------------------------------------------------------------ */
+
+  class ABCompare {
+    /**
+     * showParams(params) must move the sliders/readouts without firing
+     * their input events, so switching never counts toward quests.
+     */
+    constructor({ synth, game, showParams, toast }) {
+      this.synth = synth;
+      this.game = game;
+      this.showParams = showParams;
+      this.toast = toast;
+      this.active = 'B';
+      this.peeking = false;
+      this.bypass = { filter: false, sub: false, lfo: false, fx: false };
+      this.slots = { A: this.capture(), B: this.capture() };
+      this.buildBar();
+      this.buildBypass();
+      this.paint();
+    }
+
+    capture() {
+      const params = {};
+      SOUND_KEYS.forEach((k) => { params[k] = this.synth.params[k]; });
+      return { params, bypass: Object.assign({}, this.bypass) };
+    }
+
+    isEnabled(mod) {
+      return this.game.has(`mod_${mod}`) && !this.bypass[mod];
+    }
+
+    load(slot) {
+      this.bypass = Object.assign({}, slot.bypass);
+      const next = Object.assign({}, slot.params);
+      MODULES.forEach((m) => { next[`${m}Enabled`] = this.isEnabled(m); });
+      this.synth.applySound(next);
+      this.showParams(slot.params);
+      this.paint();
+    }
+
+    select(name) {
+      if (this.peeking || name === this.active) return;
+      this.slots[this.active] = this.capture();
+      this.active = name;
+      this.load(this.slots[name]);
+    }
+
+    setBaseline() {
+      if (this.peeking) return;
+      const now = this.capture();
+      this.slots = { A: now, B: { params: Object.assign({}, now.params), bypass: Object.assign({}, now.bypass) } };
+      this.active = 'B';
+      this.paint();
+      this.toast('This sound is now your Before (A)');
+    }
+
+    peekStart() {
+      if (this.peeking || this.active === 'A') return;
+      this.slots[this.active] = this.capture();
+      this.peeking = true;
+      this.load(this.slots.A);
+    }
+
+    // Anything twisted while holding is discarded: it was only a preview.
+    peekEnd() {
+      if (!this.peeking) return;
+      this.peeking = false;
+      this.load(this.slots[this.active]);
+    }
+
+    buildBar() {
+      const bar = el('section', 'ab-bar');
+      this.badge = el('span', 'ab-badge');
+      this.btnA = el('button', 'ab-btn', 'A · Before');
+      this.btnB = el('button', 'ab-btn', 'B · After');
+      this.btnHold = el('button', 'ab-btn ab-hold', 'Hold: hear A');
+      const set = el('button', 'ab-btn ab-set', 'Set as A');
+      set.title = 'Make the current sound the new Before';
+      bar.append(this.badge, this.btnA, this.btnB, this.btnHold, set);
+
+      const workbench = document.querySelector('.workbench');
+      workbench.parentNode.insertBefore(bar, workbench);
+
+      this.btnA.addEventListener('click', () => this.select('A'));
+      this.btnB.addEventListener('click', () => this.select('B'));
+      set.addEventListener('click', () => this.setBaseline());
+
+      this.btnHold.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.btnHold.setPointerCapture(e.pointerId);
+        this.peekStart();
+      });
+      const end = () => this.peekEnd();
+      ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => this.btnHold.addEventListener(n, end));
+      this.btnHold.addEventListener('keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          this.peekStart();
+        }
+      });
+      this.btnHold.addEventListener('keyup', end);
+      this.btnHold.addEventListener('contextmenu', (e) => e.preventDefault());
+      global.addEventListener('blur', end);
+    }
+
+    buildBypass() {
+      this.bypassBtns = {};
+      MODULES.forEach((m) => {
+        const head = document.querySelector(`[data-requires="mod_${m}"] .module-head`);
+        if (!head) return;
+        const btn = el('button', 'bypass-btn');
+        head.appendChild(btn);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (this.peeking) return;
+          this.bypass[m] = !this.bypass[m];
+          const next = {};
+          next[`${m}Enabled`] = this.isEnabled(m);
+          this.synth.applySound(next);
+          this.paint();
+        });
+        this.bypassBtns[m] = btn;
+      });
+    }
+
+    paint() {
+      const shown = this.peeking ? 'A' : this.active;
+      this.badge.textContent = shown === 'A' ? 'Hearing A' : 'Hearing B';
+      this.badge.dataset.slot = shown;
+      this.btnA.classList.toggle('active', shown === 'A');
+      this.btnB.classList.toggle('active', shown === 'B');
+      this.btnA.setAttribute('aria-pressed', String(shown === 'A'));
+      this.btnB.setAttribute('aria-pressed', String(shown === 'B'));
+      // stays enabled while peeking so it can receive the release
+      this.btnHold.disabled = this.active === 'A';
+      Object.keys(this.bypassBtns || {}).forEach((m) => {
+        const off = this.bypass[m];
+        const btn = this.bypassBtns[m];
+        btn.textContent = off ? 'BYPASSED' : 'ON';
+        btn.classList.toggle('off', off);
+        btn.setAttribute('aria-pressed', String(!off));
+        btn.title = off ? 'Turn this module back on' : 'Bypass this module';
+      });
+    }
+  }
+
+  KG.TakeTray = TakeTray;
+  KG.ABCompare = ABCompare;
+  KG.isInAppBrowser = isInAppBrowser;
+})(window);
+
+/**
+ * KnobGoblin 808 Rack + Patch Bay UI, shared by the desktop and
+ * phone/tablet controllers. Also owns the transport (808 + melodic loop).
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  const PAD_NAMES = { BD: 'Kick', SD: 'Snare', CH: 'Closed Hat', OH: 'Open Hat', CP: 'Clap', CB: 'Cowbell' };
+  const SOURCE_COLORS = { lfo: '#ff4d8d', env_follow: '#ffb000', step_cv: '#2ec4b6', noise: '#8d7bff' };
+  const SYNTH_DESTS = ['synth_cutoff', 'synth_pitch', 'master_drive', 'delay_fb'];
+  const LONG_PRESS_MS = 180;
+  const DOUBLE_TAP_MS = 320;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pct = (v) => `${Math.round(v * 100)}%`;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    if (tag === 'button') node.type = 'button';
+    return node;
+  }
+
+  function button(className, text, onClick) {
+    const b = el('button', className, text);
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+
+  /* Vertical-drag rotary knob with slider semantics */
+  function makeKnob({ label, min, max, step, value, def, fmt, onInput, onLocked }) {
+    const root = el('div', 'kg-knob');
+    const dial = el('div', 'kg-dial');
+    dial.tabIndex = 0;
+    dial.setAttribute('role', 'slider');
+    dial.setAttribute('aria-label', label);
+    dial.setAttribute('aria-valuemin', min);
+    dial.setAttribute('aria-valuemax', max);
+    dial.append(el('span', 'kg-pointer'));
+    const name = el('span', 'kg-knob-label', label);
+    const read = el('span', 'kg-knob-val');
+    root.append(dial, name, read);
+
+    let current = value;
+    let locked = false;
+    let drag = null;
+    let lastTap = 0;
+    let defaultValue = def;
+
+    const paint = () => {
+      const t = (current - min) / (max - min);
+      dial.style.setProperty('--angle', `${-135 + t * 270}deg`);
+      dial.setAttribute('aria-valuenow', Math.round(current * 100) / 100);
+      dial.setAttribute('aria-valuetext', locked ? 'locked' : fmt(current));
+      read.textContent = locked ? '🔒' : fmt(current);
+    };
+
+    const apply = (v) => {
+      const next = clamp(Math.round(v / step) * step, min, max);
+      if (next === current) return;
+      current = next;
+      paint();
+      onInput(current);
+    };
+
+    dial.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (locked) {
+        if (onLocked) onLocked();
+        return;
+      }
+      dial.focus({ preventScroll: true });
+      const now = Date.now();
+      if (now - lastTap < DOUBLE_TAP_MS) {
+        lastTap = 0;
+        apply(defaultValue);
+        return;
+      }
+      lastTap = now;
+      dial.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, y: e.clientY, from: current };
+    });
+    dial.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dy = drag.y - e.clientY;
+      if (Math.abs(dy) > 4) lastTap = 0;
+      apply(drag.from + (dy / 150) * (max - min));
+    });
+    const end = () => { drag = null; };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => dial.addEventListener(n, end));
+    dial.addEventListener('keydown', (e) => {
+      const nudge = Math.max(step, (max - min) / 50);
+      const moves = {
+        ArrowUp: current + nudge, ArrowRight: current + nudge,
+        ArrowDown: current - nudge, ArrowLeft: current - nudge,
+        Home: min, End: max,
+      };
+      if (!(e.key in moves)) return;
+      e.preventDefault();
+      if (locked) { if (onLocked) onLocked(); return; }
+      apply(moves[e.key]);
+    });
+
+    paint();
+    return {
+      el: root,
+      set(v) { current = clamp(v, min, max); paint(); },
+      setDefault(v) { defaultValue = v; },
+      setLocked(on) {
+        locked = on;
+        root.classList.toggle('locked', on);
+        dial.setAttribute('aria-disabled', String(on));
+        paint();
+      },
+    };
+  }
+
+  class Rack808UI {
+    /**
+     * melody: the app's 8-step loop array (read live).
+     * onLoopChange(running) lets the app update its own loop button.
+     */
+    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.melody = melody;
+      this.toast = toast;
+      this.setGrimble = setGrimble;
+      this.onQuest = onQuest;
+      this.openShop = openShop;
+      this.onLoopChange = onLoopChange || (() => {});
+
+      this.clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+      this.engine = new KG.Drum808Engine({ clock: this.clock });
+      this.bay = new KG.PatchBay({
+        synth,
+        drum: this.engine,
+        isUnlocked: () => game.has('bend_jumper'),
+      });
+
+      this.voice = 'BD';
+      this.page = 0;
+      this.follow = true;
+      this.playStep = -1;
+      this.selected = null; // selected cable id
+      this.armed = null; // source jack waiting for a destination
+      this.take = null;
+      this.editedHats = false;
+      this.loopVisual = [];
+      this.loopRunning = false;
+      this.knobs = {};
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.bindEngine();
+      this.refresh();
+      this.synth.whenReady(() => this.wireAudio());
+
+      // Any real gesture creates or resumes the audio context
+      ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach((n) =>
+        global.addEventListener(n, () => this.synth.init(), { capture: true, passive: true })
+      );
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist(); // only flush an unsaved change
+      });
+      global.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') this.openDrawer(null);
+      });
+      global.addEventListener('resize', () => this.drawCables());
+      if (global.ResizeObserver) new ResizeObserver(() => this.drawCables()).observe(this.board);
+
+      const frame = () => {
+        global.requestAnimationFrame(frame);
+        this.frame();
+      };
+      frame();
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.synth.connectDrumBus(this.engine.outputNode);
+      this.bay.attach();
+    }
+
+    ensureAudio() {
+      this.synth.init();
+    }
+
+    /* ============================================================
+     * STATE
+     * ============================================================ */
+    snapshot() {
+      return {
+        drum808: Object.assign(this.engine.exportState(), {
+          bpm: this.clock.bpm,
+          swing: this.clock.swing,
+          tap: this.bay.tap,
+        }),
+        patchCables: this.bay.exportState(),
+      };
+    }
+
+    restore() {
+      const s = this.game.state;
+      const d = s.drum808;
+      if (d) {
+        this.engine.importState(d);
+        this.clock.setBpm(d.bpm);
+        this.clock.setSwing(d.swing);
+        this.bay.setFollowerTap(d.tap);
+      }
+      this.syncOwnership();
+      this.bay.importState(s.patchCables);
+    }
+
+    loadSnapshot(data) {
+      if (!data || !data.drum808) return;
+      this.bay.disconnectAll();
+      this.engine.importState(data.drum808);
+      this.clock.setSwing(data.drum808.swing);
+      this.bay.setFollowerTap(data.drum808.tap);
+      this.bay.importState(data.patchCables);
+      this.selected = null;
+      this.setBpm(data.drum808.bpm);
+      this.syncKnobs();
+      this.paintAll();
+      this.schedulePersist();
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      Object.assign(this.game.state, this.snapshot());
+      this.game.save();
+    }
+
+    syncOwnership() {
+      this.engine.setDiodeClipEnabled(this.game.has('bend_diode'));
+      this.engine.setBentPitchEnabled(this.game.has('bend_pitch'));
+      this.engine.ratchetEnabled = this.game.has('bend_ratchet');
+    }
+
+    /** Called whenever game state changes (purchases, Free-Jam). */
+    refresh() {
+      if (!this.board) return;
+      this.syncOwnership();
+      if (!this.engine.ratchetEnabled) this.engine.stopRatchet();
+      if (this.bay.enforceLimits()) this.schedulePersist();
+      this.knobs.diodeDrive.setLocked(!this.game.has('bend_diode'));
+      this.knobs.bentPitch.setLocked(!this.game.has('bend_pitch'));
+      if (this.game.has('bend_jumper')) this.jumperPrompt.classList.add('hidden');
+      this.paintPatch();
+    }
+
+    /* ============================================================
+     * TRANSPORT
+     * ============================================================ */
+    bindEngine() {
+      this.clock.onSynthStep = (index, time, dur) => {
+        const step = this.melody[index];
+        if (step && step.on) this.synth.playScheduledNote(step.note, 0.8, time, dur * 0.75);
+        this.loopVisual.push({ index, time });
+      };
+      this.engine.onChoke = (when, info) => {
+        const byPlayer = info.chSource !== 'seq' || info.ohSource !== 'seq' || this.editedHats;
+        if (byPlayer) this.onQuest(this.game.advanceQuest('q_808_choke', 1));
+      };
+      this.engine.onHit = (voice, when) => {
+        if (this.take && when >= this.take.start) this.take.drums = true;
+      };
+      this.synth.onNote = () => {
+        if (this.take && this.synthIsPatched()) this.take.synth = true;
+      };
+    }
+
+    toggleDrums() {
+      this.ensureAudio();
+      const on = !this.clock.drumsEnabled;
+      this.clock.setDrums(on);
+      if (on && !this._greeted) {
+        this._greeted = true;
+        this.setGrimble(KG.GRIMBLE_LINES.drum808);
+      }
+      if (!on) this.clearPlayhead();
+      this.paintTransport();
+    }
+
+    setSynthLoop(on) {
+      if (on === this.loopRunning) return;
+      if (on) {
+        if (!this.game.has('mode_seq')) {
+          this.toast('🔒 Unlock the Loop Sequencer to run the synth loop');
+          this.openShop('tools');
+          return;
+        }
+        this.ensureAudio();
+      }
+      this.loopRunning = on;
+      this.clock.setSynthLoop(on);
+      if (!on) {
+        this.synth.stopScheduled();
+        this.loopVisual = [];
+        document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
+      }
+      this.onLoopChange(on);
+      this.paintTransport();
+    }
+
+    setBpm(value) {
+      const bpm = Math.round(this.clock.setBpm(value));
+      this.knobs.bpm.set(bpm);
+      const slider = document.getElementById('seq-bpm');
+      if (slider) slider.value = bpm;
+      const label = document.getElementById('seq-bpm-val');
+      if (label) label.textContent = bpm;
+      this.lcdBpm.textContent = bpm;
+      this.schedulePersist();
+    }
+
+    audioPlaying() {
+      return this.clock.drumsEnabled || this.loopRunning || this.synth.isSounding();
+    }
+
+    synthIsPatched() {
+      return this.bay.cables.some((c) => c.depth !== 0 && SYNTH_DESTS.includes(c.to));
+    }
+
+    takeStart() {
+      this.ensureAudio();
+      this.take = { start: this.synth.ctx.currentTime, drums: false, synth: false };
+      if (this.synth.isSounding() && this.synthIsPatched()) this.take.synth = true;
+    }
+
+    takeEnd(seconds) {
+      const take = this.take;
+      this.take = null;
+      if (take && take.drums && take.synth && seconds >= 3.5) {
+        this.onQuest(this.game.advanceQuest('q_808_tape_loop', 1));
+      }
+    }
+
+    /* ============================================================
+     * BUILD
+     * ============================================================ */
+    build() {
+      this.root.classList.add('rack808');
+      this.root.innerHTML = '';
+
+      const dock = el('div', 'kg-dock');
+      this.dockRack = button('kg-dock-btn', '🥁 808 RACK', () =>
+        this.openDrawer(document.body.classList.contains('kg-rack-open') ? null : 'rack'));
+      this.dockPatch = button('kg-dock-btn kg-dock-patch', '🔌 PATCH', () =>
+        this.openDrawer(document.body.classList.contains('kg-patch-open') ? null : 'patch'));
+      dock.append(this.dockRack, this.dockPatch);
+
+      const grid = el('div', 'rack-grid');
+      grid.append(this.buildDrumPanel(), this.buildPatchPanel());
+      this.root.append(grid, dock);
+    }
+
+    openDrawer(which) {
+      document.body.classList.toggle('kg-rack-open', which === 'rack');
+      document.body.classList.toggle('kg-patch-open', which === 'patch');
+      this.dockRack.setAttribute('aria-expanded', String(which === 'rack'));
+      this.dockPatch.setAttribute('aria-expanded', String(which === 'patch'));
+      this.dockRack.classList.toggle('active', which === 'rack');
+      this.dockPatch.classList.toggle('active', which === 'patch');
+      if (which !== 'patch') this.disarm();
+      else global.requestAnimationFrame(() => this.drawCables());
+    }
+
+    panelHead(title, tip) {
+      const head = el('div', 'hw-head');
+      head.setAttribute('data-tip', tip);
+      const wrap = el('span', 'hw-title');
+      // phone/tablet tooltips open from this button
+      if (document.getElementById('tip-sheet')) wrap.append(button('info-btn', '?'));
+      wrap.append(el('h2', '', title));
+      head.append(wrap);
+      return head;
+    }
+
+    buildDrumPanel() {
+      const panel = el('section', 'hw-panel drum-panel');
+      panel.setAttribute('aria-label', '808 drum rack');
+      const head = this.panelHead('808 Rack', 'drum808');
+      head.append(button('hw-close', '▼ Close', () => this.openDrawer(null)));
+
+      const transport = el('div', 'hw-transport');
+      this.btnDrums = button('hw-btn hw-go', '▶ 808', () => this.toggleDrums());
+      this.btnLoop = button('hw-btn hw-go', '▶ Synth Loop', () => this.setSynthLoop(!this.loopRunning));
+      const lcd = el('div', 'hw-lcd');
+      const cell = (label) => {
+        const box = el('div');
+        const v = el('strong');
+        box.append(el('small', '', label), v);
+        lcd.append(box);
+        return v;
+      };
+      this.lcdBpm = cell('BPM');
+      this.lcdBar = cell('BAR');
+      this.lcdStep = cell('STEP');
+      this.lcdBpm.textContent = Math.round(this.clock.bpm);
+      this.lcdBar.textContent = '1';
+      this.lcdStep.textContent = '--';
+      transport.append(this.btnDrums, this.btnLoop, lcd);
+
+      const row = el('div', 'kg-knob-row');
+      const p = this.engine.params;
+      const drumKnob = (key, label, min, max, step, def, fmt, locked) => {
+        this.knobs[key] = makeKnob({
+          label, min, max, step, def, fmt, value: p[key],
+          onLocked: locked,
+          onInput: (v) => {
+            this.engine.setParam(key, v);
+            this.schedulePersist();
+          },
+        });
+        row.append(this.knobs[key].el);
+      };
+      const bendLocked = () => {
+        this.setGrimble(KG.GRIMBLE_LINES.bendLocked);
+        this.openShop('bends');
+      };
+      this.knobs.bpm = makeKnob({
+        label: 'Tempo', min: 60, max: 180, step: 1, def: 112, value: this.clock.bpm,
+        fmt: (v) => `${Math.round(v)}`, onInput: (v) => this.setBpm(v),
+      });
+      this.knobs.swing = makeKnob({
+        label: 'Swing', min: 0, max: 65, step: 1, def: 0, value: this.clock.swing,
+        fmt: (v) => `${Math.round(v)}%`,
+        onInput: (v) => {
+          this.clock.setSwing(v);
+          this.schedulePersist();
+        },
+      });
+      row.append(this.knobs.bpm.el, this.knobs.swing.el);
+      drumKnob('volume', '808 Vol', 0, 1, 0.01, 0.8, pct);
+      drumKnob('tone', 'Tone', 0, 1, 0.01, 0.5, pct);
+      drumKnob('decay', 'Decay', 0.12, 1.45, 0.01, 0.5, (v) => `${v.toFixed(2)}s`);
+      drumKnob('snappy', 'Snappy', 0, 1, 0.01, 0.55, pct);
+      drumKnob('diodeDrive', 'Diode Clip', 0, 1, 0.01, 0, pct, bendLocked);
+      drumKnob('bentPitch', 'Bent Pitch', -12, 7, 1, 0, (v) => `${v > 0 ? '+' : ''}${v} st`, bendLocked);
+
+      // tips hang off the captions so a hover card never covers the controls
+      const caption = (tip) => {
+        const c = el('div', 'lane-head');
+        c.setAttribute('data-tip', tip);
+        if (document.getElementById('tip-sheet')) c.append(button('info-btn', '?'));
+        return c;
+      };
+      const padHead = caption('drumPads');
+      padHead.append(el('span', '', 'Pads · hit higher = louder'));
+      const pads = el('div', 'pad-grid');
+      this.pads = {};
+      KG.Drum808Engine.VOICES.forEach((v) => pads.append(this.buildPad(v)));
+
+      const laneHead = caption('stepStrip');
+      this.laneName = el('span');
+      laneHead.append(this.laneName);
+
+      const strip = el('div', 'step-strip');
+      this.stepBtns = [];
+      for (let i = 0; i < 16; i++) {
+        const b = button('step-btn', undefined, () => this.tapStep(i));
+        b.append(el('span', 'step-led'), el('span', 'step-num', String(i + 1)), el('span', 'step-pips'));
+        this.stepBtns.push(b);
+        strip.append(b);
+      }
+
+      const bars = el('div', 'bar-row');
+      const group = (label) => {
+        const g = el('div', 'bar-group');
+        if (label) g.append(el('small', '', label));
+        bars.append(g);
+        return g;
+      };
+      const pages = group('BAR');
+      this.pageBtns = [0, 1, 2, 3].map((i) => {
+        const b = button('hw-btn', String(i + 1), () => this.showPage(i, true));
+        pages.append(b);
+        return b;
+      });
+      const loop = group('LOOP BARS');
+      this.loopBtns = [1, 2, 4].map((n) => {
+        const b = button('hw-btn', String(n), () => {
+          this.engine.setLoopBars(n);
+          this.paintSteps();
+          this.schedulePersist();
+        });
+        b.dataset.bars = n;
+        loop.append(b);
+        return b;
+      });
+      const tools = group();
+      this.btnFollow = button('hw-btn', 'FOLLOW', () => {
+        this.follow = !this.follow;
+        this.paintSteps();
+      });
+      tools.append(
+        button('hw-btn', 'COPY BAR', () => this.copyBar()),
+        this.btnFollow,
+        button('hw-btn', 'CLEAR', () => {
+          this.engine.clearLane(this.voice, this.page);
+          this.paintSteps();
+          this.schedulePersist();
+          this.toast(`Cleared ${PAD_NAMES[this.voice]} in bar ${this.page + 1}`);
+        })
+      );
+
+      panel.append(head, transport, row, padHead, pads, laneHead, strip, bars);
+      this.paintTransport();
+      this.paintSteps();
+      return panel;
+    }
+
+    buildPad(voice) {
+      const pad = button('drum-pad');
+      pad.dataset.voice = voice;
+      pad.setAttribute('aria-label', `${PAD_NAMES[voice]} pad`);
+      const meter = el('span', 'pad-vel');
+      pad.append(meter, el('strong', '', voice), el('small', '', PAD_NAMES[voice]));
+      this.pads[voice] = pad;
+
+      const held = new Set();
+      let rollTimer = null;
+      let rolling = false;
+
+      const hit = (velocity) => {
+        this.ensureAudio();
+        this.engine.trigger(voice, velocity, undefined, 'pad');
+        meter.style.height = pct(velocity);
+        this.selectVoice(voice);
+        this.game.recordDrumPadHit();
+      };
+      const release = (e) => {
+        if (!held.delete(e.pointerId) || held.size) return;
+        pad.classList.remove('active');
+        clearTimeout(rollTimer);
+        if (rolling) {
+          rolling = false;
+          this.engine.stopRatchet();
+        }
+      };
+
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pad.setPointerCapture(e.pointerId);
+        held.add(e.pointerId);
+        pad.classList.add('active');
+
+        // Higher on the pad = harder hit; real pressure nudges it
+        const r = pad.getBoundingClientRect();
+        let velocity = 0.35 + 0.65 * clamp((r.bottom - e.clientY) / r.height, 0, 1);
+        if (e.pointerType !== 'mouse' && e.pressure > 0 && e.pressure !== 0.5) {
+          velocity = velocity * 0.7 + (0.35 + 0.65 * clamp(e.pressure, 0, 1)) * 0.3;
+        }
+        velocity = clamp(velocity, 0.35, 1);
+        hit(velocity);
+
+        if (this.engine.ratchetEnabled && (voice === 'CH' || voice === 'OH')) {
+          clearTimeout(rollTimer);
+          rollTimer = setTimeout(() => {
+            rolling = this.engine.startRatchet(voice, velocity);
+          }, LONG_PRESS_MS);
+        }
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => pad.addEventListener(n, release));
+      pad.addEventListener('click', (e) => {
+        if (e.detail === 0) hit(0.85); // keyboard activation
+      });
+      pad.addEventListener('contextmenu', (e) => e.preventDefault());
+      return pad;
+    }
+
+    selectVoice(voice) {
+      if (this.voice === voice) return;
+      this.voice = voice;
+      this.paintSteps();
+    }
+
+    tapStep(i) {
+      const step = this.page * 16 + i;
+      this.engine.cycleStep(this.voice, step);
+      if (this.voice === 'CH' || this.voice === 'OH') this.editedHats = true;
+      this.paintSteps();
+      this.schedulePersist();
+    }
+
+    showPage(i, manual) {
+      this.page = i;
+      if (manual && this.clock.drumsEnabled) this.follow = false;
+      this.paintSteps();
+    }
+
+    copyBar() {
+      const from = this.page;
+      const to = (from + 1) % 4;
+      this.engine.copyBar(from, to);
+      if (to + 1 > this.engine.loopBars) this.engine.setLoopBars(to < 2 ? 2 : 4);
+      this.showPage(to, true);
+      this.schedulePersist();
+      this.toast(`Copied bar ${from + 1} → bar ${to + 1}`);
+    }
+
+    paintTransport() {
+      const drums = this.clock.drumsEnabled;
+      this.btnDrums.textContent = drums ? '■ 808' : '▶ 808';
+      this.btnDrums.classList.toggle('on', drums);
+      this.btnLoop.textContent = this.loopRunning ? '■ Synth Loop' : '▶ Synth Loop';
+      this.btnLoop.classList.toggle('on', this.loopRunning);
+    }
+
+    paintSteps() {
+      const voices = KG.Drum808Engine.VOICES;
+      this.laneName.textContent = `Lane: ${PAD_NAMES[this.voice]} · Bar ${this.page + 1}`;
+      this.stepBtns.forEach((b, i) => {
+        const step = this.page * 16 + i;
+        const val = this.engine.pattern[this.voice][step];
+        b.dataset.val = val;
+        b.classList.toggle('playing', step === this.playStep);
+        b.setAttribute('aria-label', `Step ${i + 1}: ${['off', 'on', 'accent'][val]}`);
+        const pips = b.querySelector('.step-pips');
+        pips.textContent = '';
+        voices.forEach((v) => {
+          if (v === this.voice || !this.engine.pattern[v][step]) return;
+          const pip = el('i');
+          pip.title = PAD_NAMES[v];
+          pips.append(pip);
+        });
+      });
+      this.pageBtns.forEach((b, i) => {
+        b.classList.toggle('on', i === this.page);
+        b.classList.toggle('outside', i >= this.engine.loopBars);
+      });
+      this.loopBtns.forEach((b) => b.classList.toggle('on', Number(b.dataset.bars) === this.engine.loopBars));
+      this.btnFollow.classList.toggle('on', this.follow);
+      voices.forEach((v) => this.pads[v] && this.pads[v].classList.toggle('lane', v === this.voice));
+    }
+
+    clearPlayhead() {
+      this.playStep = -1;
+      this.lcdStep.textContent = '--';
+      this.paintSteps();
+    }
+
+    syncKnobs() {
+      Object.keys(this.engine.params).forEach((k) => this.knobs[k] && this.knobs[k].set(this.engine.params[k]));
+      this.knobs.swing.set(this.clock.swing);
+    }
+
+    paintAll() {
+      this.paintSteps();
+      this.paintPatch();
+    }
+
+    /* ============================================================
+     * PATCH BAY
+     * ============================================================ */
+    buildPatchPanel() {
+      const panel = el('section', 'hw-panel patch-panel');
+      panel.setAttribute('aria-label', 'Patch bay');
+      const head = this.panelHead('Patch Bay', 'patchBay');
+      this.counter = el('span', 'cable-count');
+      this.btnDim = button('hw-btn', 'DIM CABLES', () => {
+        const dim = this.board.classList.toggle('dim');
+        this.btnDim.classList.toggle('on', dim);
+      });
+      head.append(this.counter, this.btnDim, button('hw-close', '✕ Close', () => this.openDrawer(null)));
+
+      this.jumperPrompt = el('div', 'jumper-prompt hidden');
+      this.jumperText = el('span');
+      this.jumperPrompt.append(this.jumperText, button('btn btn-unlock', 'Jumper Pack (90 🪙)', () => this.openShop('bends')));
+
+      this.board = el('div', 'patch-board');
+      this.svg = document.createElementNS(SVG_NS, 'svg');
+      this.svg.setAttribute('class', 'patch-svg');
+      this.live = document.createElementNS(SVG_NS, 'path');
+      this.live.setAttribute('class', 'cable-live');
+      const outs = el('div', 'jack-col jack-out');
+      const ins = el('div', 'jack-col jack-in');
+      outs.append(el('small', '', 'OUT'));
+      ins.append(el('small', '', 'IN'));
+      this.jacks = { out: {}, in: {} };
+      Object.keys(KG.PatchBay.SOURCES).forEach((id) => outs.append(this.buildJack('out', id, KG.PatchBay.SOURCES[id])));
+      Object.keys(KG.PatchBay.DESTINATIONS).forEach((id) =>
+        ins.append(this.buildJack('in', id, KG.PatchBay.DESTINATIONS[id].label)));
+      this.board.append(outs, ins, this.svg);
+
+      const meters = el('div', 'env-row');
+      this.duckLed = el('span', 'duck-led');
+      const bar = el('span', 'env-bar');
+      this.envFill = el('span', 'env-fill');
+      bar.append(this.envFill);
+      this.btnTap = button('hw-btn', '', () => {
+        const next = this.bay.tap === 'kick' ? 'master' : 'kick';
+        if (!this.bay.setFollowerTap(next)) {
+          this.setGrimble(KG.GRIMBLE_LINES.patchCycle);
+          this.toast('That tap would create a feedback loop');
+          return;
+        }
+        this.paintPatch();
+        this.schedulePersist();
+      });
+      meters.append(this.duckLed, el('small', '', 'ENV'), bar, this.btnTap);
+
+      this.chips = el('div', 'cable-chips');
+
+      this.editor = el('div', 'cable-editor hidden');
+      this.editorName = el('strong');
+      this.knobs.depth = makeKnob({
+        label: 'Depth', min: -100, max: 100, step: 1, def: 65, value: 65,
+        fmt: (v) => `${v > 0 ? '+' : ''}${v}%`,
+        onInput: (v) => this.changeDepth(v / 100),
+      });
+      this.editor.append(
+        this.editorName,
+        this.knobs.depth.el,
+        button('hw-btn', 'INV', () => {
+          const c = this.selectedCable();
+          if (!c) return;
+          this.changeDepth(-c.depth);
+          this.knobs.depth.set(Math.round(c.depth * 100));
+        }),
+        button('hw-btn hw-danger', 'UNPLUG', () => this.unplug(this.selected))
+      );
+
+      panel.append(head, this.jumperPrompt, this.board, meters, this.chips, this.editor);
+      return panel;
+    }
+
+    buildJack(side, id, label) {
+      const jack = button('jack');
+      jack.dataset.jack = id;
+      jack.setAttribute('aria-label', `${label} ${side === 'out' ? 'output' : 'input'} jack`);
+      const hole = el('span', 'jack-hole');
+      if (side === 'out') hole.style.setProperty('--jack', SOURCE_COLORS[id]);
+      jack.append(hole, el('span', 'jack-label', label));
+      this.jacks[side][id] = jack;
+
+      // Two taps in a row on the same jack; any other jack breaks the pair
+      const doubleTap = () => {
+        const now = Date.now();
+        const last = this.lastJackTap;
+        const yes = !!last && last.jack === jack && now - last.time < DOUBLE_TAP_MS;
+        this.lastJackTap = yes ? null : { jack, time: now };
+        if (!yes) return false;
+        const mine = this.bay.cables.filter((c) => (side === 'out' ? c.from : c.to) === id);
+        if (!mine.length) return false;
+        mine.forEach((c) => this.unplug(c.id));
+        this.disarm();
+        return true;
+      };
+
+      if (side === 'in') {
+        jack.addEventListener('click', () => {
+          if (doubleTap()) return;
+          if (this.armed) {
+            this.patch(this.armed, id);
+            return;
+          }
+          const cable = this.bay.cables.find((c) => c.to === id);
+          if (cable) this.select(cable.id);
+          else this.toast('Tap an OUT jack first, then this one');
+        });
+        return jack;
+      }
+
+      // OUT jacks: drag a wire, or tap to arm
+      let drag = null;
+      const tap = () => {
+        if (doubleTap()) return;
+        if (this.armed === id) this.disarm();
+        else this.arm(id);
+      };
+      jack.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        jack.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+      });
+      jack.addEventListener('pointermove', (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          this.arm(id);
+          this.svg.append(this.live);
+        }
+        const r = this.board.getBoundingClientRect();
+        this.live.style.stroke = SOURCE_COLORS[id];
+        this.live.setAttribute('d', this.wirePath(this.jackPoint(jack), { x: e.clientX - r.left, y: e.clientY - r.top }));
+      });
+      const finish = (e, cancelled) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        const { moved } = drag;
+        drag = null;
+        this.live.remove();
+        if (cancelled) return;
+        if (!moved) {
+          tap();
+          return;
+        }
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const target = under && under.closest('.jack-in .jack');
+        if (target) this.patch(id, target.dataset.jack);
+        else this.disarm();
+      };
+      jack.addEventListener('pointerup', (e) => finish(e, false));
+      jack.addEventListener('pointercancel', (e) => finish(e, true));
+      jack.addEventListener('click', (e) => {
+        if (e.detail === 0) tap(); // keyboard activation
+      });
+      return jack;
+    }
+
+    arm(source) {
+      this.armed = source;
+      this.paintPatch();
+    }
+
+    disarm() {
+      if (!this.armed) return;
+      this.armed = null;
+      this.paintPatch();
+    }
+
+    patch(from, to) {
+      this.ensureAudio();
+      this.armed = null;
+      const res = this.bay.connect(from, to);
+      if (res.ok) {
+        this.selected = res.cable.id;
+        this.jumperPrompt.classList.add('hidden');
+        this.setGrimble(KG.GRIMBLE_LINES.patchFirst);
+        this.schedulePersist();
+      } else if (res.reason === 'duplicate') {
+        this.selected = res.cable.id;
+      } else if (res.reason === 'feedback_cycle') {
+        this.setGrimble(KG.GRIMBLE_LINES.patchCycle);
+        this.toast('Blocked: that cable would create a feedback loop');
+      } else if (res.reason === 'requires_jumper_pack' || (res.reason === 'limit' && !this.game.has('bend_jumper'))) {
+        this.jumperText.textContent = res.reason === 'limit'
+          ? 'Out of cables! The Jumper Pack gives you 6.'
+          : 'Env Follow → Synth Cutoff needs the Jumper Pack.';
+        this.jumperPrompt.classList.remove('hidden');
+        this.setGrimble(KG.GRIMBLE_LINES.jumperNeeded);
+        this.toast('🔒 Alligator Clip Jumper Pack required');
+      } else if (res.reason === 'limit') {
+        this.toast('All 6 cables are in use. Unplug one first.');
+      }
+      this.paintPatch();
+    }
+
+    unplug(cableId) {
+      if (!this.bay.disconnect(cableId)) return;
+      if (this.selected === cableId) this.selected = null;
+      this.jumperPrompt.classList.add('hidden');
+      this.paintPatch();
+      this.schedulePersist();
+    }
+
+    selectedCable() {
+      return this.bay.cables.find((c) => c.id === this.selected) || null;
+    }
+
+    select(cableId) {
+      this.selected = cableId;
+      this.paintPatch();
+      if (this.selectedCable()) this.editor.scrollIntoView({ block: 'nearest' });
+    }
+
+    changeDepth(depth) {
+      const c = this.selectedCable();
+      if (!c) return;
+      this.bay.setDepth(c.id, depth);
+      this.paintChips();
+      this.schedulePersist();
+      if (this.audioPlaying()) this.onQuest(this.game.advanceQuest('q_808_patch', 1));
+    }
+
+    cableLabel(c) {
+      return `${KG.PatchBay.SOURCES[c.from]} → ${KG.PatchBay.DESTINATIONS[c.to].label}`;
+    }
+
+    paintPatch() {
+      if (!this.editor) return;
+      this.counter.textContent = `Cables: ${this.bay.cables.length}/${this.bay.maxCables()}`;
+      this.btnTap.textContent = `TAP: ${this.bay.tap.toUpperCase()}`;
+      Object.keys(this.jacks.out).forEach((id) => {
+        this.jacks.out[id].classList.toggle('armed', this.armed === id);
+        this.jacks.out[id].classList.toggle('patched', this.bay.cables.some((c) => c.from === id));
+      });
+      Object.keys(this.jacks.in).forEach((id) => {
+        const jack = this.jacks.in[id];
+        const cable = this.bay.cables.find((c) => c.to === id);
+        jack.classList.toggle('patched', !!cable);
+        jack.classList.toggle('target', !!this.armed && !this.bay.find(this.armed, id) &&
+          !this.bay.createsCycle(this.armed, id));
+        jack.querySelector('.jack-hole').style.setProperty('--jack', cable ? SOURCE_COLORS[cable.from] : '#555');
+      });
+
+      const c = this.selectedCable();
+      this.editor.classList.toggle('hidden', !c);
+      if (c) {
+        this.editorName.textContent = this.cableLabel(c);
+        this.knobs.depth.setDefault(Math.round(this.bay.defaultDepth(c.from, c.to) * 100));
+        this.knobs.depth.set(Math.round(c.depth * 100));
+      }
+      this.dockPatchCount();
+      this.paintChips();
+      this.drawCables();
+    }
+
+    dockPatchCount() {
+      if (this.dockPatch) {
+        const n = this.bay.cables.length;
+        this.dockPatch.textContent = n ? `🔌 PATCH (${n})` : '🔌 PATCH';
+      }
+    }
+
+    paintChips() {
+      this.chips.textContent = '';
+      this.bay.cables.forEach((c) => {
+        const chip = button('cable-chip', `${this.cableLabel(c)} ${Math.round(c.depth * 100)}%`, () => this.select(c.id));
+        chip.style.setProperty('--jack', SOURCE_COLORS[c.from]);
+        chip.classList.toggle('on', c.id === this.selected);
+        this.chips.append(chip);
+      });
+    }
+
+    jackPoint(jack) {
+      const hole = jack.querySelector('.jack-hole').getBoundingClientRect();
+      const board = this.board.getBoundingClientRect();
+      return { x: hole.left - board.left + hole.width / 2, y: hole.top - board.top + hole.height / 2 };
+    }
+
+    // A hanging-wire curve: both control points droop below the ends
+    wirePath(a, b) {
+      const dx = b.x - a.x;
+      const sag = 22 + Math.abs(dx) * 0.12;
+      const f = (n) => n.toFixed(1);
+      return `M ${f(a.x)} ${f(a.y)} C ${f(a.x + dx * 0.25)} ${f(a.y + sag)}, ` +
+        `${f(b.x - dx * 0.25)} ${f(b.y + sag)}, ${f(b.x)} ${f(b.y)}`;
+    }
+
+    drawCables() {
+      if (!this.svg) return;
+      this.svg.querySelectorAll('.cable').forEach((n) => n.remove());
+      this.bay.cables.forEach((c) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('class', c.id === this.selected ? 'cable selected' : 'cable');
+        path.setAttribute('d', this.wirePath(this.jackPoint(this.jacks.out[c.from]), this.jackPoint(this.jacks.in[c.to])));
+        path.style.stroke = SOURCE_COLORS[c.from];
+        path.addEventListener('click', () => this.select(c.id));
+        this.svg.append(path);
+      });
+    }
+
+    /* ============================================================
+     * PER-FRAME: playhead, meters, live quests
+     * ============================================================ */
+    frame() {
+      const ctx = this.synth.ctx;
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const ev = this.engine.drainVisual(now);
+      if (ev && this.clock.drumsEnabled) {
+        this.playStep = ev.step;
+        this.lcdBar.textContent = ev.bar + 1;
+        this.lcdStep.textContent = String((ev.step % 16) + 1).padStart(2, '0');
+        if (this.follow) this.page = ev.bar;
+        this.paintSteps();
+      }
+
+      let loop = null;
+      while (this.loopVisual.length && this.loopVisual[0].time <= now) loop = this.loopVisual.shift();
+      if (loop && this.loopRunning) {
+        document.querySelectorAll('.seq-step').forEach((s, i) => s.classList.toggle('playing', i === loop.index));
+      }
+
+      const { env, ducking } = this.bay.sample();
+      const width = `${Math.round(env * 100)}%`;
+      if (this.envFill.style.width !== width) this.envFill.style.width = width;
+      this.duckLed.classList.toggle('on', ducking);
+      const kickRecently = this.engine.lastKickTime > 0 && now - this.engine.lastKickTime < 0.5;
+      if (ducking && kickRecently && this.clock.drumsEnabled && this.synth.isSounding()) {
+        this.onQuest(this.game.advanceQuest('q_808_sidechain', 1));
+      }
+    }
+  }
+
+  KG.Rack808UI = Rack808UI;
 })(window);
 
 /**
@@ -1797,8 +4665,7 @@ input[type="range"] {
     { on: true, note: 51, label: 'Eb3' },
   ];
   let seqRunning = false;
-  let seqTimer = null;
-  let seqIndex = 0;
+  let rack = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -1808,6 +4675,38 @@ input[type="range"] {
     t.classList.remove('hidden');
     clearTimeout(showToast._tid);
     showToast._tid = setTimeout(() => t.classList.add('hidden'), 3000);
+  }
+
+  const SLIDERS = [
+    { id: 'detune', fmt: (v) => `${v}` },
+    { id: 'masterVolume', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'attack', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'decay', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'sustain', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'release', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'filterCutoff', fmt: (v) => `${Math.round(v)} Hz` },
+    { id: 'filterResonance', fmt: (v) => `${Number(v).toFixed(1)}` },
+    { id: 'subLevel', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'lfoRate', fmt: (v) => `${Number(v).toFixed(1)} Hz` },
+    { id: 'lfoDepth', fmt: (v) => `${Math.round(v)}` },
+    { id: 'driveAmount', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'delayMix', fmt: (v) => `${Math.round(v * 100)}%` },
+  ];
+
+  let tray = null;
+  let ab = null;
+
+  // Move controls to match a sound without firing input events (no quest credit)
+  function showParams(params) {
+    document.querySelectorAll('.wave-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.wave === params.waveform);
+    });
+    SLIDERS.forEach(({ id, fmt }) => {
+      const el = $(`ctrl-${id}`);
+      if (!el || !(id in params)) return;
+      el.value = params[id];
+      $(`val-${id}`).textContent = fmt(params[id]);
+    });
   }
 
   function setGrimble(line) {
@@ -1837,10 +4736,10 @@ input[type="range"] {
       el.classList.toggle('unlocked', game.has(el.getAttribute('data-requires')));
     });
 
-    synth.setParam('filterEnabled', game.has('mod_filter'));
-    synth.setParam('subEnabled', game.has('mod_sub'));
-    synth.setParam('lfoEnabled', game.has('mod_lfo'));
-    synth.setParam('fxEnabled', game.has('mod_fx'));
+    synth.setParam('filterEnabled', ab ? ab.isEnabled('filter') : game.has('mod_filter'));
+    synth.setParam('subEnabled', ab ? ab.isEnabled('sub') : game.has('mod_sub'));
+    synth.setParam('lfoEnabled', ab ? ab.isEnabled('lfo') : game.has('mod_lfo'));
+    synth.setParam('fxEnabled', ab ? ab.isEnabled('fx') : game.has('mod_fx'));
 
     const hasChords = game.has('mode_chords');
     $('tab-chords').textContent = hasChords ? '✨ Chords' : '✨ Chords 🔒';
@@ -1861,16 +4760,18 @@ input[type="range"] {
       $('tape-badge').className = 'tag-legit';
       if (!synth.isRecording) {
         $('tape-status').textContent = 'READY (.WAV)';
-        $('tape-subnote').textContent = 'Tap REC, jam, then STOP to save a real .wav to your Samsung Downloads!';
+        $('tape-subnote').textContent = 'Tap REC, jam, then STOP to save a real .wav to your Downloads!';
       }
       $('btn-record').disabled = synth.isRecording;
-    } else if (bootlegBroken) {
+    } else if (bootlegBroken && !synth.isRecording) {
       $('tape-title').textContent = '📼 BUSTED Bootleg Deck';
       $('tape-badge').textContent = 'SCAMMED!';
       $('tape-badge').className = 'tag-sketchy';
       $('tape-status').textContent = 'TAPE CHEWED!';
-      $('tape-subnote').textContent = 'Bootleg deck chewed the tape! Buy the Real Studio WAV Recorder in Shop (60 🪙).';
+      $('tape-subnote').textContent = 'This deck dies after 4 seconds (see Last Take). Real Studio WAV Recorder (60 🪙) records longer.';
     }
+
+    if (rack) rack.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) renderShop();
@@ -1941,23 +4842,7 @@ input[type="range"] {
       });
     });
 
-    const defs = [
-      { id: 'detune', fmt: (v) => `${v}` },
-      { id: 'masterVolume', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'attack', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'decay', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'sustain', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'release', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'filterCutoff', fmt: (v) => `${Math.round(v)} Hz` },
-      { id: 'filterResonance', fmt: (v) => `${Number(v).toFixed(1)}` },
-      { id: 'subLevel', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'lfoRate', fmt: (v) => `${Number(v).toFixed(1)} Hz` },
-      { id: 'lfoDepth', fmt: (v) => `${Math.round(v)}` },
-      { id: 'driveAmount', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'delayMix', fmt: (v) => `${Math.round(v * 100)}%` },
-    ];
-
-    defs.forEach(({ id, fmt }) => {
+    SLIDERS.forEach(({ id, fmt }) => {
       const el = $(`ctrl-${id}`);
       const valEl = $(`val-${id}`);
       if (!el) return;
@@ -2013,6 +4898,8 @@ input[type="range"] {
     btnRec.addEventListener('click', () => {
       synth.init();
       if (game.has('real_recorder')) {
+        tray.stop();
+        rack.takeStart();
         synth.startRecording();
         btnRec.disabled = true;
         btnStop.disabled = false;
@@ -2027,52 +4914,59 @@ input[type="range"] {
         return;
       }
 
+      // BOOTLEG SCAM TAPE DECK: really records about 4 seconds, then BREAKS!
       btnRec.disabled = true;
       btnStop.disabled = true;
+      tray.stop();
+      rack.takeStart();
+      synth.startRecording();
       reelL.classList.add('spinning');
       reelR.classList.add('spinning');
       $('tape-status').textContent = 'RECORDING (FREE!)';
       tapeStartTime = Date.now();
-      const breakAtMs = 3600 + Math.random() * 800;
 
       tapeTimerId = setInterval(() => {
         const elapsed = Date.now() - tapeStartTime;
         $('tape-timer').textContent = `00:${(elapsed / 1000).toFixed(1).padStart(4, '0')}`;
-        if (elapsed > breakAtMs - 850 && elapsed < breakAtMs) {
-          $('tape-status').textContent = 'UH OH... WOBBLING...';
-        }
-        if (elapsed >= breakAtMs) {
-          stopReels();
-          bootlegBroken = true;
-          game.state.scamTriggered = true;
-          game.save();
-          synth.playTapeScamEffect();
-          card.classList.add('scam-shake');
-          setTimeout(() => card.classList.remove('scam-shake'), 1000);
-          setGrimble(KG.GRIMBLE_LINES.scamConfess);
-          showToast('📼 SCAMMED! Tape chewed! Check Grimble\'s Shop!');
-          handleQuestResult(game.advanceQuest('q_bootleg_scam', 1));
-          btnRec.disabled = false;
-          syncUI();
-        }
+        if (elapsed > 3100) $('tape-status').textContent = 'UH OH... WOBBLING...';
+        // go by captured audio; the wall clock is the backstop
+        if (synth.recordedSeconds() < 4.0 && elapsed < 4600) return;
+
+        stopReels();
+        const seconds = Math.min(4.0, synth.recordedSeconds());
+        const wavBlob = synth.stopRecording(4.0); // stop first: the gag stays off the tape
+        if (wavBlob) tray.setTake(wavBlob);
+        rack.takeEnd(seconds);
+        bootlegBroken = true;
+        game.state.scamTriggered = true;
+        game.save();
+
+        synth.playTapeScamEffect();
+        card.classList.add('scam-shake');
+        setTimeout(() => card.classList.remove('scam-shake'), 1000);
+
+        setGrimble(KG.GRIMBLE_LINES.scamConfess);
+        showToast('📼 SCAMMED! Tape chewed, but your 4s take survived!');
+        handleQuestResult(game.advanceQuest('q_bootleg_scam', 1));
+        btnRec.disabled = false;
+        syncUI();
       }, 100);
     });
 
     btnStop.addEventListener('click', () => {
       if (!synth.isRecording) return;
       stopReels();
+      const seconds = synth.recordedSeconds();
       const wavBlob = synth.stopRecording();
+      rack.takeEnd(seconds);
       btnRec.disabled = false;
       btnStop.disabled = true;
-      $('tape-status').textContent = 'SAVED .WAV!';
       if (wavBlob) {
-        const url = URL.createObjectURL(wavBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `knobgoblin-jam-${Date.now()}.wav`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2500);
-        showToast('🎙️ Saved .WAV to Downloads!');
+        tray.setTake(wavBlob);
+        tray.download();
+        $('tape-status').textContent = 'TAKE READY';
+      } else {
+        $('tape-status').textContent = 'NOTHING RECORDED';
       }
     });
   }
@@ -2166,40 +5060,39 @@ input[type="range"] {
       wrap.appendChild(el);
     });
 
-    $('seq-bpm').addEventListener('input', (e) => {
-      $('seq-bpm-val').textContent = e.target.value;
-      if (seqRunning) { stopSeq(); startSeq(); }
-    });
+    $('seq-bpm').addEventListener('input', (e) => rack.setBpm(e.target.value));
     $('seq-play').addEventListener('click', () => (seqRunning ? stopSeq() : startSeq()));
   }
 
+  // The loop runs on the same audio clock as the 808 (see rack808-ui.js)
   function startSeq() {
-    synth.init();
-    seqRunning = true;
-    $('seq-play').textContent = '■ Stop';
-    const stepMs = (60 / (parseInt($('seq-bpm').value, 10) || 112) / 2) * 1000;
-    const tick = () => {
-      document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
-      const cur = seqPattern[seqIndex];
-      const el = $(`seq-step-${seqIndex}`);
-      if (el) el.classList.add('playing');
-      if (cur.on) {
-        synth.noteOn(cur.note, 0.8);
-        setTimeout(() => synth.noteOff(cur.note), stepMs * 0.75);
-      }
-      seqIndex = (seqIndex + 1) % seqPattern.length;
-    };
-    tick();
-    seqTimer = setInterval(tick, stepMs);
+    rack.setSynthLoop(true);
   }
 
   function stopSeq() {
-    seqRunning = false;
-    clearInterval(seqTimer);
-    seqTimer = null;
-    $('seq-play').textContent = '▶ Play';
-    document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
-    synth.allNotesOff();
+    rack.setSynthLoop(false);
+  }
+
+  function onLoopChange(running) {
+    seqRunning = running;
+    $('seq-play').textContent = running ? '■ Stop' : '▶ Play';
+  }
+
+  function buildRack() {
+    rack = new KG.Rack808UI({
+      synth,
+      game,
+      mount: $('rack808-mount'),
+      melody: seqPattern,
+      toast: showToast,
+      setGrimble,
+      onQuest: handleQuestResult,
+      openShop,
+      onLoopChange,
+    });
+    rack.mount();
+    $('seq-bpm').value = Math.round(rack.clock.bpm);
+    $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }
 
   function renderPresetsList() {
@@ -2231,6 +5124,7 @@ input[type="range"] {
         b.textContent = `💾 ${cp.name}`;
         b.addEventListener('click', () => {
           applyParamsToUI(cp.params);
+          rack.loadSnapshot(cp);
           showToast(`Loaded: ${cp.name}`);
         });
         list.appendChild(b);
@@ -2356,8 +5250,10 @@ input[type="range"] {
     buildPiano();
     buildChordPads();
     buildSequencer();
+    buildRack();
     bindControls();
     bindTooltips();
+    tray = new KG.TakeTray({ card: $('tape-deck-card'), toast: showToast });
     bindTapeDeck();
 
     // Mobile section tabs (S24+ Phone)
@@ -2426,7 +5322,7 @@ input[type="range"] {
       if (!game.has('tool_save_presets')) { openShop('tools'); return; }
       const name = global.prompt('Name your custom synth patch:', 'My Samsung Patch');
       if (!name) return;
-      game.saveCustomPreset(name, synth.params);
+      game.saveCustomPreset(name, synth.params, rack.snapshot());
       showToast(`💾 Saved "${name}"!`);
     });
 
@@ -2457,6 +5353,7 @@ input[type="range"] {
     bindMIDI();
     game.subscribe(syncUI);
     syncUI();
+    ab = new KG.ABCompare({ synth, game, showParams, toast: showToast });
     startScopeLoop();
   }
 

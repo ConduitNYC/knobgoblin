@@ -45,8 +45,7 @@
     { on: true, note: 51, label: 'Eb3' },
   ];
   let seqRunning = false;
-  let seqTimer = null;
-  let seqIndex = 0;
+  let rack = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -56,6 +55,38 @@
     t.classList.remove('hidden');
     clearTimeout(showToast._tid);
     showToast._tid = setTimeout(() => t.classList.add('hidden'), 3000);
+  }
+
+  const SLIDERS = [
+    { id: 'detune', fmt: (v) => `${v}` },
+    { id: 'masterVolume', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'attack', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'decay', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'sustain', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'release', fmt: (v) => `${Number(v).toFixed(2)}s` },
+    { id: 'filterCutoff', fmt: (v) => `${Math.round(v)} Hz` },
+    { id: 'filterResonance', fmt: (v) => `${Number(v).toFixed(1)}` },
+    { id: 'subLevel', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'lfoRate', fmt: (v) => `${Number(v).toFixed(1)} Hz` },
+    { id: 'lfoDepth', fmt: (v) => `${Math.round(v)}` },
+    { id: 'driveAmount', fmt: (v) => `${Math.round(v * 100)}%` },
+    { id: 'delayMix', fmt: (v) => `${Math.round(v * 100)}%` },
+  ];
+
+  let tray = null;
+  let ab = null;
+
+  // Move controls to match a sound without firing input events (no quest credit)
+  function showParams(params) {
+    document.querySelectorAll('.wave-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.wave === params.waveform);
+    });
+    SLIDERS.forEach(({ id, fmt }) => {
+      const el = $(`ctrl-${id}`);
+      if (!el || !(id in params)) return;
+      el.value = params[id];
+      $(`val-${id}`).textContent = fmt(params[id]);
+    });
   }
 
   function setGrimble(line) {
@@ -85,10 +116,10 @@
       el.classList.toggle('unlocked', game.has(el.getAttribute('data-requires')));
     });
 
-    synth.setParam('filterEnabled', game.has('mod_filter'));
-    synth.setParam('subEnabled', game.has('mod_sub'));
-    synth.setParam('lfoEnabled', game.has('mod_lfo'));
-    synth.setParam('fxEnabled', game.has('mod_fx'));
+    synth.setParam('filterEnabled', ab ? ab.isEnabled('filter') : game.has('mod_filter'));
+    synth.setParam('subEnabled', ab ? ab.isEnabled('sub') : game.has('mod_sub'));
+    synth.setParam('lfoEnabled', ab ? ab.isEnabled('lfo') : game.has('mod_lfo'));
+    synth.setParam('fxEnabled', ab ? ab.isEnabled('fx') : game.has('mod_fx'));
 
     const hasChords = game.has('mode_chords');
     $('tab-chords').textContent = hasChords ? '✨ Chords' : '✨ Chords 🔒';
@@ -109,16 +140,18 @@
       $('tape-badge').className = 'tag-legit';
       if (!synth.isRecording) {
         $('tape-status').textContent = 'READY (.WAV)';
-        $('tape-subnote').textContent = 'Tap REC, jam, then STOP to save a real .wav to your Samsung Downloads!';
+        $('tape-subnote').textContent = 'Tap REC, jam, then STOP to save a real .wav to your Downloads!';
       }
       $('btn-record').disabled = synth.isRecording;
-    } else if (bootlegBroken) {
+    } else if (bootlegBroken && !synth.isRecording) {
       $('tape-title').textContent = '📼 BUSTED Bootleg Deck';
       $('tape-badge').textContent = 'SCAMMED!';
       $('tape-badge').className = 'tag-sketchy';
       $('tape-status').textContent = 'TAPE CHEWED!';
-      $('tape-subnote').textContent = 'Bootleg deck chewed the tape! Buy the Real Studio WAV Recorder in Shop (60 🪙).';
+      $('tape-subnote').textContent = 'This deck dies after 4 seconds (see Last Take). Real Studio WAV Recorder (60 🪙) records longer.';
     }
+
+    if (rack) rack.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) renderShop();
@@ -189,23 +222,7 @@
       });
     });
 
-    const defs = [
-      { id: 'detune', fmt: (v) => `${v}` },
-      { id: 'masterVolume', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'attack', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'decay', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'sustain', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'release', fmt: (v) => `${Number(v).toFixed(2)}s` },
-      { id: 'filterCutoff', fmt: (v) => `${Math.round(v)} Hz` },
-      { id: 'filterResonance', fmt: (v) => `${Number(v).toFixed(1)}` },
-      { id: 'subLevel', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'lfoRate', fmt: (v) => `${Number(v).toFixed(1)} Hz` },
-      { id: 'lfoDepth', fmt: (v) => `${Math.round(v)}` },
-      { id: 'driveAmount', fmt: (v) => `${Math.round(v * 100)}%` },
-      { id: 'delayMix', fmt: (v) => `${Math.round(v * 100)}%` },
-    ];
-
-    defs.forEach(({ id, fmt }) => {
+    SLIDERS.forEach(({ id, fmt }) => {
       const el = $(`ctrl-${id}`);
       const valEl = $(`val-${id}`);
       if (!el) return;
@@ -261,6 +278,8 @@
     btnRec.addEventListener('click', () => {
       synth.init();
       if (game.has('real_recorder')) {
+        tray.stop();
+        rack.takeStart();
         synth.startRecording();
         btnRec.disabled = true;
         btnStop.disabled = false;
@@ -275,52 +294,59 @@
         return;
       }
 
+      // BOOTLEG SCAM TAPE DECK: really records about 4 seconds, then BREAKS!
       btnRec.disabled = true;
       btnStop.disabled = true;
+      tray.stop();
+      rack.takeStart();
+      synth.startRecording();
       reelL.classList.add('spinning');
       reelR.classList.add('spinning');
       $('tape-status').textContent = 'RECORDING (FREE!)';
       tapeStartTime = Date.now();
-      const breakAtMs = 3600 + Math.random() * 800;
 
       tapeTimerId = setInterval(() => {
         const elapsed = Date.now() - tapeStartTime;
         $('tape-timer').textContent = `00:${(elapsed / 1000).toFixed(1).padStart(4, '0')}`;
-        if (elapsed > breakAtMs - 850 && elapsed < breakAtMs) {
-          $('tape-status').textContent = 'UH OH... WOBBLING...';
-        }
-        if (elapsed >= breakAtMs) {
-          stopReels();
-          bootlegBroken = true;
-          game.state.scamTriggered = true;
-          game.save();
-          synth.playTapeScamEffect();
-          card.classList.add('scam-shake');
-          setTimeout(() => card.classList.remove('scam-shake'), 1000);
-          setGrimble(KG.GRIMBLE_LINES.scamConfess);
-          showToast('📼 SCAMMED! Tape chewed! Check Grimble\'s Shop!');
-          handleQuestResult(game.advanceQuest('q_bootleg_scam', 1));
-          btnRec.disabled = false;
-          syncUI();
-        }
+        if (elapsed > 3100) $('tape-status').textContent = 'UH OH... WOBBLING...';
+        // go by captured audio; the wall clock is the backstop
+        if (synth.recordedSeconds() < 4.0 && elapsed < 4600) return;
+
+        stopReels();
+        const seconds = Math.min(4.0, synth.recordedSeconds());
+        const wavBlob = synth.stopRecording(4.0); // stop first: the gag stays off the tape
+        if (wavBlob) tray.setTake(wavBlob);
+        rack.takeEnd(seconds);
+        bootlegBroken = true;
+        game.state.scamTriggered = true;
+        game.save();
+
+        synth.playTapeScamEffect();
+        card.classList.add('scam-shake');
+        setTimeout(() => card.classList.remove('scam-shake'), 1000);
+
+        setGrimble(KG.GRIMBLE_LINES.scamConfess);
+        showToast('📼 SCAMMED! Tape chewed, but your 4s take survived!');
+        handleQuestResult(game.advanceQuest('q_bootleg_scam', 1));
+        btnRec.disabled = false;
+        syncUI();
       }, 100);
     });
 
     btnStop.addEventListener('click', () => {
       if (!synth.isRecording) return;
       stopReels();
+      const seconds = synth.recordedSeconds();
       const wavBlob = synth.stopRecording();
+      rack.takeEnd(seconds);
       btnRec.disabled = false;
       btnStop.disabled = true;
-      $('tape-status').textContent = 'SAVED .WAV!';
       if (wavBlob) {
-        const url = URL.createObjectURL(wavBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `knobgoblin-jam-${Date.now()}.wav`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2500);
-        showToast('🎙️ Saved .WAV to Downloads!');
+        tray.setTake(wavBlob);
+        tray.download();
+        $('tape-status').textContent = 'TAKE READY';
+      } else {
+        $('tape-status').textContent = 'NOTHING RECORDED';
       }
     });
   }
@@ -414,40 +440,39 @@
       wrap.appendChild(el);
     });
 
-    $('seq-bpm').addEventListener('input', (e) => {
-      $('seq-bpm-val').textContent = e.target.value;
-      if (seqRunning) { stopSeq(); startSeq(); }
-    });
+    $('seq-bpm').addEventListener('input', (e) => rack.setBpm(e.target.value));
     $('seq-play').addEventListener('click', () => (seqRunning ? stopSeq() : startSeq()));
   }
 
+  // The loop runs on the same audio clock as the 808 (see rack808-ui.js)
   function startSeq() {
-    synth.init();
-    seqRunning = true;
-    $('seq-play').textContent = '■ Stop';
-    const stepMs = (60 / (parseInt($('seq-bpm').value, 10) || 112) / 2) * 1000;
-    const tick = () => {
-      document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
-      const cur = seqPattern[seqIndex];
-      const el = $(`seq-step-${seqIndex}`);
-      if (el) el.classList.add('playing');
-      if (cur.on) {
-        synth.noteOn(cur.note, 0.8);
-        setTimeout(() => synth.noteOff(cur.note), stepMs * 0.75);
-      }
-      seqIndex = (seqIndex + 1) % seqPattern.length;
-    };
-    tick();
-    seqTimer = setInterval(tick, stepMs);
+    rack.setSynthLoop(true);
   }
 
   function stopSeq() {
-    seqRunning = false;
-    clearInterval(seqTimer);
-    seqTimer = null;
-    $('seq-play').textContent = '▶ Play';
-    document.querySelectorAll('.seq-step').forEach((s) => s.classList.remove('playing'));
-    synth.allNotesOff();
+    rack.setSynthLoop(false);
+  }
+
+  function onLoopChange(running) {
+    seqRunning = running;
+    $('seq-play').textContent = running ? '■ Stop' : '▶ Play';
+  }
+
+  function buildRack() {
+    rack = new KG.Rack808UI({
+      synth,
+      game,
+      mount: $('rack808-mount'),
+      melody: seqPattern,
+      toast: showToast,
+      setGrimble,
+      onQuest: handleQuestResult,
+      openShop,
+      onLoopChange,
+    });
+    rack.mount();
+    $('seq-bpm').value = Math.round(rack.clock.bpm);
+    $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }
 
   function renderPresetsList() {
@@ -479,6 +504,7 @@
         b.textContent = `💾 ${cp.name}`;
         b.addEventListener('click', () => {
           applyParamsToUI(cp.params);
+          rack.loadSnapshot(cp);
           showToast(`Loaded: ${cp.name}`);
         });
         list.appendChild(b);
@@ -604,8 +630,10 @@
     buildPiano();
     buildChordPads();
     buildSequencer();
+    buildRack();
     bindControls();
     bindTooltips();
+    tray = new KG.TakeTray({ card: $('tape-deck-card'), toast: showToast });
     bindTapeDeck();
 
     // Mobile section tabs (S24+ Phone)
@@ -674,7 +702,7 @@
       if (!game.has('tool_save_presets')) { openShop('tools'); return; }
       const name = global.prompt('Name your custom synth patch:', 'My Samsung Patch');
       if (!name) return;
-      game.saveCustomPreset(name, synth.params);
+      game.saveCustomPreset(name, synth.params, rack.snapshot());
       showToast(`💾 Saved "${name}"!`);
     });
 
@@ -705,6 +733,7 @@
     bindMIDI();
     game.subscribe(syncUI);
     syncUI();
+    ab = new KG.ABCompare({ synth, game, showParams, toast: showToast });
     startScopeLoop();
   }
 

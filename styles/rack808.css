@@ -1,0 +1,185 @@
+/* ============================================================
+   808 Rack + Patch Bay (shared by index.html and the mobile build)
+   Colours come from the active skin's variables.
+   ============================================================ */
+.rack808 { min-width: 0; }
+.rack-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 740px) { .rack-grid { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; } }
+@media (min-width: 960px) { .rack-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
+
+/* brushed metal over the skin's panel colour */
+.hw-panel {
+  min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  border: 2px solid var(--border); border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, rgba(0,0,0,0.035) 1px 2px, transparent 2px 4px),
+    linear-gradient(160deg, var(--surface), var(--surface-2) 55%, var(--surface));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(0,0,0,0.16);
+}
+.hw-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hw-title { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.hw-title h2 { margin: 0; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.hw-close { display: none; }
+
+.hw-btn, .hw-close, .kg-dock-btn {
+  font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px; box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+.hw-btn:active { transform: translateY(1px); box-shadow: none; }
+.hw-btn.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.hw-go.on { background: var(--accent); color: #fff; }
+.hw-danger { color: #fff; background: #c92a37; border-color: #c92a37; }
+
+/* transport + recessed display */
+.hw-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hw-lcd {
+  display: flex; gap: 14px; margin-left: auto; padding: 4px 12px; border-radius: 6px;
+  background: var(--scope-bg); color: var(--scope-line); font-family: Consolas, monospace;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+}
+.hw-lcd div { display: flex; flex-direction: column; align-items: center; min-width: 28px; }
+.hw-lcd small { font-size: 9px; opacity: 0.75; }
+.hw-lcd strong { font-size: 16px; }
+
+/* rotary knobs */
+.kg-knob-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); justify-items: center; gap: 8px 4px; }
+.kg-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; user-select: none; }
+.kg-dial {
+  --angle: 0deg; position: relative; width: 42px; height: 42px; border-radius: 50%;
+  transform: rotate(var(--angle)); cursor: ns-resize; touch-action: none;
+  background: radial-gradient(circle at 50% 50%, #555c66 0 45%, #2a2f37 70%, #171a1f);
+  border: 2px solid var(--border); box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+.kg-dial:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kg-pointer { position: absolute; left: calc(50% - 2px); top: 3px; width: 4px; height: 13px; border-radius: 2px; background: var(--accent); }
+.kg-knob-label { font-size: 10px; font-weight: 800; text-align: center; white-space: nowrap; }
+.kg-knob-val { font-size: 10px; color: var(--muted); }
+.kg-knob.locked .kg-dial { opacity: 0.4; cursor: pointer; }
+
+/* pads */
+.pad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 960px) { .pad-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.drum-pad {
+  position: relative; overflow: hidden; height: 74px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font: inherit; color: #f2f4f8; cursor: pointer;
+  background: linear-gradient(#4a505b, #2b2f37); border: 2px solid #15171b; border-radius: 9px;
+  box-shadow: 0 4px 0 #111318; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.drum-pad strong { font-size: 17px; position: relative; }
+.drum-pad small { font-size: 9px; opacity: 0.8; position: relative; }
+.drum-pad.lane { border-color: var(--accent); }
+.drum-pad.active { transform: translateY(3px); box-shadow: 0 1px 0 #111318; }
+.pad-vel { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--accent); opacity: 0.28; }
+.drum-pad.active .pad-vel { opacity: 0.7; }
+
+/* step strip */
+.lane-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; }
+.step-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+@media (min-width: 960px) { .step-strip { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+.step-btn {
+  min-width: 0; height: 46px; padding: 3px 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--surface-2); border: 2px solid var(--border); border-radius: 6px; touch-action: manipulation;
+}
+.step-btn:nth-child(4n+1) { border-bottom-color: var(--accent); }
+.step-led { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,0.3); }
+.step-num { font-size: 9px; font-weight: 800; }
+.step-pips { display: flex; gap: 1px; height: 4px; }
+.step-pips i { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
+.step-btn[data-val="1"] .step-led { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.step-btn[data-val="2"] { background: var(--accent); color: #fff; }
+.step-btn[data-val="2"] .step-led { background: #fff; box-shadow: 0 0 8px #fff; }
+.step-btn[data-val="2"] .step-pips i { background: #fff; }
+.step-btn.playing { outline: 3px solid var(--accent-3); outline-offset: -1px; }
+
+.bar-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bar-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.bar-group small { font-size: 9px; font-weight: 800; color: var(--muted); }
+.bar-group .hw-btn.outside { opacity: 0.45; }
+
+/* patch bay */
+.cable-count { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.jumper-prompt {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; font-size: 12px;
+  border: 2px dashed var(--accent-3); border-radius: 8px;
+}
+.patch-board {
+  position: relative; display: flex; justify-content: space-between; gap: 30px; padding: 8px;
+  background: var(--scope-bg); border-radius: 10px; color: #e8ecf2;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+.jack-col { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 0; }
+.jack-col small { font-size: 9px; font-weight: 800; opacity: 0.6; }
+.jack-in small { text-align: right; }
+.jack {
+  position: relative; z-index: 2; /* taps go to the jack, not a cable hanging over it */
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 4px; font: inherit;
+  color: inherit; background: transparent; border: 1px solid transparent; border-radius: 8px;
+  cursor: pointer; touch-action: none; user-select: none; text-align: left;
+}
+.jack-in .jack { flex-direction: row-reverse; text-align: right; }
+.jack-label { font-size: 10px; font-weight: 700; line-height: 1.2; max-width: 92px; }
+.jack-hole {
+  --jack: #555; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle, #05060a 0 38%, var(--jack) 40% 62%, #aeb4bd 64%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+.jack.armed { border-color: var(--accent); background: rgba(255,255,255,0.12); }
+.jack.target { border-color: #5cff8a; background: rgba(92,255,138,0.14); }
+.patch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 1; }
+.patch-svg .cable { fill: none; stroke-width: 5; stroke-linecap: round; opacity: 0.9; pointer-events: stroke; cursor: pointer; }
+.patch-svg .cable.selected { stroke-width: 8; opacity: 1; }
+.patch-svg .cable-live { fill: none; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 6; pointer-events: none; }
+.patch-board.dim .patch-svg { opacity: 0.22; }
+.patch-board.dim .patch-svg .cable { pointer-events: none; }
+
+.env-row { display: flex; align-items: center; gap: 8px; }
+.env-row small { font-size: 9px; font-weight: 800; }
+.duck-led { width: 10px; height: 10px; border-radius: 50%; background: rgba(0,0,0,0.35); }
+.duck-led.on { background: var(--accent); box-shadow: 0 0 9px var(--accent); }
+.env-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(0,0,0,0.28); overflow: hidden; }
+.env-fill { display: block; height: 100%; width: 0; background: var(--accent); }
+.cable-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cable-chip {
+  font: inherit; font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 99px; cursor: pointer;
+  color: var(--text); background: var(--surface-2); border: 2px solid var(--jack);
+}
+.cable-chip.on { background: var(--jack); color: #111; }
+.cable-editor {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.cable-editor strong { flex-basis: 100%; font-size: 11px; }
+
+/* ---------- phone: drawers docked at the bottom ---------- */
+.kg-dock { display: none; }
+
+@media (max-width: 739px) {
+  #app { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .kg-dock {
+    display: flex; gap: 6px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+    min-height: 48px; height: calc(48px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 2px solid var(--border);
+  }
+  .kg-dock-btn { flex: 1; font-size: 12px; }
+  .kg-dock-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .kg-dock-patch { border-color: var(--accent); border-width: 2px; }
+
+  .hw-panel.drum-panel, .hw-panel.patch-panel {
+    position: fixed; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; border-radius: var(--radius) var(--radius) 0 0;
+    background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .hw-panel.drum-panel { max-height: calc(100vh - 100px); max-height: min(560px, calc(100dvh - 100px - env(safe-area-inset-bottom, 0px))); }
+  .hw-panel.patch-panel { top: env(safe-area-inset-top, 0px); }
+  .kg-rack-open .hw-panel.drum-panel, .kg-patch-open .hw-panel.patch-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .hw-close { display: inline-block; }
+  .hw-panel > * { flex-shrink: 0; }
+  .patch-board { min-height: 330px; }
+}

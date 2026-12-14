@@ -115,6 +115,34 @@
       tier2: 'Hit Record and play a quick riff — if you upgraded to the Real Studio Recorder, it downloads a crisp .wav file!',
       tier3: 'Captures raw 16-bit mono PCM audio frames directly from the master bus and encodes a standard RIFF/WAVE file in-browser.',
     },
+    drum808: {
+      title: '808 Drum Rack',
+      signal: 'out',
+      tier1: 'Your robot drummer! Press ▶ 808 and it plays the lit-up steps around and around.',
+      tier2: 'Pick BD, tap a few empty steps, then drag the Decay knob up for a booming bass drum.',
+      tier3: 'Six voices synthesized live (no samples) into their own bus: clipper, level, and a 12:1 limiter. A lookahead clock schedules every hit on the audio clock.',
+    },
+    drumPads: {
+      title: 'Drum Pads',
+      signal: 'out',
+      tier1: 'Smack a pad to hear a drum. Hit higher on the pad to hit harder.',
+      tier2: 'Tap OH (open hat) and then quickly CH (closed hat) — the closed hat shuts the open one up.',
+      tier3: 'Velocity 0.35–1.0 from the vertical hit position (plus pen/touch pressure). CH and OH share an exclusive choke group.',
+    },
+    stepStrip: {
+      title: '16-Step Strip',
+      signal: 'out',
+      tier1: 'Each box is a tiny slice of time. Tap once to play a drum there, twice to hit it harder, three times to clear.',
+      tier2: 'Choose CH and light every box, then accent every fourth one for instant groove.',
+      tier3: '16th-note grid, up to 4 bars. Swing delays every second 16th by up to 65% of half a step.',
+    },
+    patchBay: {
+      title: 'Patch Bay',
+      signal: 'lfo',
+      tier1: 'Stretchy cables! Plug an OUT hole into an IN hole and one thing starts wiggling another.',
+      tier2: 'Plug LFO Out into Synth Pitch, hold a note, and twist the cable\'s Depth knob.',
+      tier3: 'Audio-rate modulation through a bipolar attenuverter per cable. Delay Feedback is the only feedback path and is clamped at 0.85.',
+    },
   };
 
   KG.SHOP_ITEMS = [
@@ -302,6 +330,44 @@
       grimble: '"Press Start to drop a chiptune-fueled bassline!"',
     },
 
+    // --- CIRCUIT BENDS (808 + PATCH BAY) ---
+    {
+      id: 'bend_ratchet',
+      category: 'bends',
+      name: 'Ratchet Trigger',
+      price: 55,
+      icon: '🥁',
+      desc: 'Long-press the CH or OH pad for a clock-synced 1/32 hi-hat roll.',
+      grimble: '"Trap hats on demand! I soldered that button myself. Mostly."',
+    },
+    {
+      id: 'bend_diode',
+      category: 'bends',
+      name: 'Overdriven Diode Clip',
+      price: 65,
+      icon: '🔥',
+      desc: 'Lopsided diode saturation on the kick / 808 bus, with its own Clip knob.',
+      grimble: '"Two diodes and bad intentions. Your kick drum will never be polite again."',
+    },
+    {
+      id: 'bend_pitch',
+      category: 'bends',
+      name: 'Bent Pitch Chip',
+      price: 75,
+      icon: '🧩',
+      desc: 'Drop or detune the whole drum machine from -12 to +7 semitones.',
+      grimble: '"Found it in a melted toy keyboard. Drums go DOWN. Way down."',
+    },
+    {
+      id: 'bend_jumper',
+      category: 'bends',
+      name: 'Alligator Clip Jumper Pack',
+      price: 90,
+      icon: '🐊',
+      desc: '6 patch cables at once, and unlocks 808 Env Follower → Synth Filter ducking.',
+      grimble: '"Six genuine snappy clips! Warranty void the moment you look at them."',
+    },
+
     // --- END-GAME MYTHIC ---
     {
       id: 'mythic_blueprints',
@@ -369,6 +435,38 @@
       desc: 'Unlock the Step Sequencer, press Play, and tweak any knob while it loops.',
       reward: 110,
       xp: 80,
+      target: 1,
+    },
+    {
+      id: 'q_808_choke',
+      title: 'Hat Choker',
+      desc: 'Choke an Open Hat with a Closed Hat.',
+      reward: 30,
+      xp: 35,
+      target: 1,
+    },
+    {
+      id: 'q_808_patch',
+      title: 'Patch Goblin',
+      desc: 'Connect a patch cable and turn its Attenuverter while audio plays.',
+      reward: 35,
+      xp: 40,
+      target: 1,
+    },
+    {
+      id: 'q_808_sidechain',
+      title: 'Kick-Duck Sorcery',
+      desc: 'Patch 808 Env Follow → Synth Cutoff with negative depth while Kick & Synth play.',
+      reward: 55,
+      xp: 65,
+      target: 1,
+    },
+    {
+      id: 'q_808_tape_loop',
+      title: '4-Second Bootleg Beat',
+      desc: 'Record a 4-second take with 808 drums + live-patched synth.',
+      reward: 50,
+      xp: 60,
       target: 1,
     },
   ];
@@ -467,5 +565,11 @@
     broke: '"Nice try, pal! Go jam some notes or finish a Sound Quest — Grimble doesn\'t take IOUs!"',
     freeJamOn: '"Free-Jam Mode ON! Everything\'s unlocked so you can test the whole toybox. Turn it off anytime to keep playing the RPG!"',
     freeJamOff: '"Back to RPG Mode! Earn those coins the goblin way!"',
+    drum808: '"That there\'s the 808. Press ▶ 808, then poke the steps until your head nods."',
+    patchFirst: '"Cables! Tap the cable or its tag, then twist the Depth knob. Negative depth flips it upside down."',
+    jumperNeeded: '"Those jacks need real hardware, kid. Alligator Clip Jumper Pack, Circuit Bends shelf, 90 coins."',
+    patchCycle: '"Whoa! That loops straight back into itself. I like my speakers un-exploded."',
+    bendLocked: '"That knob ain\'t wired up yet. Check the Circuit Bends shelf."',
+    takeKept: '"The deck died, but I fished your last 4 seconds out of its guts. Check Last Take!"',
   };
 })(window);

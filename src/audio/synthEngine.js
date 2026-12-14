@@ -53,13 +53,43 @@
 
       // MIDI callback
       this.onMidiNote = null;
+
+      // Shared mix bus, patch inputs and clock-scheduled loop voices
+      this.mainMixBus = null;
+      this.pitchModBus = null;
+      this.scheduledVoices = new Set();
+      this.patchCutoffBase = null; // audible base while a cable drives the filter
+      this.patchDelayBase = null;
+      this.onNote = null; // (startTime) for take tracking
+      this._readyFns = [];
+    }
+
+    /** Run fn once the audio graph exists (never creates it). */
+    whenReady(fn) {
+      if (this.ctx) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _resume() {
+      if (this.ctx.state !== 'running') {
+        const p = this.ctx.resume();
+        if (p && p.catch) p.catch(() => {}); // no gesture yet: try again next touch
+      }
+      if (!this._iosUnlocked && this.ctx.createBuffer && this.ctx.createBufferSource) {
+        try {
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+          this._iosUnlocked = true;
+        } catch (_) {}
+      }
     }
 
     init() {
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        this._resume();
         return;
       }
 
@@ -102,20 +132,88 @@
       this.lfoOsc.start();
 
       // Routing
+      // swapGain dips for a few ms during A/B switches to hide clicks
+      this.swapGain = this.ctx.createGain();
       this.filterNode.connect(this.driveNode);
-      this.driveNode.connect(this.masterGain);
+      this.driveNode.connect(this.swapGain);
+      this._buildMasterChain();
+      this.swapGain.connect(this.mainMixBus);
+
+      // Patch bay pitch / FM input, shared by every voice's detune
+      this.pitchModBus = this.ctx.createGain();
 
       // Delay send
       this.driveNode.connect(this.delayNode);
       this.delayNode.connect(this.delayFeedback);
       this.delayFeedback.connect(this.delayNode);
       this.delayNode.connect(this.delayWet);
-      this.delayWet.connect(this.masterGain);
+      this.delayWet.connect(this.swapGain);
 
       this.masterGain.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
 
       this.applyAllParams();
+      this._resume();
+      this._readyFns.splice(0).forEach((fn) => fn());
+    }
+
+    /*
+     * mainMixBus -> drive pre-gain -> soft shaper -> limiter -> masterGain
+     * Unpatched it is a straight wire up to a level of 2.0 (pre master volume).
+     */
+    _buildMasterChain() {
+      const ctx = this.ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+      this.mainMixBus = gain(1);
+      this.masterDrivePreGain = gain(1);
+      const shaperTrim = gain(1 / 3); // fit +/-3 into the shaper's +/-1 input
+      this.masterDriveShaper = ctx.createWaveShaper();
+      const n = 6145;
+      const curve = new Float32Array(n);
+      const knee = 2.0;
+      for (let i = 0; i < n; i++) {
+        const v = ((i * 2) / (n - 1) - 1) * 3;
+        const a = Math.abs(v);
+        const out = a <= knee ? a : knee + 0.6 * Math.tanh((a - knee) / 0.6);
+        curve[i] = (Math.sign(v) * out) / 2;
+      }
+      this.masterDriveShaper.curve = curve;
+      this.masterLimiter = ctx.createDynamicsCompressor();
+      this.masterLimiter.threshold.value = 0;
+      this.masterLimiter.knee.value = 0;
+      this.masterLimiter.ratio.value = 20;
+      this.masterLimiter.attack.value = 0.003;
+      this.masterLimiter.release.value = 0.1;
+      const makeup = gain(2);
+
+      this.mainMixBus.connect(this.masterDrivePreGain);
+      this.masterDrivePreGain.connect(shaperTrim);
+      shaperTrim.connect(this.masterDriveShaper);
+      this.masterDriveShaper.connect(this.masterLimiter);
+      this.masterLimiter.connect(makeup);
+      makeup.connect(this.masterGain);
+
+      this.masterDriveModGain = gain(5);
+      this.masterDriveModGain.connect(this.masterDrivePreGain.gain);
+    }
+
+    connectDrumBus(node) {
+      this.init();
+      node.connect(this.mainMixBus);
+    }
+
+    setPatchCutoffBase(hz) {
+      this.patchCutoffBase = hz;
+      if (this.ctx) this.setParam('filterCutoff', this.params.filterCutoff);
+    }
+
+    setPatchDelayBase(mix) {
+      this.patchDelayBase = mix;
+      if (this.ctx) this.setParam('delayMix', this.params.delayMix);
     }
 
     midiToFreq(midi) {
@@ -134,7 +232,7 @@
         case 'filterEnabled':
         case 'filterCutoff':
           this.filterNode.frequency.setTargetAtTime(
-            this.params.filterEnabled ? this.params.filterCutoff : 20000,
+            this.params.filterEnabled ? this.params.filterCutoff : this.patchCutoffBase || 20000,
             now,
             0.02
           );
@@ -162,28 +260,29 @@
           this.driveNode.curve = this._makeDistortionCurve(
             this.params.fxEnabled ? this.params.driveAmount : 0
           );
+          if (key === 'fxEnabled') this.setParam('delayMix', this.params.delayMix);
           break;
-        case 'delayMix':
-          this.delayWet.gain.setTargetAtTime(
-            this.params.fxEnabled ? value : 0,
-            now,
-            0.02
-          );
+        case 'delayMix': {
+          let wet = this.params.fxEnabled ? this.params.delayMix : 0;
+          if (this.patchDelayBase && wet < this.patchDelayBase) wet = this.patchDelayBase;
+          this.delayWet.gain.setTargetAtTime(wet, now, 0.02);
           break;
+        }
         case 'waveform':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             v.osc.type = value;
           });
           break;
         case 'detune':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             v.osc.detune.setTargetAtTime(value, now, 0.02);
+            if (v.osc2Gain) v.osc2Gain.gain.setTargetAtTime(value > 1 ? 0.5 : 0, now, 0.02);
             if (v.osc2) v.osc2.detune.setTargetAtTime(-value, now, 0.02);
           });
           break;
         case 'subEnabled':
         case 'subLevel':
-          this.activeVoices.forEach((v) => {
+          this._allVoices().forEach((v) => {
             if (v.subGain) {
               v.subGain.gain.setTargetAtTime(
                 this.params.subEnabled ? this.params.subLevel * 0.55 : 0,
@@ -194,6 +293,30 @@
           });
           break;
       }
+    }
+
+    /**
+     * Change several sound settings at once without a pop: dip, swap, restore.
+     * this.params updates immediately; the audio follows about 15ms later.
+     */
+    applySound(next) {
+      Object.assign(this.params, next);
+      if (!this.ctx) return;
+      const gain = this.swapGain.gain;
+      const now = this.ctx.currentTime;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(gain.value, now);
+      gain.linearRampToValueAtTime(0.0001, now + 0.012);
+      clearTimeout(this._swapTimer);
+      this._swapTimer = setTimeout(() => {
+        Object.keys(this.params).forEach((k) => {
+          if (k !== 'masterVolume') this.setParam(k, this.params[k]);
+        });
+        const t = this.ctx.currentTime;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(gain.value, t);
+        gain.linearRampToValueAtTime(1, t + 0.015);
+      }, 15);
     }
 
     applyAllParams() {
@@ -207,6 +330,92 @@
       }
 
       const now = this.ctx.currentTime;
+      const voice = this._createVoice(midiNote, now);
+
+      // ADSR envelope
+      const { attack, decay, sustain, peak } = this._envelope(velocity);
+      voice.voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
+      voice.voiceGain.gain.exponentialRampToValueAtTime(sustain, now + attack + decay);
+
+      this.activeVoices.set(midiNote, voice);
+      if (this.onNote) this.onNote(now);
+    }
+
+    /**
+     * Sample-accurate note for the loop: starts at "when", releases after
+     * "duration". Kept apart from held keys so they never steal each other.
+     */
+    playScheduledNote(midiNote, velocity, when, duration) {
+      this.init();
+      const t = Math.max(when, this.ctx.currentTime);
+      const voice = this._createVoice(midiNote, t);
+      const { attack, decay, sustain, peak } = this._envelope(velocity);
+      const release = Math.max(0.02, this.params.release);
+      const end = t + duration;
+      const g = voice.voiceGain.gain;
+
+      if (duration <= attack) {
+        g.linearRampToValueAtTime(Math.max(0.001, (peak * duration) / attack), end);
+      } else {
+        g.linearRampToValueAtTime(peak, t + attack);
+        if (duration <= attack + decay) {
+          g.exponentialRampToValueAtTime(peak * Math.pow(sustain / peak, (duration - attack) / decay), end);
+        } else {
+          g.exponentialRampToValueAtTime(sustain, t + attack + decay);
+          g.setValueAtTime(sustain, end);
+        }
+      }
+      g.exponentialRampToValueAtTime(0.0001, end + release);
+
+      voice.start = t;
+      voice.end = end + release;
+      this.scheduledVoices.add(voice);
+      this._stopVoice(voice, end + release + 0.03);
+      if (this.onNote) this.onNote(t);
+    }
+
+    stopScheduled() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.scheduledVoices.forEach((v) => {
+        const g = v.voiceGain.gain;
+        const level = Math.max(0.0001, g.value);
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(level, now);
+        g.exponentialRampToValueAtTime(0.0001, now + 0.02);
+        this._stopVoice(v, now + 0.04);
+      });
+    }
+
+    isSounding() {
+      if (this.activeVoices.size) return true;
+      if (!this.ctx) return false;
+      const now = this.ctx.currentTime;
+      return Array.from(this.scheduledVoices).some((v) => v.start <= now && now < v.end);
+    }
+
+    _allVoices() {
+      return Array.from(this.activeVoices.values()).concat(Array.from(this.scheduledVoices));
+    }
+
+    _envelope(velocity) {
+      return {
+        attack: Math.max(0.005, this.params.attack),
+        decay: Math.max(0.02, this.params.decay),
+        sustain: Math.max(0.001, Math.max(0.01, this.params.sustain) * velocity * 0.45),
+        peak: velocity * 0.45,
+      };
+    }
+
+    _stopVoice(voice, stopAt) {
+      try {
+        voice.osc.stop(stopAt);
+        voice.osc2.stop(stopAt);
+        voice.subOsc.stop(stopAt);
+      } catch (_) {}
+    }
+
+    _createVoice(midiNote, now) {
       const freq = this.midiToFreq(midiNote);
 
       const voiceGain = this.ctx.createGain();
@@ -240,29 +449,28 @@
       subGain.connect(voiceGain);
       voiceGain.connect(this.filterNode);
 
-      // ADSR envelope
-      const attack = Math.max(0.005, this.params.attack);
-      const decay = Math.max(0.02, this.params.decay);
-      const sustain = Math.max(0.01, this.params.sustain) * velocity * 0.45;
-      const peak = velocity * 0.45;
+      // Patch bay pitch modulation reaches every oscillator of the voice
+      const oscs = [osc, osc2, subOsc];
+      oscs.forEach((o) => this.pitchModBus.connect(o.detune));
 
-      voiceGain.gain.linearRampToValueAtTime(peak, now + attack);
-      voiceGain.gain.exponentialRampToValueAtTime(
-        Math.max(0.001, sustain),
-        now + attack + decay
-      );
+      const voice = { osc, osc2, osc2Gain, subOsc, subGain, voiceGain };
+      osc.onended = () => {
+        this.scheduledVoices.delete(voice);
+        oscs.forEach((o) => {
+          try {
+            this.pitchModBus.disconnect(o.detune);
+          } catch (_) {}
+          o.disconnect();
+        });
+        osc2Gain.disconnect();
+        subGain.disconnect();
+        voiceGain.disconnect();
+      };
 
       osc.start(now);
       osc2.start(now);
       subOsc.start(now);
-
-      this.activeVoices.set(midiNote, {
-        osc,
-        osc2,
-        subOsc,
-        subGain,
-        voiceGain,
-      });
+      return voice;
     }
 
     noteOff(midiNote, immediate = false) {
@@ -281,12 +489,7 @@
       );
       voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + release);
 
-      const stopAt = now + release + 0.03;
-      try {
-        voice.osc.stop(stopAt);
-        voice.osc2.stop(stopAt);
-        voice.subOsc.stop(stopAt);
-      } catch (_) {}
+      this._stopVoice(voice, now + release + 0.03);
     }
 
     allNotesOff() {
@@ -381,7 +584,12 @@
       this.recorderNode.connect(this.ctx.destination);
     }
 
-    stopRecording() {
+    recordedSeconds() {
+      return this.ctx ? this.recordedLength / this.ctx.sampleRate : 0;
+    }
+
+    /** maxSeconds trims the take to an exact length. */
+    stopRecording(maxSeconds) {
       if (!this.isRecording) return null;
       this.isRecording = false;
       if (this.recorderNode) {
@@ -392,16 +600,23 @@
         this.recorderNode = null;
       }
       if (this.recordedLength === 0) return null;
-      return this._encodeWAV(this.recordedBuffers, this.recordedLength, this.ctx.sampleRate);
+      const limit = maxSeconds ? Math.floor(maxSeconds * this.ctx.sampleRate) : this.recordedLength;
+      return this._encodeWAV(
+        this.recordedBuffers,
+        this.recordedLength,
+        this.ctx.sampleRate,
+        Math.min(limit, this.recordedLength)
+      );
     }
 
-    _encodeWAV(buffers, totalLength, sampleRate) {
-      const merged = new Float32Array(totalLength);
+    _encodeWAV(buffers, totalLength, sampleRate, keepLength = totalLength) {
+      let merged = new Float32Array(totalLength);
       let offset = 0;
       for (const b of buffers) {
         merged.set(b, offset);
         offset += b.length;
       }
+      merged = merged.subarray(0, keepLength);
 
       const buffer = new ArrayBuffer(44 + merged.length * 2);
       const view = new DataView(buffer);

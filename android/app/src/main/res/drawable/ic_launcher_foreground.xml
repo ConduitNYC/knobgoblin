@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer knob ring -->
+    <path
+        android:fillColor="#0E1117"
+        android:pathData="M54,24a26,26 0 1,0 0,52a26,26 0 1,0 0,-52z" />
+    <!-- Brushed knob body -->
+    <path
+        android:fillColor="#343B48"
+        android:pathData="M54,28a22,22 0 1,0 0,44a22,22 0 1,0 0,-44z" />
+    <!-- Inner cap -->
+    <path
+        android:fillColor="#1E232D"
+        android:pathData="M54,34a16,16 0 1,0 0,32a16,16 0 1,0 0,-32z" />
+    <!-- Orange 808 pointer notch -->
+    <path
+        android:fillColor="#FF6B2B"
+        android:pathData="M52,30h4v16h-4z" />
+    <!-- 4 TR-808 step LEDs along bottom -->
+    <path android:fillColor="#E63946" android:pathData="M29,82h10v6h-10z" />
+    <path android:fillColor="#FF6B2B" android:pathData="M42,82h10v6h-10z" />
+    <path android:fillColor="#FFB703" android:pathData="M56,82h10v6h-10z" />
+    <path android:fillColor="#F1FAEE" android:pathData="M69,82h10v6h-10z" />
+</vector>

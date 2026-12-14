@@ -21,6 +21,9 @@
     questProgress: {},
     completedQuests: [],
     customPresets: [],
+    drum808: null,
+    patchCables: [],
+    drumPadHits: 0,
   };
 
   class GameState {
@@ -133,6 +136,13 @@
       return this.advanceQuest('q_first_notes', this.state.notesPlayed);
     }
 
+    // Manual pad hits only: a slow coin drip, 1 coin per 8 hits
+    recordDrumPadHit() {
+      this.state.drumPadHits += 1;
+      if (this.state.drumPadHits % 8 === 0) this.addRewards(1, 2);
+      else this.save();
+    }
+
     advanceQuest(questId, value) {
       if (this.state.completedQuests.includes(questId)) return null;
       const q = KG.QUESTS.find((x) => x.id === questId);
@@ -147,12 +157,15 @@
       return null;
     }
 
-    saveCustomPreset(name, params) {
-      this.state.customPresets.push({
+    // rack = optional { drum808, patchCables } snapshot
+    saveCustomPreset(name, params, rack) {
+      const preset = {
         id: 'cp_' + Date.now(),
         name: name.trim() || 'My Patch',
         params: JSON.parse(JSON.stringify(params)),
-      });
+      };
+      if (rack) Object.assign(preset, JSON.parse(JSON.stringify(rack)));
+      this.state.customPresets.push(preset);
       this.save();
     }
   }

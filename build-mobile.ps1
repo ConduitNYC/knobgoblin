@@ -1,9 +1,14 @@
 ﻿# Bundles KnobGoblin into a single self-contained HTML file for Samsung S24+ & Galaxy Tablet
-$root = "c:\Users\tyron\knobgoblin"
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $css = Get-Content "$root\styles\mobile.css" -Raw -Encoding UTF8
+$rackCss = Get-Content "$root\styles\rack808.css" -Raw -Encoding UTF8
 $engine = Get-Content "$root\src\audio\synthEngine.js" -Raw -Encoding UTF8
+$drum = Get-Content "$root\src\audio\808-engine.js" -Raw -Encoding UTF8
+$patch = Get-Content "$root\src\audio\patch-bay.js" -Raw -Encoding UTF8
 $data = Get-Content "$root\src\game\gameData.js" -Raw -Encoding UTF8
 $state = Get-Content "$root\src\game\gameState.js" -Raw -Encoding UTF8
+$beta = Get-Content "$root\src\ui\beta-tools.js" -Raw -Encoding UTF8
+$rackUi = Get-Content "$root\src\ui\rack808-ui.js" -Raw -Encoding UTF8
 $app = Get-Content "$root\src\ui\mobile-app.js" -Raw -Encoding UTF8
 
 $html = @"
@@ -17,6 +22,7 @@ $html = @"
   <title>KnobGoblin Mobile &amp; Tablet</title>
   <style>
 $css
+$rackCss
   </style>
 </head>
 <body>
@@ -194,6 +200,8 @@ $css
       </div>
     </main>
 
+    <div id="rack808-mount"></div>
+
     <section class="play-deck">
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
@@ -213,7 +221,7 @@ $css
       <div class="deck-panel" id="panel-seq">
         <div id="seq-locked" class="panel-locked">🔒 Unlock <strong>8-Step Loop Sequencer</strong> (70 🪙) to loop hands-free!<button class="btn btn-unlock" data-buy="mode_seq">Unlock (70 🪙)</button></div>
         <div id="seq-controls" class="hidden">
-          <div class="seq-top"><button id="seq-play" class="btn btn-primary">▶ Play</button><label>BPM: <strong id="seq-bpm-val">112</strong> <input type="range" id="seq-bpm" min="70" max="160" value="112" style="width:110px;height:18px;vertical-align:middle;" /></label></div>
+          <div class="seq-top"><button id="seq-play" class="btn btn-primary">▶ Play</button><label>BPM: <strong id="seq-bpm-val">112</strong> <input type="range" id="seq-bpm" min="60" max="180" value="112" style="width:110px;height:18px;vertical-align:middle;" /></label></div>
           <div id="seq-steps" class="seq-steps"></div>
         </div>
       </div>
@@ -238,6 +246,7 @@ $css
         <button class="shop-tab active" data-cat="modules">Modules</button>
         <button class="shop-tab" data-cat="learning">Tips &amp; Scope</button>
         <button class="shop-tab" data-cat="tools">Modes &amp; WAV</button>
+        <button class="shop-tab" data-cat="bends">⚡ Circuit Bends</button>
         <button class="shop-tab" data-cat="skins">5 Skins</button>
         <button class="shop-tab" data-cat="mythic">📜 Secret</button>
       </div>
@@ -267,8 +276,12 @@ $css
 
   <script>
 $engine
+$drum
+$patch
 $data
 $state
+$beta
+$rackUi
 $app
   </script>
 </body>
