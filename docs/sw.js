@@ -1,4 +1,4 @@
-const CACHE_NAME = 'knobgoblin-pwa-v030';
+const CACHE_NAME = 'knobgoblin-pwa-v040';
 const ASSETS = [
   './',
   './index.html',
