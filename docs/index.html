@@ -583,6 +583,115 @@ input[type="range"] {
   .patch-board { min-height: 330px; }
 }
 
+/* ============================================================
+   Goblin-101 mono synth + Gnasher Bank dual filter
+   (shared by index.html and the mobile build; colours come from the skin)
+   ============================================================ */
+#goblin-mount { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+@media (min-width: 1100px) { #goblin-mount { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+.goblin-mount { min-width: 0; }
+
+.mono-panel, .bank-panel { position: relative; }
+.mono-badge {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 99px;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.lite-badge {
+  font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: var(--accent-3); color: #222; cursor: help;
+}
+.hidden.lite-badge, .mono-lock.hidden { display: none; }
+
+/* ---------- sections ---------- */
+.mono-sections, .bank-sections { display: flex; flex-wrap: wrap; gap: 8px; }
+.mono-section {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 9px; background: rgba(0, 0, 0, 0.05);
+}
+.mono-section-head {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 2px solid var(--accent); padding-bottom: 3px;
+}
+.mono-section-body { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 8px; }
+.bank-section .mono-section-body { align-items: flex-start; }
+
+/* ---------- vertical fader ---------- */
+.kg-fader { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 38px; user-select: none; --pos: 0.5; }
+.kg-fader-track {
+  position: relative; width: 14px; height: 104px; border-radius: 7px; cursor: ns-resize; touch-action: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+}
+.kg-fader-track:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.kg-fader-fill {
+  position: absolute; left: 5px; right: 5px; bottom: 0; height: calc(var(--pos) * 100%);
+  border-radius: 3px; background: var(--accent); opacity: 0.75;
+}
+.kg-fader-cap {
+  position: absolute; left: -7px; width: 28px; height: 14px; border-radius: 3px;
+  bottom: calc(var(--pos) * (100% - 14px));
+  background: linear-gradient(180deg, #f4f4f4, #b9b9b9 45%, #5a5a5a 50%, #c9c9c9 55%, #e3e3e3);
+  box-shadow: 0 2px 3px rgba(0,0,0,0.45);
+}
+.kg-fader-label { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.kg-fader-val { font-size: 9px; color: var(--muted); white-space: nowrap; min-height: 11px; }
+.kg-fader.locked .kg-fader-track { opacity: 0.4; cursor: pointer; }
+
+/* ---------- selector switch ---------- */
+.kg-switch { display: flex; flex-direction: column; gap: 3px; }
+.kg-switch-label { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.kg-switch-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.kg-switch-btn { padding: 5px 7px; font-size: 10px; }
+.mono-section-body > .kg-switch { align-self: center; }
+
+/* ---------- arp / sequencer strip ---------- */
+.mono-seq { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--border); border-radius: 9px; }
+.mono-seq-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }
+.mono-lcd { padding: 6px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-width: 104px; }
+.mono-lcd.blink { filter: brightness(1.25); }
+.hw-rec.on { background: #c92a37; color: #fff; border-color: #c92a37; }
+.hw-btn:disabled { opacity: 0.45; cursor: default; }
+.mono-keys .kg-switch-btn { padding: 6px 10px; }
+
+.mono-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mono-presets small { font-size: 9px; font-weight: 800; color: var(--muted); }
+.bank-insert .kg-switch-btn { padding: 7px 10px; }
+
+/* ---------- lock overlay ---------- */
+.mono-lock {
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius); background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);
+}
+.mono-lock-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 18px;
+  border-radius: 12px; background: var(--surface); border: 2px solid var(--border); text-align: center; }
+.mono-lock-box p { margin: 0; font-weight: 800; }
+.is-locked .mono-sections, .is-locked .bank-sections { filter: grayscale(0.6); }
+
+/* dock button lights while something runs in its drawer */
+.kg-dock-btn.busy { box-shadow: inset 0 -3px 0 var(--accent-3); }
+
+/* ---------- phone: drawers like the 808 rack ---------- */
+@media (max-width: 739px) {
+  #goblin-mount { margin-top: 0; }
+  .hw-panel.mono-panel, .hw-panel.bank-panel {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-mono-open .hw-panel.mono-panel, .kg-bank-open .hw-panel.bank-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .mono-section { flex: 1 1 auto; }
+  .kg-fader { width: 42px; }
+  .kg-fader-track { width: 18px; height: 120px; }
+  .kg-fader-cap { left: -6px; width: 30px; height: 16px; bottom: calc(var(--pos) * (100% - 16px)); }
+  .kg-switch-btn { padding: 8px 9px; font-size: 11px; }
+  .hw-panel.is-locked { overflow: hidden; }
+  .kg-dock-btn { padding: 7px 4px; font-size: 11px; }
+}
+
 
 /* iOS & iPadOS standalone PWA polish */
 html, body {
@@ -789,6 +898,11 @@ html, body {
 
     <div id="rack808-mount"></div>
 
+    <div id="goblin-mount">
+      <div id="mono101-mount"></div>
+      <div id="gnasher-mount"></div>
+    </div>
+
     <section class="play-deck">
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
@@ -863,6 +977,920 @@ html, body {
 
   <script>
 /**
+ * KnobGoblin DSP common parts: plain per-sample maths with no Web Audio and no DOM.
+ *
+ * Everything lives inside defineDspCommon() so the exact same source text can be
+ * shipped into an AudioWorklet (see worklet-loader.js), run in Node tests, and
+ * later be ported line by line to a Rust DSP core.
+ */
+(function (global) {
+  'use strict';
+
+  function defineDspCommon(scope) {
+    const D = (scope.KGDSP = scope.KGDSP || {});
+    if (D.common) return D.common;
+
+    const TWO_PI = Math.PI * 2;
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    // Very small values are flushed to zero so idle filters never sit on denormals
+    const flush = (x) => (x > 1e-20 || x < -1e-20 ? x : 0);
+
+    /** PolyBLEP residual for a unit-height step at phase 0 (t = phase 0..1, dt = phase step). */
+    function polyBlep(t, dt) {
+      if (t < dt) {
+        const x = t / dt;
+        return x + x - x * x - 1;
+      }
+      if (t > 1 - dt) {
+        const x = (t - 1) / dt;
+        return x * x + x + x + 1;
+      }
+      return 0;
+    }
+
+    /** 0..1 knob position -> 20 Hz .. 20 kHz (10 octaves, exponential). */
+    const normToHz = (x) => 20 * Math.pow(1000, x);
+    const hzToNorm = (hz) => Math.log(hz / 20) / Math.log(1000);
+
+    /** Transparent below 0.8, soft knee above, never reaches 0.98. */
+    function ceiling(x) {
+      const a = x < 0 ? -x : x;
+      if (a <= 0.8) return x;
+      const y = 0.8 + 0.18 * Math.tanh((a - 0.8) / 0.18);
+      return x < 0 ? -y : y;
+    }
+
+    /** xorshift32 white noise in -1..1, seedable so tests are repeatable. */
+    class Rng {
+      constructor(seed) {
+        this.s = (seed >>> 0) || 0x9e3779b9;
+      }
+      next() {
+        let x = this.s;
+        x ^= x << 13;
+        x ^= x >>> 17;
+        x ^= x << 5;
+        this.s = x >>> 0;
+        return (this.s / 4294967296) * 2 - 1;
+      }
+    }
+
+    /**
+     * Analog-style ADSR. Attack charges towards 1.3 and stops at 1 (reaches 1 in
+     * exactly `attack` seconds from 0); decay and release are RC curves that get
+     * within 1% of their target in the set time.
+     */
+    class Adsr {
+      constructor(sr) {
+        this.sr = sr;
+        this.stage = 0; // 0 idle, 1 attack, 2 decay/sustain, 3 release
+        this.value = 0;
+        this.set(0.005, 0.3, 0.5, 0.2);
+      }
+      set(a, d, s, r) {
+        const sr = this.sr;
+        this.sustain = clamp(s, 0, 1);
+        this.aK = 1 - Math.exp(-1 / ((Math.max(a, 0.0005) / Math.log(1.3 / 0.3)) * sr));
+        this.dK = Math.exp(-1 / ((Math.max(d, 0.0005) / 4.6) * sr));
+        this.rK = Math.exp(-1 / ((Math.max(r, 0.0005) / 4.6) * sr));
+      }
+      trigger() {
+        this.stage = 1;
+      }
+      release() {
+        if (this.stage !== 0) this.stage = 3;
+      }
+      reset() {
+        this.stage = 0;
+        this.value = 0;
+      }
+      tick() {
+        let v = this.value;
+        switch (this.stage) {
+          case 1:
+            v += (1.3 - v) * this.aK;
+            if (v >= 1) {
+              v = 1;
+              this.stage = 2;
+            }
+            break;
+          case 2:
+            v = this.sustain + (v - this.sustain) * this.dK;
+            break;
+          case 3:
+            v *= this.rK;
+            if (v < 1e-5) {
+              v = 0;
+              this.stage = 0;
+            }
+            break;
+          default:
+            break;
+        }
+        this.value = v;
+        return v;
+      }
+    }
+
+    /** LFO: 0 triangle, 1 square, 2 random (sample & hold), 3 noise, 4 saw up. */
+    class Lfo {
+      constructor(sr, rng) {
+        this.sr = sr;
+        this.rng = rng;
+        this.phase = 0;
+        this.rate = 2;
+        this.wave = 0;
+        this.held = 0;
+        this.noise = 0;
+        this.wrapped = false;
+      }
+      reset() {
+        this.phase = 0;
+      }
+      tick() {
+        this.phase += this.rate / this.sr;
+        this.wrapped = this.phase >= 1;
+        if (this.wrapped) {
+          this.phase -= Math.floor(this.phase);
+          this.held = this.rng.next();
+        }
+        const p = this.phase;
+        switch (this.wave) {
+          case 1:
+            return p < 0.5 ? 1 : -1;
+          case 2:
+            return this.held;
+          case 3:
+            this.noise += (this.rng.next() - this.noise) * 0.35;
+            return clamp(this.noise * 1.8, -1, 1);
+          case 4:
+            return 2 * p - 1;
+          default:
+            return p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
+        }
+      }
+    }
+
+    /**
+     * Parameter specs: { id, min, max, def, step?, curve?: 'exp' }.
+     * toNorm/fromNorm map a value to a 0..1 knob position (exp params are log-tapered).
+     */
+    function toNorm(spec, v) {
+      if (spec.curve === 'exp') return Math.log(v / spec.min) / Math.log(spec.max / spec.min);
+      return (v - spec.min) / (spec.max - spec.min);
+    }
+    function fromNorm(spec, t) {
+      const x = clamp(t, 0, 1);
+      if (spec.curve === 'exp') return spec.min * Math.pow(spec.max / spec.min, x);
+      return spec.min + x * (spec.max - spec.min);
+    }
+    function checkParam(specs, id, v) {
+      const spec = specs[id];
+      const n = Number(v);
+      if (!spec || !Number.isFinite(n)) return null;
+      let out = clamp(n, spec.min, spec.max);
+      if (spec.step) out = clamp(Math.round(out / spec.step) * spec.step, spec.min, spec.max);
+      return out;
+    }
+    function specMap(list) {
+      const map = {};
+      list.forEach((s) => {
+        map[s.id] = s;
+      });
+      return map;
+    }
+    function defaults(list) {
+      const out = {};
+      list.forEach((s) => {
+        out[s.id] = s.def;
+      });
+      return out;
+    }
+
+    /** Value of an a-rate input at sample i: Web Audio sends a 1-long array when constant. */
+    const modAt = (a, i) => (typeof a === 'number' ? a : a ? (a.length > 1 ? a[i] : a[0]) : 0);
+
+    /**
+     * Sorted queue of timed events, applied by frame inside process().
+     * Events at or before the current frame run immediately.
+     */
+    class EventQueue {
+      constructor() {
+        this.items = [];
+      }
+      push(ev) {
+        const q = this.items;
+        let i = q.length;
+        while (i > 0 && q[i - 1].frame > ev.frame) i--;
+        q.splice(i, 0, ev);
+      }
+      clear() {
+        this.items.length = 0;
+      }
+    }
+
+    D.common = {
+      TWO_PI, clamp, flush, polyBlep, normToHz, hzToNorm, ceiling, Rng, Adsr, Lfo,
+      toNorm, fromNorm, checkParam, specMap, defaults, modAt, EventQueue,
+    };
+    return D.common;
+  }
+
+  defineDspCommon(global);
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  KG.DSP = global.KGDSP;
+  KG.DSP.defineDspCommon = defineDspCommon;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { defineDspCommon, common: global.KGDSP.common };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Goblin-101 mono synth kernel (an SH-101-style voice), plain per-sample JS.
+ *
+ * VCO (PolyBLEP saw + pulse, sub oscillator, noise) -> 4-pole OTA ladder VCF
+ * (zero-delay feedback, tanh input stage, self-oscillates, 2x oversampled)
+ * -> VCA (envelope or gate). One ADSR, one LFO, portamento, last-note priority.
+ *
+ * No Web Audio, no DOM: runs in an AudioWorklet, in Node tests, and is the
+ * reference for a later Rust port. Needs dsp-common.js loaded first.
+ */
+(function (global) {
+  'use strict';
+
+  function defineMono101Kernel(scope) {
+    const D = (scope.KGDSP = scope.KGDSP || {});
+    if (D.Mono101Kernel) return D.Mono101Kernel;
+    const C = D.common;
+    const { clamp, flush, polyBlep, normToHz, ceiling, Rng, Adsr, Lfo, modAt, EventQueue } = C;
+
+    const PARAMS = [
+      { id: 'range', min: 0, max: 3, def: 1, step: 1 }, // 16' 8' 4' 2'
+      { id: 'tune', min: -100, max: 100, def: 0 }, // cents
+      { id: 'bend', min: -12, max: 12, def: 0 }, // semitones
+      { id: 'vibrato', min: 0, max: 1, def: 0 }, // LFO -> pitch
+      { id: 'pw', min: 0, max: 1, def: 0.3 }, // 0 = square, 1 = thin pulse
+      { id: 'pwSource', min: 0, max: 2, def: 1, step: 1 }, // 0 LFO, 1 manual, 2 env
+      { id: 'saw', min: 0, max: 1, def: 0.8 },
+      { id: 'pulse', min: 0, max: 1, def: 0 },
+      { id: 'sub', min: 0, max: 1, def: 0.5 },
+      { id: 'noise', min: 0, max: 1, def: 0 },
+      { id: 'subMode', min: 0, max: 2, def: 0, step: 1 }, // 0 -1oct sq, 1 -2oct sq, 2 -2oct 25%
+      { id: 'cutoff', min: 0, max: 1, def: 0.45 },
+      { id: 'res', min: 0, max: 1, def: 0.25 },
+      { id: 'envMod', min: 0, max: 1, def: 0.4 },
+      { id: 'lfoMod', min: 0, max: 1, def: 0 },
+      { id: 'kybd', min: 0, max: 1, def: 0.5 },
+      { id: 'vcaMode', min: 0, max: 1, def: 0, step: 1 }, // 0 env, 1 gate
+      { id: 'attack', min: 0.0015, max: 4, def: 0.003, curve: 'exp' },
+      { id: 'decay', min: 0.002, max: 10, def: 0.35, curve: 'exp' },
+      { id: 'sustain', min: 0, max: 1, def: 0.35 },
+      { id: 'release', min: 0.002, max: 10, def: 0.12, curve: 'exp' },
+      { id: 'envTrig', min: 0, max: 2, def: 0, step: 1 }, // 0 gate+trig, 1 gate (legato), 2 LFO
+      { id: 'lfoRate', min: 0.1, max: 30, def: 4, curve: 'exp' },
+      { id: 'lfoWave', min: 0, max: 3, def: 0, step: 1 }, // 0 tri, 1 square, 2 random, 3 noise
+      { id: 'porta', min: 0, max: 2, def: 0, step: 1 }, // 0 off, 1 on, 2 auto (legato only)
+      { id: 'glide', min: 0.005, max: 3, def: 0.12, curve: 'exp' }, // seconds to reach the note
+      { id: 'volume', min: 0, max: 1, def: 0.7 },
+    ];
+    const SPECS = C.specMap(PARAMS);
+    const RANGE_OCT = [-1, 0, 1, 2];
+    const OS = 2; // filter oversampling
+
+    /** Sub oscillator level for a 2-bit count of main-oscillator cycles. */
+    function subLevel(mode, count) {
+      if (mode === 0) return count & 1 ? -1 : 1;
+      if (mode === 1) return count & 2 ? -1 : 1;
+      return count === 0 ? 1 : -1;
+    }
+
+    class Mono101Kernel {
+      constructor(sampleRate, seed) {
+        this.sr = sampleRate;
+        this.p = C.defaults(PARAMS);
+        this.rng = new Rng(seed || 101);
+        this.env = new Adsr(sampleRate);
+        this.lfo = new Lfo(sampleRate, this.rng);
+        this.queue = new EventQueue();
+        this.frame = 0;
+
+        this.stack = []; // held notes, last = sounding
+        this.gate = false;
+        this.gateLevel = 0;
+        this.gateK = 1 - Math.exp(-1 / (0.001 * sampleRate));
+        this.target = 60;
+        this.current = 60;
+        this.gliding = false;
+
+        this.phase = 0;
+        this.subCount = 0;
+        this.s = [0, 0, 0, 0]; // ladder states
+
+        this._applyEnv();
+        this._applyLfo();
+        this._applyGlide();
+      }
+
+      /* ---------- control ---------- */
+
+      setParam(id, v) {
+        const val = C.checkParam(SPECS, id, v);
+        if (val === null) return false;
+        this.p[id] = val;
+        if (id === 'attack' || id === 'decay' || id === 'sustain' || id === 'release') this._applyEnv();
+        else if (id === 'lfoRate' || id === 'lfoWave') this._applyLfo();
+        else if (id === 'glide') this._applyGlide();
+        return true;
+      }
+
+      _applyEnv() {
+        const p = this.p;
+        this.env.set(p.attack, p.decay, p.sustain, p.release);
+      }
+      _applyLfo() {
+        this.lfo.rate = this.p.lfoRate;
+        this.lfo.wave = this.p.lfoWave;
+      }
+      _applyGlide() {
+        this.glideK = 1 - Math.exp(-1 / ((Math.max(this.p.glide, 0.0005) / 4.6) * this.sr));
+      }
+
+      /** Queue an event { type: 'on'|'off'|'allOff', note } at an absolute frame. */
+      schedule(ev, frame) {
+        ev.frame = frame === undefined ? this.frame : frame;
+        this.queue.push(ev);
+      }
+
+      noteOn(note) {
+        const legato = this.stack.length > 0;
+        const i = this.stack.indexOf(note);
+        if (i >= 0) this.stack.splice(i, 1);
+        this.stack.push(note);
+        this.target = note;
+        const porta = this.p.porta;
+        this.gliding = porta === 1 || (porta === 2 && legato);
+        if (!legato || this.p.envTrig !== 1) this.env.trigger();
+        if (!legato && this.p.envTrig === 2) this.lfo.reset();
+        this.gate = true;
+      }
+
+      noteOff(note) {
+        const i = this.stack.indexOf(note);
+        if (i < 0) return;
+        const wasTop = i === this.stack.length - 1;
+        this.stack.splice(i, 1);
+        if (this.stack.length) {
+          if (wasTop) {
+            this.target = this.stack[this.stack.length - 1];
+            this.gliding = this.p.porta !== 0;
+          }
+          return;
+        }
+        this.gate = false;
+        this.env.release();
+      }
+
+      allOff() {
+        this.stack.length = 0;
+        this.gate = false;
+        this.env.release();
+      }
+
+      _apply(ev) {
+        if (ev.type === 'on') this.noteOn(ev.note);
+        else if (ev.type === 'off') this.noteOff(ev.note);
+        else if (ev.type === 'allOff') this.allOff();
+        else if (ev.type === 'param') this.setParam(ev.id, ev.value);
+      }
+
+      /* ---------- audio ---------- */
+
+      /**
+       * out: Float32Array(n) audio. mods: { pitch (cents), cutoff (octaves), pw (-1..1) }
+       * as numbers or a-rate arrays. envOut / lfoOut: optional Float32Array(n) CV taps.
+       */
+      process(out, n, mods, envOut, lfoOut) {
+        const q = this.queue.items;
+        const m = mods || {};
+        let i = 0;
+        while (i < n) {
+          while (q.length && q[0].frame <= this.frame) this._apply(q.shift());
+          const end = q.length ? Math.min(n, i + (q[0].frame - this.frame)) : n;
+          for (; i < end; i++) {
+            out[i] = this._tick(modAt(m.pitch, i), modAt(m.cutoff, i), modAt(m.pw, i), envOut, lfoOut, i);
+            this.frame++;
+          }
+        }
+      }
+
+      _tick(pitchMod, cutoffMod, pwMod, envOut, lfoOut, i) {
+        const p = this.p;
+        const sr = this.sr;
+
+        // Modulator
+        const lfo = this.lfo.tick();
+        if (this.lfo.wrapped && p.envTrig === 2 && this.gate) this.env.trigger();
+
+        // Portamento
+        if (this.gliding) {
+          this.current += (this.target - this.current) * this.glideK;
+          if (Math.abs(this.target - this.current) < 1e-4) {
+            this.current = this.target;
+            this.gliding = false;
+          }
+        } else {
+          this.current = this.target;
+        }
+
+        const env = this.env.tick();
+
+        // VCO
+        const semis = this.current - 69 + 12 * RANGE_OCT[p.range] + p.tune / 100 + p.bend +
+          p.vibrato * p.vibrato * lfo * 12 + pitchMod / 100;
+        const freq = 440 * Math.pow(2, semis / 12);
+        const dt = clamp(freq / sr, 1e-7, 0.45);
+        let ph = this.phase + dt;
+        if (ph >= 1) {
+          ph -= 1;
+          this.subCount = (this.subCount + 1) & 3;
+        }
+        this.phase = ph;
+
+        const saw = 2 * ph - 1 - polyBlep(ph, dt);
+
+        let pwAmt = p.pw;
+        if (p.pwSource === 0) pwAmt *= lfo * 0.5 + 0.5;
+        else if (p.pwSource === 2) pwAmt *= env;
+        const width = clamp(0.5 - 0.45 * pwAmt + pwMod * 0.45, 0.05, 0.95);
+        let pulseFrac = ph - width;
+        if (pulseFrac < 0) pulseFrac += 1;
+        const pulse = (ph < width ? 1 : -1) + polyBlep(ph, dt) - polyBlep(pulseFrac, dt);
+
+        const mode = p.subMode;
+        const c = this.subCount;
+        let sub = subLevel(mode, c);
+        if (ph < dt) sub += ((sub - subLevel(mode, (c + 3) & 3)) / 2) * polyBlep(ph, dt);
+        else if (ph > 1 - dt) sub += ((subLevel(mode, (c + 1) & 3) - sub) / 2) * polyBlep(ph, dt);
+
+        const noise = this.rng.next();
+        const mix = (saw * p.saw + pulse * p.pulse + sub * p.sub + noise * p.noise * 0.7) * 0.45;
+
+        // VCF
+        const oct = p.envMod * env * 7 + p.lfoMod * lfo * 2.5 + (p.kybd * (this.current - 60)) / 12 + cutoffMod;
+        const fsOs = sr * OS;
+        const fc = clamp(normToHz(p.cutoff) * Math.pow(2, oct), 8, Math.min(20000, fsOs * 0.45));
+        const y = this._ladder(mix + 1e-6 * this.rng.next(), fc, p.res * 4.3, fsOs);
+
+        // VCA
+        this.gateLevel += ((this.gate ? 1 : 0) - this.gateLevel) * this.gateK;
+        const amp = p.vcaMode === 1 ? this.gateLevel : env;
+
+        if (envOut) envOut[i] = env;
+        if (lfoOut) lfoOut[i] = lfo;
+        return ceiling(y * amp * p.volume * 1.6);
+      }
+
+      /** 4 TPT one-pole stages with global feedback k, solved without a unit delay. */
+      _ladder(x, fc, k, fsOs) {
+        const g = Math.tan((Math.PI * fc) / fsOs);
+        const G = g / (1 + g);
+        const b = 1 / (1 + g);
+        const G2 = G * G;
+        const G4 = G2 * G2;
+        const s = this.s;
+        let acc = 0;
+        for (let o = 0; o < OS; o++) {
+          const S = G2 * G * b * s[0] + G2 * b * s[1] + G * b * s[2] + b * s[3];
+          const u = Math.tanh((x - k * S) / (1 + k * G4));
+          let v = (u - s[0]) * G;
+          const y1 = v + s[0];
+          s[0] = flush(y1 + v);
+          v = (y1 - s[1]) * G;
+          const y2 = v + s[1];
+          s[1] = flush(y2 + v);
+          v = (y2 - s[2]) * G;
+          const y3 = v + s[2];
+          s[2] = flush(y3 + v);
+          v = (y3 - s[3]) * G;
+          const y4 = v + s[3];
+          s[3] = flush(y4 + v);
+          acc += y4;
+        }
+        return acc / OS;
+      }
+    }
+
+    Mono101Kernel.PARAMS = PARAMS;
+    Mono101Kernel.SPECS = SPECS;
+    Mono101Kernel.RANGE_OCT = RANGE_OCT;
+    D.Mono101Kernel = Mono101Kernel;
+    return Mono101Kernel;
+  }
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.common)) {
+    require('./dsp-common.js');
+  }
+  defineMono101Kernel(global);
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  KG.DSP = global.KGDSP;
+  KG.DSP.defineMono101Kernel = defineMono101Kernel;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { defineMono101Kernel, Mono101Kernel: global.KGDSP.Mono101Kernel };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Gnasher Bank kernel (a Filterbank-style dual filter effect), plain per-sample JS.
+ *
+ * input -> drive -> filter 1 & filter 2 (serial / parallel / difference)
+ * Each filter: zero-delay state-variable core with a saturating band state, so
+ * it self-oscillates without blowing up. LP/HP are 24 dB (an extra 12 dB stage),
+ * BP/notch are 12 dB. Modulation: envelope follower, ADSR (triggered by the
+ * follower, an external gate or the LFO) and an LFO.
+ *
+ * No Web Audio, no DOM. Needs dsp-common.js loaded first.
+ */
+(function (global) {
+  'use strict';
+
+  function defineFilterBankKernel(scope) {
+    const D = (scope.KGDSP = scope.KGDSP || {});
+    if (D.FilterBankKernel) return D.FilterBankKernel;
+    const C = D.common;
+    const { clamp, flush, normToHz, ceiling, Rng, Adsr, Lfo, modAt, EventQueue } = C;
+
+    const PARAMS = [
+      { id: 'drive', min: 0, max: 1, def: 0.25 },
+      { id: 'cut1', min: 0, max: 1, def: 0.6 },
+      { id: 'res1', min: 0, max: 1, def: 0.35 },
+      { id: 'mode1', min: 0, max: 3, def: 0, step: 1 }, // 0 LP, 1 BP, 2 HP, 3 notch
+      { id: 'cut2', min: 0, max: 1, def: 0.45 },
+      { id: 'res2', min: 0, max: 1, def: 0.35 },
+      { id: 'mode2', min: 0, max: 3, def: 1, step: 1 },
+      { id: 'routing', min: 0, max: 2, def: 0, step: 1 }, // 0 serial, 1 parallel, 2 difference
+      { id: 'interDrive', min: 0, max: 1, def: 0.2 },
+      { id: 'followAmt', min: -1, max: 1, def: 0 },
+      { id: 'envAmt', min: -1, max: 1, def: 0.4 },
+      { id: 'lfoAmt', min: -1, max: 1, def: 0 },
+      { id: 'target', min: 0, max: 2, def: 0, step: 1 }, // 0 both, 1 filter 1, 2 filter 2
+      { id: 'attack', min: 0.001, max: 4, def: 0.004, curve: 'exp' },
+      { id: 'decay', min: 0.005, max: 6, def: 0.25, curve: 'exp' },
+      { id: 'sustain', min: 0, max: 1, def: 0 },
+      { id: 'release', min: 0.005, max: 6, def: 0.2, curve: 'exp' },
+      { id: 'envTrig', min: 0, max: 2, def: 0, step: 1 }, // 0 follower, 1 gate (clock/MIDI), 2 LFO
+      { id: 'threshold', min: 0.02, max: 0.9, def: 0.2 },
+      { id: 'lfoRate', min: 0.05, max: 20, def: 1, curve: 'exp' },
+      { id: 'lfoWave', min: 0, max: 4, def: 0, step: 1 }, // tri, square, random, noise, saw
+      { id: 'mix', min: 0, max: 1, def: 1 },
+      { id: 'output', min: 0, max: 1, def: 0.7 },
+    ];
+    const SPECS = C.specMap(PARAMS);
+    const OS = 2;
+    const LP = 0;
+    const BP = 1;
+    const HP = 2;
+
+    /** One filter: optional 12 dB pre-stage (LP/HP) + resonant saturating SVF. */
+    class GnashFilter {
+      constructor() {
+        this.a1 = 0;
+        this.a2 = 0; // pre-stage states
+        this.b1 = 0;
+        this.b2 = 0; // resonant stage states
+      }
+      process(x, g, k, mode) {
+        let input = x;
+        if (mode === LP || mode === HP) {
+          const pk = 1.414;
+          const p1 = 1 / (1 + g * (g + pk));
+          const p2 = g * p1;
+          const p3 = g * p2;
+          const v3 = input - this.a2;
+          const v1 = p1 * this.a1 + p2 * v3;
+          const v2 = this.a2 + p2 * this.a1 + p3 * v3;
+          this.a1 = flush(2 * v1 - this.a1);
+          this.a2 = flush(2 * v2 - this.a2);
+          input = mode === LP ? v2 : input - pk * v1 - v2;
+        }
+        const r1 = 1 / (1 + g * (g + k));
+        const r2 = g * r1;
+        const r3 = g * r2;
+        const v3 = input - this.b2;
+        const v1 = r1 * this.b1 + r2 * v3;
+        const v2 = this.b2 + r2 * this.b1 + r3 * v3;
+        // the band state saturates: this is what keeps self-oscillation bounded
+        this.b1 = flush(2 * Math.tanh((2 * v1 - this.b1) * 0.5));
+        this.b2 = flush(clamp(2 * v2 - this.b2, -4, 4));
+        if (mode === LP) return v2;
+        if (mode === BP) return v1;
+        const hp = input - k * v1 - v2;
+        return mode === HP ? hp : hp + v2;
+      }
+    }
+
+    class FilterBankKernel {
+      constructor(sampleRate, seed) {
+        this.sr = sampleRate;
+        this.p = C.defaults(PARAMS);
+        this.rng = new Rng(seed || 777);
+        this.env = new Adsr(sampleRate);
+        this.lfo = new Lfo(sampleRate, this.rng);
+        this.queue = new EventQueue();
+        this.frame = 0;
+        this.f1 = new GnashFilter();
+        this.f2 = new GnashFilter();
+        this.follow = 0;
+        this.followAtk = 1 - Math.exp(-1 / (0.004 * sampleRate));
+        this.followRel = 1 - Math.exp(-1 / (0.12 * sampleRate));
+        this.gate = false;
+        this.lfoGateOpen = false;
+        this._applyEnv();
+        this._applyLfo();
+      }
+
+      setParam(id, v) {
+        const val = C.checkParam(SPECS, id, v);
+        if (val === null) return false;
+        this.p[id] = val;
+        if (id === 'attack' || id === 'decay' || id === 'sustain' || id === 'release') this._applyEnv();
+        else if (id === 'lfoRate' || id === 'lfoWave') this._applyLfo();
+        else if (id === 'envTrig' && this.gate) this._gate(false);
+        return true;
+      }
+
+      _applyEnv() {
+        const p = this.p;
+        this.env.set(p.attack, p.decay, p.sustain, p.release);
+      }
+      _applyLfo() {
+        this.lfo.rate = this.p.lfoRate;
+        this.lfo.wave = this.p.lfoWave;
+      }
+
+      schedule(ev, frame) {
+        ev.frame = frame === undefined ? this.frame : frame;
+        this.queue.push(ev);
+      }
+
+      _gate(on) {
+        if (on === this.gate) return;
+        this.gate = on;
+        if (on) this.env.trigger();
+        else this.env.release();
+      }
+
+      _apply(ev) {
+        if (ev.type === 'gate') {
+          if (this.p.envTrig === 1) this._gate(!!ev.on);
+        } else if (ev.type === 'param') this.setParam(ev.id, ev.value);
+        else if (ev.type === 'lfoReset') this.lfo.reset();
+      }
+
+      /**
+       * input/out: Float32Array(n). mods: { cut1, cut2 (octaves), drive (0..1 added) }.
+       * followOut: optional Float32Array(n) envelope-follower CV (0..1).
+       */
+      process(input, out, n, mods, followOut) {
+        const q = this.queue.items;
+        const m = mods || {};
+        let i = 0;
+        while (i < n) {
+          while (q.length && q[0].frame <= this.frame) this._apply(q.shift());
+          const end = q.length ? Math.min(n, i + (q[0].frame - this.frame)) : n;
+          for (; i < end; i++) {
+            const x = input ? input[i] : 0;
+            out[i] = this._tick(x, modAt(m.cut1, i), modAt(m.cut2, i), modAt(m.drive, i), followOut, i);
+            this.frame++;
+          }
+        }
+      }
+
+      _tick(x, cut1Mod, cut2Mod, driveMod, followOut, i) {
+        const p = this.p;
+        const sr = this.sr;
+
+        // Input drive: slightly asymmetric so it grows even harmonics like a hot preamp
+        const drv = Math.pow(40, clamp(p.drive + driveMod, 0, 1));
+        const pre = Math.tanh(x * drv + 0.12) - 0.11942729853438588; // tanh(0.12)
+
+        // Envelope follower (on the driven input)
+        const r = pre < 0 ? -pre : pre;
+        this.follow += (r - this.follow) * (r > this.follow ? this.followAtk : this.followRel);
+        this.follow = flush(this.follow);
+        const follow = clamp(this.follow * 1.6, 0, 1);
+
+        const lfo = this.lfo.tick();
+        if (p.envTrig === 0) {
+          if (!this.gate && follow > p.threshold) this._gate(true);
+          else if (this.gate && follow < p.threshold * 0.6) this._gate(false);
+        } else if (p.envTrig === 2) {
+          const open = this.lfo.phase < 0.5;
+          if (open !== this.lfoGateOpen) {
+            this.lfoGateOpen = open;
+            this._gate(open);
+          }
+        }
+        const env = this.env.tick();
+
+        const oct = p.followAmt * follow * 5 + p.envAmt * env * 6 + p.lfoAmt * lfo * 4;
+        const o1 = (p.target === 2 ? 0 : oct) + cut1Mod;
+        const o2 = (p.target === 1 ? 0 : oct) + cut2Mod;
+        const fsOs = sr * OS;
+        const top = Math.min(20000, fsOs * 0.45);
+        const fc1 = clamp(normToHz(p.cut1) * Math.pow(2, o1), 10, top);
+        const fc2 = clamp(normToHz(p.cut2) * Math.pow(2, o2), 10, top);
+        const g1 = Math.tan((Math.PI * fc1) / fsOs);
+        const g2 = Math.tan((Math.PI * fc2) / fsOs);
+        const k1 = 2 * (1 - p.res1 * 1.03);
+        const k2 = 2 * (1 - p.res2 * 1.03);
+        const seed = 1e-6 * this.rng.next();
+        const inter = 1 + p.interDrive * 8;
+
+        let acc = 0;
+        for (let o = 0; o < OS; o++) {
+          const a = this.f1.process(pre + seed, g1, k1, p.mode1);
+          let y;
+          if (p.routing === 0) {
+            y = this.f2.process(Math.tanh(a * inter) / Math.sqrt(inter), g2, k2, p.mode2);
+          } else {
+            const b = this.f2.process(pre + seed, g2, k2, p.mode2);
+            y = p.routing === 1 ? (a + b) * 0.7 : (a - b) * 0.7;
+          }
+          acc += y;
+        }
+        const wet = acc / OS;
+
+        if (followOut) followOut[i] = follow;
+        return ceiling((x * (1 - p.mix) + wet * p.mix) * p.output * 1.4);
+      }
+    }
+
+    FilterBankKernel.PARAMS = PARAMS;
+    FilterBankKernel.SPECS = SPECS;
+    D.FilterBankKernel = FilterBankKernel;
+    return FilterBankKernel;
+  }
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.common)) {
+    require('./dsp-common.js');
+  }
+  defineFilterBankKernel(global);
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  KG.DSP = global.KGDSP;
+  KG.DSP.defineFilterBankKernel = defineFilterBankKernel;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { defineFilterBankKernel, FilterBankKernel: global.KGDSP.FilterBankKernel };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Loads the Goblin-101 and Gnasher Bank DSP into an AudioWorklet.
+ *
+ * The worklet module is built from the kernels' own source text
+ * (Function.prototype.toString) and handed over as a Blob URL, so it works from
+ * file://, inside the single-file mobile build, in the Android WebView and on iOS
+ * without serving any extra files.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  /* ---- These two functions run inside the AudioWorkletGlobalScope, never here. ---- */
+
+  function monoProcessor() {
+    class KGMono101Processor extends AudioWorkletProcessor {
+      static get parameterDescriptors() {
+        return [
+          { name: 'pitchMod', defaultValue: 0, minValue: -9600, maxValue: 9600, automationRate: 'a-rate' },
+          { name: 'cutoffMod', defaultValue: 0, minValue: -12, maxValue: 12, automationRate: 'a-rate' },
+          { name: 'pwMod', defaultValue: 0, minValue: -1, maxValue: 1, automationRate: 'a-rate' },
+        ];
+      }
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.Mono101Kernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.mods = { pitch: null, cutoff: null, pw: null };
+        this.alive = true;
+        this.port.onmessage = (e) => {
+          const list = Array.isArray(e.data) ? e.data : [e.data];
+          list.forEach((m) => this.handle(m));
+        };
+      }
+      handle(m) {
+        if (!m) return;
+        if (m.type === 'param') this.k.setParam(m.id, m.value);
+        else if (m.type === 'dispose') this.alive = false;
+        else {
+          const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+          this.k.schedule({ type: m.type, note: m.note }, Math.max(currentFrame, at));
+        }
+      }
+      process(inputs, outputs, parameters) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return this.alive;
+        this.k.frame = currentFrame;
+        this.mods.pitch = parameters.pitchMod;
+        this.mods.cutoff = parameters.cutoffMod;
+        this.mods.pw = parameters.pwMod;
+        this.k.process(out, out.length, this.mods, outputs[1] && outputs[1][0], outputs[2] && outputs[2][0]);
+        return this.alive;
+      }
+    }
+    registerProcessor('kg-mono101', KGMono101Processor);
+  }
+
+  function bankProcessor() {
+    class KGGnasherProcessor extends AudioWorkletProcessor {
+      static get parameterDescriptors() {
+        return [
+          { name: 'cut1Mod', defaultValue: 0, minValue: -12, maxValue: 12, automationRate: 'a-rate' },
+          { name: 'cut2Mod', defaultValue: 0, minValue: -12, maxValue: 12, automationRate: 'a-rate' },
+          { name: 'driveMod', defaultValue: 0, minValue: -1, maxValue: 1, automationRate: 'a-rate' },
+        ];
+      }
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.FilterBankKernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.mods = { cut1: null, cut2: null, drive: null };
+        this.alive = true;
+        this.port.onmessage = (e) => {
+          const list = Array.isArray(e.data) ? e.data : [e.data];
+          list.forEach((m) => this.handle(m));
+        };
+      }
+      handle(m) {
+        if (!m) return;
+        if (m.type === 'param') this.k.setParam(m.id, m.value);
+        else if (m.type === 'dispose') this.alive = false;
+        else {
+          const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+          this.k.schedule({ type: m.type, on: m.on }, Math.max(currentFrame, at));
+        }
+      }
+      process(inputs, outputs, parameters) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return this.alive;
+        const input = inputs[0] && inputs[0][0];
+        this.k.frame = currentFrame;
+        this.mods.cut1 = parameters.cut1Mod;
+        this.mods.cut2 = parameters.cut2Mod;
+        this.mods.drive = parameters.driveMod;
+        this.k.process(input || null, out, out.length, this.mods, outputs[1] && outputs[1][0]);
+        return this.alive;
+      }
+    }
+    registerProcessor('kg-gnasher', KGGnasherProcessor);
+  }
+
+  /* ---------------------------------------------------------------------------- */
+
+  function workletSource() {
+    const D = KG.DSP;
+    return [D.defineDspCommon, D.defineMono101Kernel, D.defineFilterBankKernel]
+      .map((fn) => `(${fn.toString()})(globalThis);`)
+      .concat([`(${monoProcessor.toString()})();`, `(${bankProcessor.toString()})();`])
+      .join('\n');
+  }
+
+  const loads = typeof WeakMap === 'function' ? new WeakMap() : new Map();
+
+  /** Resolves once both processors are registered on this context (shared, loads once). */
+  function loadGoblinWorklets(ctx) {
+    if (loads.has(ctx)) return loads.get(ctx);
+    let p;
+    if (!ctx.audioWorklet || typeof global.AudioWorkletNode !== 'function' || !global.Blob || !global.URL) {
+      p = Promise.reject(new Error('AudioWorklet not available'));
+    } else {
+      const url = global.URL.createObjectURL(new global.Blob([workletSource()], { type: 'application/javascript' }));
+      p = ctx.audioWorklet.addModule(url).then(
+        () => global.URL.revokeObjectURL(url),
+        (err) => {
+          global.URL.revokeObjectURL(url);
+          throw err;
+        }
+      );
+    }
+    loads.set(ctx, p);
+    return p;
+  }
+
+  KG.loadGoblinWorklets = loadGoblinWorklets;
+  KG.goblinWorkletSource = workletSource;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { loadGoblinWorklets, workletSource };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * KnobGoblin Audio Engine (Web Audio API)
  * Cleanly separated from UI and game logic so it can later be swapped
  * for a native Rust/WASM DSP engine in Tauri / Pro builds.
@@ -926,6 +1954,11 @@ html, body {
       this.patchDelayBase = null;
       this.onNote = null; // (startTime) for take tracking
       this._readyFns = [];
+
+      // Named buses an insert effect can sit on: synth, 808, mono, master
+      this.buses = {};
+      this.insert = { id: 'off', fx: null };
+      this._fxSeen = new Set();
     }
 
     /** Run fn once the audio graph exists (never creates it). */
@@ -1001,7 +2034,7 @@ html, body {
       this.filterNode.connect(this.driveNode);
       this.driveNode.connect(this.swapGain);
       this._buildMasterChain();
-      this.swapGain.connect(this.mainMixBus);
+      this._registerBus('synth', this.swapGain, this.mainMixBus);
 
       // Patch bay pitch / FM input, shared by every voice's detune
       this.pitchModBus = this.ctx.createGain();
@@ -1054,7 +2087,7 @@ html, body {
       this.masterLimiter.release.value = 0.1;
       const makeup = gain(2);
 
-      this.mainMixBus.connect(this.masterDrivePreGain);
+      this._registerBus('master', this.mainMixBus, this.masterDrivePreGain);
       this.masterDrivePreGain.connect(shaperTrim);
       shaperTrim.connect(this.masterDriveShaper);
       this.masterDriveShaper.connect(this.masterLimiter);
@@ -1067,7 +2100,70 @@ html, body {
 
     connectDrumBus(node) {
       this.init();
-      node.connect(this.mainMixBus);
+      this._registerBus('808', node, this.mainMixBus);
+    }
+
+    /** Another instrument (e.g. Goblin-101) joins the mix as a named bus. */
+    connectInstrumentBus(id, node) {
+      this.init();
+      this._registerBus(id, node, this.mainMixBus);
+    }
+
+    _registerBus(id, node, dest) {
+      const route = this.ctx.createGain();
+      node.connect(route);
+      this.buses[id] = { node, route, dest };
+      const ins = this.insert;
+      if (ins.id === id && ins.fx) {
+        route.connect(ins.fx.input);
+        ins.fx.output.connect(dest);
+      } else {
+        route.connect(dest);
+      }
+    }
+
+    /**
+     * Put an insert effect ({ input, output } nodes) on one bus, or id 'off'.
+     * Only one insert exists; moving it dips the affected buses for ~10ms.
+     */
+    setInsert(id, fx) {
+      const prev = this.insert;
+      const next = id && id !== 'off' && fx ? { id, fx } : { id: 'off', fx: null };
+      if (prev.id === next.id && prev.fx === next.fx) return;
+      this.insert = next;
+      if (next.fx) this._fxSeen.add(next.fx);
+      if (!this.ctx) return;
+      const routes = [this.buses[prev.id], this.buses[next.id]].filter(Boolean).map((b) => b.route);
+      const now = this.ctx.currentTime;
+      routes.forEach((r) => {
+        r.gain.cancelScheduledValues(now);
+        r.gain.setValueAtTime(r.gain.value, now);
+        r.gain.linearRampToValueAtTime(0, now + 0.01);
+      });
+      clearTimeout(this._insertTimer);
+      this._insertTimer = setTimeout(() => this._applyInsert(), 12);
+    }
+
+    /** Rebuild every bus route from scratch, then fade them all back in. */
+    _applyInsert() {
+      Object.values(this.buses).forEach((b) => {
+        b.route.disconnect();
+        b.route.connect(b.dest);
+      });
+      this._fxSeen.forEach((fx) => fx.output.disconnect());
+      const ins = this.insert;
+      const cur = this.buses[ins.id];
+      if (cur && ins.fx) {
+        cur.route.disconnect();
+        cur.route.connect(ins.fx.input);
+        ins.fx.output.connect(cur.dest);
+      }
+      const t = this.ctx.currentTime;
+      Object.values(this.buses).forEach((b) => {
+        b.route.gain.cancelScheduledValues(t);
+        b.route.gain.setValueAtTime(b.route.gain.value, t);
+        b.route.gain.linearRampToValueAtTime(1, t + 0.01);
+      });
     }
 
     setPatchCutoffBase(hz) {
@@ -1625,6 +2721,7 @@ html, body {
       this.running = false;
       this.drumsEnabled = false;
       this.synthLoopEnabled = false;
+      this.holds = new Set();
       this.tick = 0; // 16th-note count since start
       this.nextStepTime = 0; // unswung time of the next step
       this.listeners = [];
@@ -1669,8 +2766,15 @@ html, body {
       this._sync();
     }
 
+    /** Other instruments (Goblin-101 arp/sequencer) keep the clock running by id. */
+    setHold(id, on) {
+      if (on) this.holds.add(id);
+      else this.holds.delete(id);
+      this._sync();
+    }
+
     _sync() {
-      const want = this.drumsEnabled || this.synthLoopEnabled;
+      const want = this.drumsEnabled || this.synthLoopEnabled || this.holds.size > 0;
       if (want && !this.running) this.start();
       else if (!want && this.running) this.stop();
     }
@@ -2244,6 +3348,655 @@ html, body {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
+ * Goblin-101 engine: Web Audio wrapper around the mono101 kernel, plus the
+ * arpeggiator and the 100-step sequencer, both locked to the shared
+ * LookaheadClock. No UI code. Loads in a browser or in Node for tests.
+ */
+(function (global) {
+  'use strict';
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.Mono101Kernel)) {
+    require('./dsp/mono101-kernel.js');
+  }
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const D = global.KGDSP;
+  const C = D.common;
+  const Kernel = D.Mono101Kernel;
+
+  const MAX_STEPS = 100;
+  const ARP_MODES = ['off', 'up', 'updown', 'down'];
+  const GATE = 0.5; // arp / sequencer gate length as a share of a step
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  class Mono101Engine {
+    constructor({ clock } = {}) {
+      this.ctx = null;
+      this.node = null;
+      this.lite = false;
+      this.ready = false;
+      this.params = C.defaults(Kernel.PARAMS);
+      this.clock = clock || null;
+
+      this.arp = { mode: 0, octaves: 1, latch: false };
+      this.stepTicks = 1; // 1 = 16ths, 2 = 8ths (arp and sequencer)
+      this.seq = { steps: [], playing: false, recording: false, pos: 0, transpose: 0 };
+
+      this.held = []; // keys physically down, in press order
+      this.latched = [];
+      this._arpIndex = 0;
+      this._seqNote = null; // note left sounding by a tie
+      this._liteStack = [];
+      this.visualQueue = [];
+      this.onNote = null; // (note, time) for quests and takes
+      this._readyFns = [];
+      if (this.clock) this.clock.subscribe((tick, time, dur) => this.scheduleStep(tick, time, dur));
+    }
+
+    /* ---------- audio graph ---------- */
+
+    /** Builds the graph. Inputs/outputs exist at once; the DSP arrives when the worklet loads. */
+    init(ctx) {
+      if (this.ctx) return this.readyPromise;
+      this.ctx = ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+      this.outputNode = gain(1);
+      this.envOut = gain(1);
+      this.lfoOut = gain(1);
+      this.pitchIn = gain(1); // cents
+      this.cutoffIn = gain(1); // octaves
+      this.pwIn = gain(1); // -1..1
+
+      const load = KG.loadGoblinWorklets ? KG.loadGoblinWorklets(ctx) : Promise.reject(new Error('no loader'));
+      this.readyPromise = load
+        .then(() => this._buildWorklet())
+        .catch((err) => this._buildLite(err))
+        .then(() => {
+          this.ready = true;
+          this._readyFns.splice(0).forEach((fn) => fn());
+        });
+      return this.readyPromise;
+    }
+
+    whenReady(fn) {
+      if (this.ready) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _buildWorklet() {
+      const node = new global.AudioWorkletNode(this.ctx, 'kg-mono101', {
+        numberOfInputs: 0,
+        numberOfOutputs: 3,
+        outputChannelCount: [1, 1, 1],
+        processorOptions: { params: Object.assign({}, this.params) },
+      });
+      node.connect(this.outputNode, 0);
+      node.connect(this.envOut, 1);
+      node.connect(this.lfoOut, 2);
+      this.pitchIn.connect(node.parameters.get('pitchMod'));
+      this.cutoffIn.connect(node.parameters.get('cutoffMod'));
+      this.pwIn.connect(node.parameters.get('pwMod'));
+      this.node = node;
+    }
+
+    /** Plain Web Audio stand-in for browsers without AudioWorklet: saw + sub, 24 dB LP. */
+    _buildLite(err) {
+      this.lite = true;
+      this.liteReason = err ? String(err.message || err) : 'unknown';
+      const ctx = this.ctx;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      const sub = ctx.createOscillator();
+      sub.type = 'square';
+      const oscGain = ctx.createGain();
+      const subGain = ctx.createGain();
+      const f1 = ctx.createBiquadFilter();
+      const f2 = ctx.createBiquadFilter();
+      f1.type = f2.type = 'lowpass';
+      const vca = ctx.createGain();
+      vca.gain.value = 0;
+      const cutScale = ctx.createGain();
+      cutScale.gain.value = 800; // octaves -> rough Hz swing
+      osc.connect(oscGain);
+      sub.connect(subGain);
+      oscGain.connect(f1);
+      subGain.connect(f1);
+      f1.connect(f2);
+      f2.connect(vca);
+      vca.connect(this.outputNode);
+      this.pitchIn.connect(osc.detune);
+      this.pitchIn.connect(sub.detune);
+      this.cutoffIn.connect(cutScale);
+      cutScale.connect(f1.frequency);
+      cutScale.connect(f2.frequency);
+      osc.start();
+      sub.start();
+      this.liteNodes = { osc, sub, oscGain, subGain, f1, f2, vca };
+      this._applyLite();
+    }
+
+    _applyLite() {
+      const n = this.liteNodes;
+      if (!n) return;
+      const p = this.params;
+      const t = this.ctx.currentTime;
+      n.oscGain.gain.setTargetAtTime((p.saw + p.pulse) * 0.3, t, 0.01);
+      n.subGain.gain.setTargetAtTime(p.sub * 0.3, t, 0.01);
+      const hz = C.normToHz(p.cutoff);
+      n.f1.frequency.setTargetAtTime(hz, t, 0.01);
+      n.f2.frequency.setTargetAtTime(hz, t, 0.01);
+      n.f2.Q.setTargetAtTime(0.7 + p.res * 14, t, 0.01);
+    }
+
+    _liteNote(type, note, time) {
+      const n = this.liteNodes;
+      const p = this.params;
+      const t = Math.max(time || 0, this.ctx.currentTime);
+      const stack = this._liteStack;
+      if (type === 'allOff') stack.length = 0;
+      else {
+        const i = stack.indexOf(note);
+        if (i >= 0) stack.splice(i, 1);
+        if (type === 'on') stack.push(note);
+      }
+      const g = n.vca.gain;
+      if (!stack.length) {
+        g.cancelScheduledValues(t);
+        g.setTargetAtTime(0, t, Math.max(0.002, p.release / 4.6));
+        return;
+      }
+      const top = stack[stack.length - 1];
+      const hz = 440 * Math.pow(2, (top - 69) / 12 + Kernel.RANGE_OCT[p.range]);
+      n.osc.frequency.setTargetAtTime(hz, t, p.porta ? p.glide / 4.6 : 0.001);
+      n.sub.frequency.setTargetAtTime(hz / (p.subMode === 0 ? 2 : 4), t, p.porta ? p.glide / 4.6 : 0.001);
+      if (type === 'on') {
+        g.cancelScheduledValues(t);
+        g.setTargetAtTime(p.volume * 0.6, t, Math.max(0.001, p.attack / 1.47));
+        g.setTargetAtTime(p.volume * 0.6 * Math.max(0.01, p.sustain), t + p.attack, Math.max(0.002, p.decay / 4.6));
+      }
+    }
+
+    _send(msg) {
+      if (this.node) this.node.port.postMessage(msg);
+      else if (this.liteNodes) {
+        if (msg.type === 'param') this._applyLite();
+        else this._liteNote(msg.type, msg.note, msg.time);
+      }
+    }
+
+    /* ---------- parameters ---------- */
+
+    setParam(id, value) {
+      const v = C.checkParam(Kernel.SPECS, id, value);
+      if (v === null) return false;
+      this.params[id] = v;
+      if (this.ctx) this._send({ type: 'param', id, value: v });
+      return true;
+    }
+
+    /* ---------- notes ---------- */
+
+    /** Sound a note now or at an audio time. Bypasses arp / sequencer. */
+    play(note, time) {
+      if (!this.ctx) return;
+      this._send({ type: 'on', note, time: time || 0 });
+      if (this.onNote) this.onNote(note, time || this.ctx.currentTime);
+    }
+
+    stop(note, time) {
+      if (!this.ctx) return;
+      this._send({ type: 'off', note, time: time || 0 });
+    }
+
+    allNotesOff() {
+      this.held = [];
+      this.latched = [];
+      this._seqNote = null;
+      if (this.ctx) this._send({ type: 'allOff', time: 0 });
+      this._updateHold();
+    }
+
+    /** A key from the keyboard, chord pads or MIDI. */
+    keyDown(note) {
+      const seq = this.seq;
+      if (seq.recording) {
+        if (seq.steps.length < MAX_STEPS) seq.steps.push({ n: note, tie: false });
+        this.play(note);
+        return 'recorded';
+      }
+      if (seq.playing) {
+        seq.transpose = clamp(note - 60, -24, 24);
+        return 'transposed';
+      }
+      if (this.arp.mode) {
+        if (this.arp.latch && !this.held.length) this.latched = [];
+        if (!this.held.includes(note)) this.held.push(note);
+        if (this.arp.latch && !this.latched.includes(note)) this.latched.push(note);
+        if (this._arpNotes().length === 1) this._arpIndex = 0;
+        this._updateHold();
+        return 'arp';
+      }
+      this.play(note);
+      return 'played';
+    }
+
+    keyUp(note) {
+      const i = this.held.indexOf(note);
+      if (i >= 0) this.held.splice(i, 1);
+      if (this.seq.recording || (!this.arp.mode && !this.seq.playing)) this.stop(note);
+      this._updateHold();
+    }
+
+    /* ---------- arpeggiator ---------- */
+
+    setArp(mode) {
+      const m = clamp(Math.round(Number(mode) || 0), 0, ARP_MODES.length - 1);
+      if (m === this.arp.mode) return;
+      this.arp.mode = m;
+      this._arpIndex = 0;
+      if (this.ctx) this._send({ type: 'allOff', time: 0 });
+      if (!m) this.latched = [];
+      this._updateHold();
+    }
+
+    setArpOctaves(n) {
+      this.arp.octaves = clamp(Math.round(Number(n) || 1), 1, 3);
+    }
+
+    setLatch(on) {
+      this.arp.latch = !!on;
+      this.latched = on ? this.held.slice() : [];
+      this._updateHold();
+    }
+
+    setStepRate(ticks) {
+      this.stepTicks = Number(ticks) === 2 ? 2 : 1;
+    }
+
+    _arpNotes() {
+      const base = (this.arp.latch ? this.latched : this.held).slice().sort((a, b) => a - b);
+      const out = [];
+      for (let o = 0; o < this.arp.octaves; o++) base.forEach((n) => out.push(n + 12 * o));
+      return out.filter((n) => n <= 127);
+    }
+
+    /** The order the arp walks through the notes for the current mode. */
+    arpPattern() {
+      const up = this._arpNotes();
+      const mode = ARP_MODES[this.arp.mode];
+      if (mode === 'down') return up.slice().reverse();
+      if (mode === 'updown') return up.length > 2 ? up.concat(up.slice(1, -1).reverse()) : up;
+      return up;
+    }
+
+    /* ---------- sequencer ---------- */
+
+    setRecording(on) {
+      const seq = this.seq;
+      if (on && seq.playing) this.stopSeq();
+      if (on && !seq.recording) seq.steps = [];
+      seq.recording = !!on;
+      if (!on && this.ctx) this._send({ type: 'allOff', time: 0 });
+    }
+
+    addRest() {
+      const seq = this.seq;
+      if (!seq.recording || seq.steps.length >= MAX_STEPS) return false;
+      seq.steps.push({ n: null, tie: false });
+      return true;
+    }
+
+    addTie() {
+      const last = this.seq.steps[this.seq.steps.length - 1];
+      if (!this.seq.recording || !last || last.n === null) return false;
+      last.tie = true;
+      return true;
+    }
+
+    clearSeq() {
+      this.stopSeq();
+      this.seq.steps = [];
+    }
+
+    startSeq() {
+      const seq = this.seq;
+      if (!seq.steps.length) return false;
+      if (seq.recording) this.setRecording(false);
+      this.setArp(0);
+      seq.playing = true;
+      seq.pos = 0;
+      seq.transpose = 0;
+      this._updateHold();
+      return true;
+    }
+
+    stopSeq() {
+      const seq = this.seq;
+      if (!seq.playing) return;
+      seq.playing = false;
+      this._seqNote = null;
+      if (this.ctx) this._send({ type: 'allOff', time: 0 });
+      this._updateHold();
+    }
+
+    _updateHold() {
+      if (!this.clock || !this.clock.setHold) return;
+      const on = this.seq.playing || (this.arp.mode > 0 && this._arpNotes().length > 0);
+      this.clock.setHold('mono101', on);
+      if (!on && this.arp.mode && this.ctx) this._send({ type: 'allOff', time: 0 });
+    }
+
+    /* ---------- clock ---------- */
+
+    scheduleStep(tick, time, dur) {
+      if (!this.ctx || tick % this.stepTicks) return;
+      const len = dur * this.stepTicks;
+      if (this.seq.playing) this._seqStep(time, len);
+      else if (this.arp.mode) this._arpStep(time, len);
+    }
+
+    _arpStep(time, len) {
+      const pattern = this.arpPattern();
+      if (!pattern.length) return;
+      const index = this._arpIndex % pattern.length;
+      this._arpIndex = index + 1;
+      const note = pattern[index];
+      this.play(note, time);
+      this.stop(note, time + len * GATE);
+      this._visual('arp', index, time);
+    }
+
+    _seqStep(time, len) {
+      const seq = this.seq;
+      const index = seq.pos % seq.steps.length;
+      seq.pos = index + 1;
+      const step = seq.steps[index];
+      const prev = this._seqNote;
+      if (step.n === null) {
+        if (prev !== null) this.stop(prev, time);
+        this._seqNote = null;
+      } else {
+        const note = clamp(step.n + seq.transpose, 0, 127);
+        if (note !== prev) {
+          this.play(note, time);
+          if (prev !== null) this.stop(prev, time);
+        }
+        if (step.tie) this._seqNote = note;
+        else {
+          this.stop(note, time + len * GATE);
+          this._seqNote = null;
+        }
+      }
+      this._visual('seq', index, time);
+    }
+
+    _visual(kind, index, time) {
+      this.visualQueue.push({ kind, index, time });
+      if (this.visualQueue.length > 32) this.visualQueue.shift();
+    }
+
+    drainVisual(now) {
+      let due = null;
+      while (this.visualQueue.length && this.visualQueue[0].time <= now) due = this.visualQueue.shift();
+      return due;
+    }
+
+    /* ---------- persistence ---------- */
+
+    exportState() {
+      return {
+        params: Object.assign({}, this.params),
+        arp: { mode: this.arp.mode, octaves: this.arp.octaves, latch: this.arp.latch },
+        stepTicks: this.stepTicks,
+        steps: this.seq.steps.map((s) => (s.n === null ? 'r' : s.tie ? `${s.n}~` : String(s.n))).join(' '),
+      };
+    }
+
+    importState(state) {
+      if (!state) return;
+      Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+      if (state.arp) {
+        this.setArp(state.arp.mode);
+        this.setArpOctaves(state.arp.octaves);
+        this.arp.latch = !!state.arp.latch;
+      }
+      this.setStepRate(state.stepTicks);
+      if (typeof state.steps === 'string') {
+        this.seq.steps = state.steps.split(/\s+/).filter(Boolean).slice(0, MAX_STEPS).map((t) => {
+          if (t === 'r') return { n: null, tie: false };
+          const n = clamp(parseInt(t, 10) || 60, 0, 127);
+          return { n, tie: t.endsWith('~') };
+        });
+      }
+    }
+  }
+
+  Mono101Engine.MAX_STEPS = MAX_STEPS;
+  Mono101Engine.ARP_MODES = ARP_MODES;
+  Mono101Engine.PARAMS = Kernel.PARAMS;
+  KG.Mono101Engine = Mono101Engine;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { Mono101Engine };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Gnasher Bank engine: Web Audio wrapper around the filterbank kernel.
+ * It is an insert effect: SynthEngine.setInsert() routes a source through
+ * input -> DSP -> output. Clock-synced LFO and clock-gated envelope.
+ * No UI code. Loads in a browser or in Node for tests.
+ */
+(function (global) {
+  'use strict';
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.FilterBankKernel)) {
+    require('./dsp/filterbank-kernel.js');
+  }
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const D = global.KGDSP;
+  const C = D.common;
+  const Kernel = D.FilterBankKernel;
+
+  // LFO sync: beats per LFO cycle (0 = free running)
+  const SYNC_BEATS = [0, 4, 2, 1, 0.5, 0.25];
+  const SYNC_LABELS = ['FREE', '1 BAR', '1/2', '1/4', '1/8', '1/16'];
+  // Clock gate: 16th-note ticks per gate
+  const GATE_TICKS = [1, 2, 4];
+
+  class FilterBankEngine {
+    constructor({ clock } = {}) {
+      this.ctx = null;
+      this.node = null;
+      this.lite = false;
+      this.ready = false;
+      this.params = C.defaults(Kernel.PARAMS);
+      this.clock = clock || null;
+      this.lfoSync = 0;
+      this.gateTicks = 4;
+      this.heldKeys = 0;
+      this._readyFns = [];
+      if (this.clock) this.clock.subscribe((tick, time, dur) => this.scheduleStep(tick, time, dur));
+    }
+
+    init(ctx) {
+      if (this.ctx) return this.readyPromise;
+      this.ctx = ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+      this.input = gain(1);
+      this.output = gain(1);
+      this.followOut = gain(1);
+      this.cut1In = gain(1);
+      this.cut2In = gain(1);
+      this.cutIn = gain(1); // both filters
+      this.driveIn = gain(1);
+      this.cutIn.connect(this.cut1In);
+      this.cutIn.connect(this.cut2In);
+      // straight through until the DSP is running, so an insert never goes silent
+      this.pass = gain(1);
+      this.input.connect(this.pass);
+      this.pass.connect(this.output);
+
+      const load = KG.loadGoblinWorklets ? KG.loadGoblinWorklets(ctx) : Promise.reject(new Error('no loader'));
+      this.readyPromise = load
+        .then(() => this._buildWorklet())
+        .catch((err) => this._buildLite(err))
+        .then(() => {
+          this.input.disconnect(this.pass);
+          this.pass.disconnect();
+          this.ready = true;
+          this._readyFns.splice(0).forEach((fn) => fn());
+        });
+      return this.readyPromise;
+    }
+
+    whenReady(fn) {
+      if (this.ready) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _buildWorklet() {
+      const node = new global.AudioWorkletNode(this.ctx, 'kg-gnasher', {
+        numberOfInputs: 1,
+        numberOfOutputs: 2,
+        outputChannelCount: [1, 1],
+        channelCount: 1,
+        channelCountMode: 'explicit',
+        channelInterpretation: 'speakers',
+        processorOptions: { params: Object.assign({}, this.params) },
+      });
+      this.input.connect(node);
+      node.connect(this.output, 0);
+      node.connect(this.followOut, 1);
+      this.cut1In.connect(node.parameters.get('cut1Mod'));
+      this.cut2In.connect(node.parameters.get('cut2Mod'));
+      this.driveIn.connect(node.parameters.get('driveMod'));
+      this.node = node;
+    }
+
+    /** Plain Web Audio stand-in: drive shaper into two biquads. */
+    _buildLite(err) {
+      this.lite = true;
+      this.liteReason = err ? String(err.message || err) : 'unknown';
+      const ctx = this.ctx;
+      const shaper = ctx.createWaveShaper();
+      const f1 = ctx.createBiquadFilter();
+      const f2 = ctx.createBiquadFilter();
+      const level = ctx.createGain();
+      this.input.connect(shaper);
+      shaper.connect(f1);
+      f1.connect(f2);
+      f2.connect(level);
+      level.connect(this.output);
+      const scale = ctx.createGain();
+      scale.gain.value = 800;
+      this.cut1In.connect(scale);
+      scale.connect(f1.frequency);
+      this.liteNodes = { shaper, f1, f2, level };
+      this._applyLite();
+    }
+
+    _applyLite() {
+      const n = this.liteNodes;
+      if (!n) return;
+      const p = this.params;
+      const t = this.ctx.currentTime;
+      const types = ['lowpass', 'bandpass', 'highpass', 'notch'];
+      const curve = new Float32Array(257);
+      const drv = Math.pow(40, p.drive);
+      for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / 128) - 1) * drv);
+      n.shaper.curve = curve;
+      n.f1.type = types[p.mode1];
+      n.f2.type = types[p.mode2];
+      n.f1.frequency.setTargetAtTime(C.normToHz(p.cut1), t, 0.01);
+      n.f2.frequency.setTargetAtTime(C.normToHz(p.cut2), t, 0.01);
+      n.f1.Q.setTargetAtTime(0.7 + p.res1 * 18, t, 0.01);
+      n.f2.Q.setTargetAtTime(0.7 + p.res2 * 18, t, 0.01);
+      n.level.gain.setTargetAtTime(p.output * 1.4, t, 0.01);
+    }
+
+    _send(msg) {
+      if (this.node) this.node.port.postMessage(msg);
+      else if (this.liteNodes && msg.type === 'param') this._applyLite();
+    }
+
+    setParam(id, value) {
+      const v = C.checkParam(Kernel.SPECS, id, value);
+      if (v === null) return false;
+      this.params[id] = v;
+      if (this.ctx) this._send({ type: 'param', id, value: v });
+      return true;
+    }
+
+    /** 0 free, 1..5 = 1 bar .. 1/16 per LFO cycle. */
+    setLfoSync(index) {
+      this.lfoSync = Math.max(0, Math.min(SYNC_BEATS.length - 1, Math.round(Number(index) || 0)));
+      this._syncRate();
+    }
+
+    setGateTicks(ticks) {
+      this.gateTicks = GATE_TICKS.includes(Number(ticks)) ? Number(ticks) : 4;
+    }
+
+    _syncRate() {
+      const beats = SYNC_BEATS[this.lfoSync];
+      if (!beats || !this.clock) return;
+      const hz = this.clock.bpm / 60 / beats;
+      if (Math.abs(hz - this.params.lfoRate) > 1e-6) this.setParam('lfoRate', hz);
+    }
+
+    /** Keyboard / MIDI gate for the envelope's GATE trigger mode. */
+    keyGate(down) {
+      this.heldKeys = Math.max(0, this.heldKeys + (down ? 1 : -1));
+      if (this.params.envTrig !== 1 || !this.ctx) return;
+      if (down && this.heldKeys === 1) this._send({ type: 'gate', on: true, time: 0 });
+      else if (!down && this.heldKeys === 0) this._send({ type: 'gate', on: false, time: 0 });
+    }
+
+    scheduleStep(tick, time, dur) {
+      if (!this.ctx) return;
+      if (this.lfoSync) {
+        this._syncRate();
+        const ticksPerCycle = SYNC_BEATS[this.lfoSync] * 4;
+        if (ticksPerCycle >= 1 && tick % ticksPerCycle === 0) this._send({ type: 'lfoReset', time });
+      }
+      if (this.params.envTrig === 1 && tick % this.gateTicks === 0) {
+        this._send({ type: 'gate', on: true, time });
+        this._send({ type: 'gate', on: false, time: time + dur * this.gateTicks * 0.5 });
+      }
+    }
+
+    exportState() {
+      return { params: Object.assign({}, this.params), lfoSync: this.lfoSync, gateTicks: this.gateTicks };
+    }
+
+    importState(state) {
+      if (!state) return;
+      Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+      this.setLfoSync(state.lfoSync);
+      this.setGateTicks(state.gateTicks);
+    }
+  }
+
+  FilterBankEngine.PARAMS = Kernel.PARAMS;
+  FilterBankEngine.SYNC_LABELS = SYNC_LABELS;
+  FilterBankEngine.GATE_TICKS = GATE_TICKS;
+  KG.FilterBankEngine = FilterBankEngine;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { FilterBankEngine };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * KnobGoblin Patch Bay: virtual patch cables between synth and 808.
  * Audio routing only, no UI code. Works before audio exists: cables are
  * remembered and wired up when attach() is called.
@@ -2258,6 +4011,9 @@ html, body {
     env_follow: '808 Env Follow',
     step_cv: 'Step CV / Accent',
     noise: 'Noise Out',
+    mono_env: '101 Env',
+    mono_lfo: '101 LFO',
+    bank_follow: 'Gnasher Follow',
   };
 
   // scale = how much a ±100% cable moves the destination
@@ -2268,6 +4024,19 @@ html, body {
     hat_cutoff: { label: '808 Hat Cutoff', scale: 4500 },
     master_drive: { label: 'Master Drive', scale: 1 },
     delay_fb: { label: 'Delay Feedback', scale: 1 },
+    mono_cutoff: { label: '101 Cutoff', scale: 3 }, // octaves
+    mono_pitch: { label: '101 Pitch', scale: 1200 }, // cents
+    mono_pw: { label: '101 Pulse Width', scale: 1 },
+    bank_cut: { label: 'Gnasher Cutoff', scale: 3 }, // octaves, both filters
+    bank_drive: { label: 'Gnasher Drive', scale: 0.6 },
+  };
+
+  // Which patch inputs change audio that the Gnasher Bank hears on each insert bus
+  const HEARD_BY_INSERT = {
+    synth: ['synth_cutoff', 'synth_pitch'],
+    mono: ['mono_cutoff', 'mono_pitch', 'mono_pw'],
+    '808': ['hat_cutoff'],
+    master: ['synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw', 'hat_cutoff'],
   };
 
   const BASE_LIMIT = 2;
@@ -2282,9 +4051,11 @@ html, body {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   class PatchBay {
-    constructor({ synth, drum, isUnlocked } = {}) {
+    constructor({ synth, drum, mono, bank, isUnlocked } = {}) {
       this.synth = synth;
       this.drum = drum;
+      this.mono = mono || null; // Goblin-101 engine (optional)
+      this.bank = bank || null; // Gnasher Bank engine (optional)
       this.isUnlocked = isUnlocked || (() => false);
       this.ctx = null;
       this.cables = [];
@@ -2336,10 +4107,19 @@ html, body {
         step_cv: this.drum.stepCvNode,
         noise,
       };
+      if (this.mono) {
+        this.mono.init(ctx);
+        this.sourceNodes.mono_env = this.mono.envOut;
+        this.sourceNodes.mono_lfo = this.mono.lfoOut;
+      }
+      if (this.bank) {
+        this.bank.init(ctx);
+        this.sourceNodes.bank_follow = this.bank.followOut;
+      }
 
       // Small analysers give control-rate readouts of the sources
       this.meters = {};
-      ['lfo', 'env_follow'].forEach((id) => {
+      Object.keys(this.sourceNodes).filter((id) => id !== 'step_cv' && id !== 'noise').forEach((id) => {
         const a = ctx.createAnalyser();
         a.fftSize = 32;
         this.sourceNodes[id].connect(a);
@@ -2365,6 +4145,16 @@ html, body {
         master_drive: this.synth.masterDriveModGain,
         delay_fb: this.delaySum,
       };
+      if (this.mono) {
+        Object.assign(this.destInputs, {
+          mono_cutoff: this.mono.cutoffIn,
+          mono_pitch: this.mono.pitchIn,
+          mono_pw: this.mono.pwIn,
+        });
+      }
+      if (this.bank) {
+        Object.assign(this.destInputs, { bank_cut: this.bank.cutIn, bank_drive: this.bank.driveIn });
+      }
 
       this.drum.kickDecayMod = (when) => this.kickDecayOffset(when);
       this.cables.forEach((c) => this._wire(c));
@@ -2450,20 +4240,33 @@ html, body {
       return from === 'env_follow' && to === 'synth_cutoff' ? DUCK_DEPTH : DEFAULT_DEPTH;
     }
 
+    /** Is this jack backed by an engine in this rig? */
+    hasJack(id) {
+      if (id.startsWith('mono_')) return !!this.mono;
+      if (id.startsWith('bank_')) return !!this.bank;
+      return true;
+    }
+
+    insertBus() {
+      return (this.synth.insert && this.synth.insert.id) || 'off';
+    }
+
     // Destinations whose audio is heard by a source (static wiring)
-    feedsSources(to, tap = this.tap) {
-      return to === 'hat_cutoff' && tap === 'master' ? ['env_follow'] : [];
+    feedsSources(to, tap = this.tap, insert = this.insertBus()) {
+      const out = to === 'hat_cutoff' && tap === 'master' ? ['env_follow'] : [];
+      if (this.bank && (HEARD_BY_INSERT[insert] || []).includes(to)) out.push('bank_follow');
+      return out;
     }
 
     /** True if from -> to would close an audio-rate loop outside delay_fb. */
-    createsCycle(from, to, tap = this.tap) {
+    createsCycle(from, to, tap = this.tap, insert = this.insertBus()) {
       const seen = new Set();
       const queue = [to];
       while (queue.length) {
         const dest = queue.shift();
         // control-rate inputs and the clamped delay path can't run away
         if (dest === 'delay_fb' || (DESTINATIONS[dest] && DESTINATIONS[dest].control)) continue;
-        for (const src of this.feedsSources(dest, tap)) {
+        for (const src of this.feedsSources(dest, tap, insert)) {
           if (src === from) return true;
           if (seen.has(src)) continue;
           seen.add(src);
@@ -2478,7 +4281,9 @@ html, body {
     }
 
     connect(from, to, depth) {
-      if (!SOURCES[from] || !DESTINATIONS[to]) return { ok: false, reason: 'unknown_jack' };
+      if (!SOURCES[from] || !DESTINATIONS[to] || !this.hasJack(from) || !this.hasJack(to)) {
+        return { ok: false, reason: 'unknown_jack' };
+      }
       const existing = this.find(from, to);
       if (existing) return { ok: false, reason: 'duplicate', cable: existing };
       if (from === 'env_follow' && to === 'synth_cutoff' && !this.isUnlocked()) {
@@ -2534,6 +4339,11 @@ html, body {
       return true;
     }
 
+    /** Can the Gnasher Bank move to this bus without closing a follower loop? */
+    canInsert(bus) {
+      return !this.cables.some((c) => c.from === 'bank_follow' && this.createsCycle(c.from, c.to, this.tap, bus));
+    }
+
     /** Drop whatever the current unlock level no longer allows. */
     enforceLimits() {
       const before = this.cables.length;
@@ -2559,6 +4369,7 @@ html, body {
 
   PatchBay.SOURCES = SOURCES;
   PatchBay.DESTINATIONS = DESTINATIONS;
+  PatchBay.HEARD_BY_INSERT = HEARD_BY_INSERT;
 
   KG.PatchBay = PatchBay;
 
@@ -2712,6 +4523,125 @@ html, body {
       tier2: 'Plug LFO Out into Synth Pitch, hold a note, and twist the cable\'s Depth knob.',
       tier3: 'Audio-rate modulation through a bipolar attenuverter per cable. Delay Feedback is the only feedback path and is clamped at 0.85.',
     },
+    mono101: {
+      title: 'Goblin-101 Mono Synth',
+      signal: 'osc',
+      tier1: 'A one-note-at-a-time bass and lead synth. Pick "Keys play: 101" and the keyboard drives it.',
+      tier2: 'Load "Acid Squelch", set Keys to 101, and play a bassline while you push Res and Env up.',
+      tier3: 'One VCO (PolyBLEP saw + pulse, sub osc, noise) into a 4-pole OTA ladder with zero-delay feedback, running in an AudioWorklet.',
+    },
+    mono101Vco: {
+      title: 'VCO (Oscillator)',
+      signal: 'osc',
+      tier1: 'Where the buzz is born. Range picks the octave; PW makes the pulse wave thin and nasal.',
+      tier2: 'Set PW Src to LFO, raise PW, and turn up Pulse in the mixer for a chorus-like wobble.',
+      tier3: "16'-2' footage = 4 octaves. PWM narrows duty cycle from 50% to 5% from LFO, manual or envelope. Mod is vibrato depth (squared, up to 1 octave).",
+    },
+    mono101Mixer: {
+      title: 'Source Mixer',
+      signal: 'sub',
+      tier1: 'Four faders blend the waves: saw, pulse, a deep sub and hissy noise.',
+      tier2: 'Saw at 0, Sub at max on "2 OCT": instant chest-rattling bass.',
+      tier3: 'Sub osc is a flip-flop on the main oscillator: -1 oct square, -2 oct square or -2 oct 25% pulse, all band-limited.',
+    },
+    mono101Vcf: {
+      title: 'VCF (24 dB Filter)',
+      signal: 'filter',
+      tier1: 'The tone knob. Freq makes it darker or brighter; Res makes it squeal.',
+      tier2: 'Push Res near the top: the filter starts singing on its own. Raise Kybd and it plays in tune.',
+      tier3: 'IR3109-style 4 x one-pole OTA cascade, tanh input stage, 2x oversampled. Self-oscillates above ~93% Res; Kybd 100% = 1 oct/oct.',
+    },
+    mono101Vca: {
+      title: 'VCA',
+      signal: 'env',
+      tier1: 'The volume gate. ENV follows the envelope; GATE is simply on while a key is down.',
+      tier2: 'GATE plus a short Decay on the filter Env = the classic plucky bass.',
+      tier3: 'GATE mode uses a 1 ms smoothed gate so it never clicks.',
+    },
+    mono101Env: {
+      title: 'Envelope (ADSR)',
+      signal: 'env',
+      tier1: 'How each note starts, fades and ends.',
+      tier2: 'Trig on GATE: hold one key and tap another, the envelope does not restart (smooth legato).',
+      tier3: 'RC-style ADSR: attack charges toward 1.3 and stops at 1; D/R reach 1% of target in the set time. LFO trig retriggers every cycle.',
+    },
+    mono101Mod: {
+      title: 'Modulator (LFO)',
+      signal: 'lfo',
+      tier1: 'A slow wobbler that can move pitch, pulse width and the filter.',
+      tier2: 'Wave on RND, raise VCF Mod: random robot burbles.',
+      tier3: 'Triangle, square, sample & hold and filtered noise, 0.1-30 Hz. Patchable from the 101 LFO jack.',
+    },
+    mono101Glide: {
+      title: 'Portamento + Bender',
+      signal: 'osc',
+      tier1: 'Glide slides from one note to the next. Bend shifts the pitch.',
+      tier2: 'AUTO only glides when notes overlap: play legato for slides, detached for jumps.',
+      tier3: 'Exponential glide in the pitch domain; Time = time to reach 99% of the interval.',
+    },
+    mono101Seq: {
+      title: 'Arpeggiator + Sequencer',
+      signal: 'out',
+      tier1: 'Hold a chord and the arp plays it note by note. Or record up to 100 steps and loop them.',
+      tier2: 'Press ● REC, play notes (REST and TIE add gaps and slides), then ▶ SEQ. While it runs, a key transposes it.',
+      tier3: 'Both run on the 808 lookahead clock, so they lock to its tempo and swing. Ties keep the gate open for legato and auto-glide.',
+    },
+    gnasher: {
+      title: 'Gnasher Bank',
+      signal: 'fx',
+      tier1: 'A two-filter crunch box you can put on any part: the KnobGoblin synth, the 101, the 808 or everything.',
+      tier2: 'Insert on 808, load "Drum Smasher" and start the 808.',
+      tier3: 'Driven input into two self-oscillating zero-delay filters (serial / parallel / difference), modulated by follower, ADSR and LFO.',
+    },
+    gnasherInput: {
+      title: 'Input Drive',
+      signal: 'fx',
+      tier1: 'How hard the sound hits the filters. More = dirtier.',
+      tier2: 'Max Drive on the 808 then lower Level to keep it from getting loud.',
+      tier3: 'Asymmetric tanh preamp, 0-32 dB, adds even and odd harmonics. Patchable from the Gnasher Drive jack.',
+    },
+    gnasherFilters: {
+      title: 'Filter 1 + Filter 2',
+      signal: 'filter',
+      tier1: 'Two tone filters. LP keeps lows, HP keeps highs, BP keeps the middle, NOTCH cuts a slice out.',
+      tier2: 'Two BPs in PARALLEL with high Res = talking vowel sounds.',
+      tier3: 'Simper SVF cores with a saturating band state (self-oscillation stays bounded). LP/HP add a 12 dB stage for 24 dB slopes.',
+    },
+    gnasherRouting: {
+      title: 'Routing',
+      signal: 'filter',
+      tier1: 'SERIES runs one filter into the other; PARALLEL mixes both; DIFF subtracts them.',
+      tier2: 'DIFF with two LPs a hair apart and a slow LFO = phaser-ish sweep.',
+      tier3: 'Grit is inter-stage drive in SERIES. Mod To picks which filter the modulation moves.',
+    },
+    gnasherMod: {
+      title: 'Mod Amounts',
+      signal: 'lfo',
+      tier1: 'How much the follower, envelope and LFO move the cutoffs. Negative = move down.',
+      tier2: 'Follow at +60% makes the filter open whenever the input gets loud (auto-wah).',
+      tier3: 'Follow +/-5 oct, Env +/-6 oct, LFO +/-4 oct, summed in octaves before the exponential cutoff.',
+    },
+    gnasherEnv: {
+      title: 'Envelope + Trigger',
+      signal: 'env',
+      tier1: 'A shape that snaps the filter open. It fires from loud hits, the beat, or the LFO.',
+      tier2: 'Trigger FOLLOW, Thresh ~25%, Env +50% on the 808: every kick bites.',
+      tier3: 'FOLLOW: follower crosses the threshold (40% hysteresis). GATE: clock gates every 1/16-1/4 or held keys. LFO: first half of each cycle.',
+    },
+    gnasherLfo: {
+      title: 'LFO + Sync',
+      signal: 'lfo',
+      tier1: 'A wobble for the filters, free or locked to the tempo.',
+      tier2: 'Sync 1/4 with SQR wave = a gated, pumping filter in time with the beat.',
+      tier3: 'Synced rates follow BPM live and restart in phase with the bar.',
+    },
+    gnasherOut: {
+      title: 'Output',
+      signal: 'out',
+      tier1: 'Mix blends clean and crunched sound; Level sets how loud it comes out.',
+      tier2: 'Mix at 50% keeps the punch and adds the grit.',
+      tier3: 'Soft knee above 0.8, hard ceiling below 0.98 FS, so resonance can scream without clipping the bus.',
+    },
   };
 
   KG.SHOP_ITEMS = [
@@ -2751,6 +4681,24 @@ html, body {
       icon: '✨',
       desc: 'Unlocks vintage saturation Drive + dreamy canyon Echo delay.',
       grimble: '"Instant vibe sauce. Makes even one-finger playing sound like a movie soundtrack."',
+    },
+    {
+      id: 'rack_101',
+      category: 'modules',
+      name: 'Goblin-101 Mono Synth',
+      price: 150,
+      icon: '🎛️',
+      desc: 'A whole second synth: one fat oscillator, a squelchy 24 dB filter, arpeggiator and 100-step sequencer.',
+      grimble: '"Found it behind a 1980s music shop. Smells like acid house and burnt solder."',
+    },
+    {
+      id: 'fx_gnasher',
+      category: 'modules',
+      name: 'Gnasher Bank Dual Filter',
+      price: 160,
+      icon: '🦷',
+      desc: 'Two screaming filters + drive you can put on the synth, the 101, the 808 or the whole mix.',
+      grimble: '"It eats drum loops and spits out gravel. Keep your fingers clear of the teeth."',
     },
 
     // --- TOOLTIPS & LEARNING ---
@@ -3031,6 +4979,30 @@ html, body {
       target: 1,
     },
     {
+      id: 'q_101_squelch',
+      title: 'Squelch Goblin',
+      desc: 'Unlock the Goblin-101 and push its filter Res above 90% while it plays.',
+      reward: 60,
+      xp: 60,
+      target: 1,
+    },
+    {
+      id: 'q_101_arp',
+      title: 'Robot Fingers',
+      desc: 'Let the Goblin-101 arpeggiator or sequencer play 16 steps.',
+      reward: 50,
+      xp: 50,
+      target: 1,
+    },
+    {
+      id: 'q_gnasher_follow',
+      title: 'Teeth on the Beat',
+      desc: 'Put the Gnasher Bank on the 808 with its envelope on FOLLOW and Env above 20% while the drums play.',
+      reward: 65,
+      xp: 70,
+      target: 1,
+    },
+    {
       id: 'q_808_tape_loop',
       title: '4-Second Bootleg Beat',
       desc: 'Record a 4-second take with 808 drums + live-patched synth.',
@@ -3139,6 +5111,8 @@ html, body {
     jumperNeeded: '"Those jacks need real hardware, kid. Alligator Clip Jumper Pack, Circuit Bends shelf, 90 coins."',
     patchCycle: '"Whoa! That loops straight back into itself. I like my speakers un-exploded."',
     bendLocked: '"That knob ain\'t wired up yet. Check the Circuit Bends shelf."',
+    mono101: '"The Goblin-101! Flip Keys to 101, hold a chord, hit the arp. Your neighbours will hate it."',
+    gnasher: '"Gnasher Bank: pick what to feed it, then crank Drive. Mind the teeth."',
     takeKept: '"The deck died, but I fished your last 4 seconds out of its guts. Check Last Take!"',
   };
 })(window);
@@ -3168,6 +5142,8 @@ html, body {
     customPresets: [],
     drum808: null,
     patchCables: [],
+    mono101: null,
+    gnasher: null,
     drumPadHits: 0,
   };
 
@@ -3645,20 +5621,14 @@ html, body {
 })(window);
 
 /**
- * KnobGoblin 808 Rack + Patch Bay UI, shared by the desktop and
- * phone/tablet controllers. Also owns the transport (808 + melodic loop).
+ * KnobGoblin shared hardware-style controls: knob, fader, switch, and the
+ * phone/tablet drawer dock. Used by the 808 rack, Goblin-101 and Gnasher Bank.
  */
 (function (global) {
   'use strict';
 
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
-
-  const PAD_NAMES = { BD: 'Kick', SD: 'Snare', CH: 'Closed Hat', OH: 'Open Hat', CP: 'Clap', CB: 'Cowbell' };
-  const SOURCE_COLORS = { lfo: '#ff4d8d', env_follow: '#ffb000', step_cv: '#2ec4b6', noise: '#8d7bff' };
-  const SYNTH_DESTS = ['synth_cutoff', 'synth_pitch', 'master_drive', 'delay_fb'];
-  const LONG_PRESS_MS = 180;
   const DOUBLE_TAP_MS = 320;
-  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const pct = (v) => `${Math.round(v * 100)}%`;
@@ -3765,12 +5735,213 @@ html, body {
     };
   }
 
+  /* Vertical fader: drag anywhere on the track, double-tap for the default */
+  function makeFader({ label, min, max, step, value, def, fmt, onInput, onLocked, short }) {
+    const root = el('div', 'kg-fader');
+    const track = el('div', 'kg-fader-track');
+    track.tabIndex = 0;
+    track.setAttribute('role', 'slider');
+    track.setAttribute('aria-label', label);
+    track.setAttribute('aria-orientation', 'vertical');
+    track.setAttribute('aria-valuemin', min);
+    track.setAttribute('aria-valuemax', max);
+    const fill = el('span', 'kg-fader-fill');
+    const cap = el('span', 'kg-fader-cap');
+    track.append(fill, cap);
+    const name = el('span', 'kg-fader-label', short || label);
+    const read = el('span', 'kg-fader-val');
+    root.append(read, track, name);
+
+    let current = value;
+    let locked = false;
+    let drag = null;
+    let lastTap = 0;
+    let defaultValue = def;
+
+    const paint = () => {
+      const t = (current - min) / (max - min);
+      root.style.setProperty('--pos', String(clamp(t, 0, 1)));
+      track.setAttribute('aria-valuenow', Math.round(current * 1000) / 1000);
+      track.setAttribute('aria-valuetext', locked ? 'locked' : fmt(current));
+      read.textContent = locked ? '🔒' : fmt(current);
+    };
+    const apply = (v) => {
+      const next = clamp(Math.round(v / step) * step, min, max);
+      if (next === current) return;
+      current = next;
+      paint();
+      onInput(current);
+    };
+    const fromY = (y) => {
+      const r = track.getBoundingClientRect();
+      return min + clamp((r.bottom - y) / r.height, 0, 1) * (max - min);
+    };
+
+    track.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (locked) {
+        if (onLocked) onLocked();
+        return;
+      }
+      track.focus({ preventScroll: true });
+      const now = Date.now();
+      if (now - lastTap < DOUBLE_TAP_MS) {
+        lastTap = 0;
+        apply(defaultValue);
+        return;
+      }
+      lastTap = now;
+      track.setPointerCapture(e.pointerId);
+      // grab the cap where it is (no jump) unless the press lands away from it
+      const capRect = cap.getBoundingClientRect();
+      const onCap = e.clientY >= capRect.top - 6 && e.clientY <= capRect.bottom + 6;
+      drag = { id: e.pointerId, y: e.clientY, from: current, relative: onCap };
+      if (!onCap) apply(fromY(e.clientY));
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (Math.abs(drag.y - e.clientY) > 4) lastTap = 0;
+      if (drag.relative) {
+        const h = track.getBoundingClientRect().height || 100;
+        apply(drag.from + ((drag.y - e.clientY) / h) * (max - min));
+      } else {
+        apply(fromY(e.clientY));
+      }
+    });
+    const end = () => { drag = null; };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => track.addEventListener(n, end));
+    track.addEventListener('keydown', (e) => {
+      const nudge = Math.max(step, (max - min) / 50);
+      const moves = {
+        ArrowUp: current + nudge, ArrowRight: current + nudge,
+        ArrowDown: current - nudge, ArrowLeft: current - nudge,
+        PageUp: current + nudge * 5, PageDown: current - nudge * 5,
+        Home: min, End: max,
+      };
+      if (!(e.key in moves)) return;
+      e.preventDefault();
+      if (locked) { if (onLocked) onLocked(); return; }
+      apply(moves[e.key]);
+    });
+
+    paint();
+    return {
+      el: root,
+      set(v) { current = clamp(v, min, max); paint(); },
+      setDefault(v) { defaultValue = v; },
+      setLocked(on) {
+        locked = on;
+        root.classList.toggle('locked', on);
+        track.setAttribute('aria-disabled', String(on));
+        paint();
+      },
+    };
+  }
+
+  /* Row of exclusive buttons (a hardware selector switch) */
+  function makeSwitch({ label, options, value, onInput, className }) {
+    const root = el('div', `kg-switch ${className || ''}`.trim());
+    root.setAttribute('role', 'radiogroup');
+    root.setAttribute('aria-label', label);
+    if (label) root.append(el('small', 'kg-switch-label', label));
+    const row = el('div', 'kg-switch-row');
+    root.append(row);
+    let current = value;
+    const btns = options.map((opt, i) => {
+      const v = opt.value === undefined ? i : opt.value;
+      const b = button('hw-btn kg-switch-btn', opt.label === undefined ? String(opt) : opt.label, () => {
+        if (current === v) return;
+        current = v;
+        paint();
+        onInput(v);
+      });
+      b.setAttribute('role', 'radio');
+      b.dataset.value = String(v);
+      if (opt.title) b.title = opt.title;
+      row.append(b);
+      return { b, v };
+    });
+    const paint = () => btns.forEach(({ b, v }) => {
+      b.classList.toggle('on', v === current);
+      b.setAttribute('aria-checked', String(v === current));
+    });
+    paint();
+    return {
+      el: root,
+      set(v) { current = v; paint(); },
+      get value() { return current; },
+    };
+  }
+
+  /*
+   * Phone drawers: every rack registers its panels here; one dock at the
+   * bottom holds all their buttons and only one drawer is open at a time.
+   */
+  const drawers = {
+    items: {},
+    current: null,
+    dockEl: null,
+    dock() {
+      if (!this.dockEl) {
+        this.dockEl = el('div', 'kg-dock');
+        document.body.append(this.dockEl);
+      }
+      return this.dockEl;
+    },
+    /** name -> body class kg-<name>-open. onChange(open) runs on every change. */
+    register(name, label, onChange, className) {
+      const btn = button(`kg-dock-btn ${className || ''}`.trim(), label, () => this.toggle(name));
+      btn.setAttribute('aria-expanded', 'false');
+      this.dock().append(btn);
+      this.items[name] = { btn, onChange: onChange || (() => {}) };
+      return btn;
+    },
+    toggle(name) {
+      this.open(this.current === name ? null : name);
+    },
+    open(name) {
+      this.current = name && this.items[name] ? name : null;
+      Object.keys(this.items).forEach((n) => {
+        const on = n === this.current;
+        const item = this.items[n];
+        document.body.classList.toggle(`kg-${n}-open`, on);
+        item.btn.setAttribute('aria-expanded', String(on));
+        item.btn.classList.toggle('active', on);
+        item.onChange(on);
+      });
+    },
+  };
+
+  KG.UIControls = { clamp, pct, el, button, makeKnob, makeFader, makeSwitch, drawers, DOUBLE_TAP_MS };
+})(window);
+
+/**
+ * KnobGoblin 808 Rack + Patch Bay UI, shared by the desktop and
+ * phone/tablet controllers. Also owns the transport (808 + melodic loop).
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+
+  const PAD_NAMES = { BD: 'Kick', SD: 'Snare', CH: 'Closed Hat', OH: 'Open Hat', CP: 'Clap', CB: 'Cowbell' };
+  const SOURCE_COLORS = {
+    lfo: '#ff4d8d', env_follow: '#ffb000', step_cv: '#2ec4b6', noise: '#8d7bff',
+    mono_env: '#7bd389', mono_lfo: '#4ea8ff', bank_follow: '#ff7a3d',
+  };
+  const SYNTH_DESTS = ['synth_cutoff', 'synth_pitch', 'master_drive', 'delay_fb'];
+  const LONG_PRESS_MS = 180;
+  const DOUBLE_TAP_MS = 320; // jack double-tap (knobs keep their own in controls.js)
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const { clamp, pct, el, button, makeKnob, drawers } = KG.UIControls;
+
   class Rack808UI {
     /**
      * melody: the app's 8-step loop array (read live).
      * onLoopChange(running) lets the app update its own loop button.
      */
-    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange }) {
+    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, clock }) {
       this.synth = synth;
       this.game = game;
       this.root = mount;
@@ -3781,11 +5952,13 @@ html, body {
       this.openShop = openShop;
       this.onLoopChange = onLoopChange || (() => {});
 
-      this.clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+      this.clock = clock || new KG.LookaheadClock({ getContext: () => synth.ctx });
       this.engine = new KG.Drum808Engine({ clock: this.clock });
       this.bay = new KG.PatchBay({
         synth,
         drum: this.engine,
+        mono,
+        bank,
         isUnlocked: () => game.has('bend_jumper'),
       });
 
@@ -4004,27 +6177,19 @@ html, body {
       this.root.classList.add('rack808');
       this.root.innerHTML = '';
 
-      const dock = el('div', 'kg-dock');
-      this.dockRack = button('kg-dock-btn', '🥁 808 RACK', () =>
-        this.openDrawer(document.body.classList.contains('kg-rack-open') ? null : 'rack'));
-      this.dockPatch = button('kg-dock-btn kg-dock-patch', '🔌 PATCH', () =>
-        this.openDrawer(document.body.classList.contains('kg-patch-open') ? null : 'patch'));
-      dock.append(this.dockRack, this.dockPatch);
+      this.dockRack = drawers.register('rack', '🥁 808', () => this.disarm());
+      this.dockPatch = drawers.register('patch', '🔌 PATCH', (open) => {
+        if (open) global.requestAnimationFrame(() => this.drawCables());
+        else this.disarm();
+      }, 'kg-dock-patch');
 
       const grid = el('div', 'rack-grid');
       grid.append(this.buildDrumPanel(), this.buildPatchPanel());
-      this.root.append(grid, dock);
+      this.root.append(grid);
     }
 
     openDrawer(which) {
-      document.body.classList.toggle('kg-rack-open', which === 'rack');
-      document.body.classList.toggle('kg-patch-open', which === 'patch');
-      this.dockRack.setAttribute('aria-expanded', String(which === 'rack'));
-      this.dockPatch.setAttribute('aria-expanded', String(which === 'patch'));
-      this.dockRack.classList.toggle('active', which === 'rack');
-      this.dockPatch.classList.toggle('active', which === 'patch');
-      if (which !== 'patch') this.disarm();
-      else global.requestAnimationFrame(() => this.drawCables());
+      drawers.open(which);
     }
 
     panelHead(title, tip) {
@@ -4340,8 +6505,9 @@ html, body {
       outs.append(el('small', '', 'OUT'));
       ins.append(el('small', '', 'IN'));
       this.jacks = { out: {}, in: {} };
-      Object.keys(KG.PatchBay.SOURCES).forEach((id) => outs.append(this.buildJack('out', id, KG.PatchBay.SOURCES[id])));
-      Object.keys(KG.PatchBay.DESTINATIONS).forEach((id) =>
+      Object.keys(KG.PatchBay.SOURCES).filter((id) => this.bay.hasJack(id))
+        .forEach((id) => outs.append(this.buildJack('out', id, KG.PatchBay.SOURCES[id])));
+      Object.keys(KG.PatchBay.DESTINATIONS).filter((id) => this.bay.hasJack(id)).forEach((id) =>
         ins.append(this.buildJack('in', id, KG.PatchBay.DESTINATIONS[id].label)));
       this.board.append(outs, ins, this.svg);
 
@@ -4652,6 +6818,817 @@ html, body {
 })(window);
 
 /**
+ * Goblin-101 panel: an SH-101-style mono synth front panel (faders and
+ * switches), arpeggiator, 100-step sequencer and key routing. Shared by the
+ * desktop and phone/tablet controllers. Audio lives in mono101-engine.js.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { clamp, pct, el, button, makeFader, makeKnob, makeSwitch, drawers } = KG.UIControls;
+  const C = global.KGDSP.common;
+
+  const OWN_ID = 'rack_101';
+
+  const fmtTime = (s) => (s < 1 ? `${Math.round(s * 1000)}ms` : `${s.toFixed(2)}s`);
+  const fmtHz = (hz) => (hz < 1000 ? `${Math.round(hz)}Hz` : `${(hz / 1000).toFixed(1)}k`);
+
+  const PRESETS = [
+    {
+      name: 'Acid Squelch',
+      params: { range: 1, saw: 1, pulse: 0, sub: 0.2, noise: 0, cutoff: 0.3, res: 0.82, envMod: 0.65, kybd: 0.5,
+        attack: 0.002, decay: 0.25, sustain: 0, release: 0.08, porta: 2, glide: 0.08, vcaMode: 1, envTrig: 0 },
+    },
+    {
+      name: 'Sub Bass',
+      params: { range: 0, saw: 0, pulse: 0.6, pw: 0, pwSource: 1, sub: 1, subMode: 0, cutoff: 0.35, res: 0.1,
+        envMod: 0.25, decay: 0.4, sustain: 0.6, release: 0.1, vcaMode: 0, porta: 0 },
+    },
+    {
+      name: 'PWM Lead',
+      params: { range: 2, saw: 0, pulse: 1, pw: 0.6, pwSource: 0, lfoRate: 3, lfoWave: 0, sub: 0.3, cutoff: 0.6,
+        res: 0.3, envMod: 0.2, attack: 0.02, decay: 0.5, sustain: 0.8, release: 0.3, vibrato: 0.25, porta: 2, glide: 0.06 },
+    },
+    {
+      name: 'Zap Perc',
+      params: { range: 1, saw: 0.6, pulse: 0, sub: 0, noise: 0.3, cutoff: 0.2, res: 0.7, envMod: 1,
+        attack: 0.0015, decay: 0.12, sustain: 0, release: 0.1, vcaMode: 0, porta: 0 },
+    },
+  ];
+
+  class Rack101UI {
+    /**
+     * engine: KG.Mono101Engine (already given the shared clock)
+     * bank: optional KG.FilterBankEngine, gated by the same keys in GATE mode
+     */
+    constructor({ synth, game, mount, engine, bank, toast, setGrimble, onQuest, openShop }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.engine = engine;
+      this.bank = bank || null;
+      this.toast = toast;
+      this.setGrimble = setGrimble;
+      this.onQuest = onQuest;
+      this.openShop = openShop;
+      this.keyTarget = 'kg'; // 'kg' | 'mono' | 'both'
+      this.controls = {};
+      this.down = new Set();
+      this.stepsSeen = 0;
+      this.spec = KG.Mono101Engine.PARAMS.reduce((o, s) => ((o[s.id] = s), o), {});
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.refresh();
+      this.synth.whenReady(() => this.wireAudio());
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist();
+      });
+      const frame = () => {
+        global.requestAnimationFrame(frame);
+        this.frame();
+      };
+      frame();
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.synth.connectInstrumentBus('mono', this.engine.outputNode);
+      this.engine.whenReady(() => this.paintLite());
+    }
+
+    unlocked() {
+      return this.game.has(OWN_ID);
+    }
+
+    /* ============================================================
+     * KEYS (called by the app for keyboard, chord pads and MIDI)
+     * ============================================================ */
+    playsMain() {
+      return this.keyTarget !== 'mono' || !this.unlocked();
+    }
+
+    keyDown(note) {
+      if (this.bank) this.bank.keyGate(true);
+      if (this.keyTarget === 'kg' || !this.unlocked()) return;
+      this.synth.init();
+      if (!this.engine.ctx) this.engine.init(this.synth.ctx);
+      this.down.add(note);
+      const what = this.engine.keyDown(note);
+      if (what === 'recorded') this.paintSeq();
+      if (what === 'transposed') this.lcd.textContent = `TRANSPOSE ${this.engine.seq.transpose >= 0 ? '+' : ''}${this.engine.seq.transpose}`;
+    }
+
+    keyUp(note) {
+      if (this.bank) this.bank.keyGate(false);
+      if (!this.down.delete(note)) return;
+      this.engine.keyUp(note);
+    }
+
+    /* ============================================================
+     * STATE
+     * ============================================================ */
+    restore() {
+      const s = this.game.state.mono101;
+      if (!s) return;
+      this.engine.importState(s);
+      if (['kg', 'mono', 'both'].includes(s.keyTarget)) this.keyTarget = s.keyTarget;
+    }
+
+    snapshot() {
+      return Object.assign(this.engine.exportState(), { keyTarget: this.keyTarget });
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.game.state.mono101 = this.snapshot();
+      this.game.save();
+    }
+
+    /** Purchases, Free-Jam toggles. */
+    refresh() {
+      if (!this.panel) return;
+      const open = this.unlocked();
+      this.panel.classList.toggle('is-locked', !open);
+      this.overlay.classList.toggle('hidden', open);
+      if (!open) {
+        this.engine.stopSeq();
+        this.engine.setArp(0);
+        this.engine.allNotesOff();
+        this.down.clear();
+      }
+      this.paintTransport();
+    }
+
+    /* ============================================================
+     * BUILD
+     * ============================================================ */
+    build() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = (this.panel = el('section', 'hw-panel mono-panel'));
+      panel.setAttribute('aria-label', 'Goblin-101 mono synth');
+
+      const head = el('div', 'hw-head');
+      head.setAttribute('data-tip', 'mono101');
+      const title = el('span', 'hw-title');
+      if (document.getElementById('tip-sheet')) title.append(button('info-btn', '?'));
+      title.append(el('h2', '', 'Goblin-101'), el('span', 'mono-badge', 'MONO'));
+      this.liteBadge = el('span', 'lite-badge hidden', 'LITE');
+      head.append(title, this.liteBadge, button('hw-close', '▼ Close', () => drawers.open(null)));
+
+      const rows = el('div', 'mono-sections');
+      rows.append(
+        this.section('VCO', 'mono101Vco', [
+          this.switch('range', 'Range', ["16'", "8'", "4'", "2'"]),
+          this.fader('vibrato', 'Mod', pct),
+          this.fader('pw', 'PW', pct),
+          this.switch('pwSource', 'PW Src', ['LFO', 'MAN', 'ENV']),
+        ]),
+        this.section('Source Mixer', 'mono101Mixer', [
+          this.fader('saw', 'Saw', pct),
+          this.fader('pulse', 'Pulse', pct),
+          this.fader('sub', 'Sub', pct),
+          this.fader('noise', 'Noise', pct),
+          this.switch('subMode', 'Sub', ['1 OCT', '2 OCT', '2 OCT ¼']),
+        ]),
+        this.section('VCF', 'mono101Vcf', [
+          this.fader('cutoff', 'Freq', (v) => fmtHz(C.normToHz(v))),
+          this.fader('res', 'Res', pct),
+          this.fader('envMod', 'Env', pct),
+          this.fader('lfoMod', 'Mod', pct),
+          this.fader('kybd', 'Kybd', pct),
+        ]),
+        this.section('VCA', 'mono101Vca', [
+          this.switch('vcaMode', 'Mode', ['ENV', 'GATE']),
+          this.fader('volume', 'Vol', pct),
+        ]),
+        this.section('Env', 'mono101Env', [
+          this.fader('attack', 'A', fmtTime),
+          this.fader('decay', 'D', fmtTime),
+          this.fader('sustain', 'S', pct),
+          this.fader('release', 'R', fmtTime),
+          this.switch('envTrig', 'Trig', ['GATE+TRIG', 'GATE', 'LFO']),
+        ]),
+        this.section('Modulator', 'mono101Mod', [
+          this.fader('lfoRate', 'Rate', (v) => `${v.toFixed(v < 10 ? 1 : 0)}Hz`),
+          this.switch('lfoWave', 'Wave', ['TRI', 'SQR', 'RND', 'NOISE']),
+        ]),
+        this.section('Glide + Bend', 'mono101Glide', [
+          this.switch('porta', 'Porta', ['OFF', 'ON', 'AUTO']),
+          this.fader('glide', 'Time', fmtTime),
+          this.knob('bend', 'Bend', (v) => `${v > 0 ? '+' : ''}${Math.round(v)} st`),
+        ])
+      );
+
+      panel.append(head, this.buildSeq(), rows, this.buildFooter());
+
+      this.overlay = el('div', 'mono-lock');
+      const box = el('div', 'mono-lock-box');
+      box.append(
+        el('div', 'lock-icon', '🔒'),
+        el('p', '', 'Goblin-101 Mono Synth'),
+        button('btn btn-unlock', 'Unlock in Shop (150 🪙)', () => this.openShop('modules'))
+      );
+      this.overlay.append(box);
+      panel.append(this.overlay);
+
+      this.root.append(panel);
+      this.dockBtn = drawers.register('mono', '🎛️ 101');
+    }
+
+    section(title, tip, controls) {
+      const s = el('div', 'mono-section');
+      const h = el('div', 'mono-section-head', title);
+      h.setAttribute('data-tip', tip);
+      if (document.getElementById('tip-sheet')) h.prepend(button('info-btn', '?'));
+      const body = el('div', 'mono-section-body');
+      controls.forEach((c) => body.append(c.el));
+      s.append(h, body);
+      return s;
+    }
+
+    fader(id, label, fmt, short) {
+      const spec = this.spec[id];
+      const exp = spec.curve === 'exp';
+      const v = this.engine.params[id];
+      const ctl = makeFader({
+        label: `${label}`,
+        short: short || label,
+        min: exp ? 0 : spec.min,
+        max: exp ? 1 : spec.max,
+        step: exp ? 0.001 : spec.step || (spec.max - spec.min) / 200,
+        value: exp ? C.toNorm(spec, v) : v,
+        def: exp ? C.toNorm(spec, spec.def) : spec.def,
+        fmt: exp ? (t) => fmt(C.fromNorm(spec, t)) : fmt,
+        onInput: (t) => this.setParam(id, exp ? C.fromNorm(spec, t) : t),
+        onLocked: () => this.openShop('modules'),
+      });
+      ctl.exp = exp;
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    knob(id, label, fmt) {
+      const spec = this.spec[id];
+      const ctl = makeKnob({
+        label, min: spec.min, max: spec.max, step: 0.5, value: this.engine.params[id], def: spec.def, fmt,
+        onInput: (v) => this.setParam(id, v),
+      });
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    switch(id, label, options) {
+      const ctl = makeSwitch({
+        label, options, value: this.engine.params[id],
+        onInput: (v) => this.setParam(id, v),
+      });
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    setParam(id, v) {
+      this.synth.init();
+      this.engine.setParam(id, v);
+      this.schedulePersist();
+      if (id === 'res' && this.engine.params.res >= 0.9 && this.isSounding()) {
+        this.onQuest(this.game.advanceQuest('q_101_squelch', 1));
+      }
+    }
+
+    buildSeq() {
+      const box = el('div', 'mono-seq');
+      box.setAttribute('data-tip', 'mono101Seq');
+      const e = this.engine;
+
+      this.arpSwitch = makeSwitch({
+        label: 'Arp', options: ['OFF', 'UP', 'U&D', 'DOWN'], value: e.arp.mode,
+        onInput: (v) => {
+          if (v && e.seq.playing) e.stopSeq();
+          e.setArp(v);
+          this.paintTransport();
+          this.schedulePersist();
+        },
+      });
+      this.octSwitch = makeSwitch({
+        label: 'Oct', options: [{ label: '1', value: 1 }, { label: '2', value: 2 }, { label: '3', value: 3 }],
+        value: e.arp.octaves,
+        onInput: (v) => {
+          e.setArpOctaves(v);
+          this.schedulePersist();
+        },
+      });
+      this.rateSwitch = makeSwitch({
+        label: 'Rate', options: [{ label: '1/16', value: 1 }, { label: '1/8', value: 2 }], value: e.stepTicks,
+        onInput: (v) => {
+          e.setStepRate(v);
+          this.schedulePersist();
+        },
+      });
+      this.btnHold = button('hw-btn', 'HOLD', () => {
+        e.setLatch(!e.arp.latch);
+        this.paintTransport();
+        this.schedulePersist();
+      });
+
+      this.btnPlay = button('hw-btn hw-go', '▶ SEQ', () => {
+        this.synth.init();
+        if (!e.ctx) e.init(this.synth.ctx);
+        if (e.seq.playing) e.stopSeq();
+        else if (!e.startSeq()) this.toast('Record some steps first: press ● REC and play notes');
+        this.arpSwitch.set(e.arp.mode);
+        this.paintTransport();
+      });
+      this.btnRec = button('hw-btn hw-rec', '● REC', () => {
+        if (this.keyTarget === 'kg') this.setKeyTarget('mono');
+        e.setRecording(!e.seq.recording);
+        if (e.seq.recording) this.toast('Recording: play notes; REST and TIE add steps');
+        else this.schedulePersist();
+        this.paintTransport();
+        this.paintSeq();
+      });
+      this.btnRest = button('hw-btn', 'REST', () => {
+        if (e.addRest()) this.paintSeq();
+      });
+      this.btnTie = button('hw-btn', 'TIE', () => {
+        if (e.addTie()) this.paintSeq();
+      });
+      const clear = button('hw-btn hw-danger', 'CLEAR', () => {
+        e.clearSeq();
+        this.paintSeq();
+        this.paintTransport();
+        this.schedulePersist();
+      });
+      this.lcd = el('div', 'hw-lcd mono-lcd');
+
+      this.keySwitch = makeSwitch({
+        label: 'Keys play',
+        options: [{ label: 'KNOBGOBLIN', value: 'kg' }, { label: '101', value: 'mono' }, { label: 'BOTH', value: 'both' }],
+        value: this.keyTarget,
+        onInput: (v) => this.setKeyTarget(v),
+        className: 'mono-keys',
+      });
+
+      const arpRow = el('div', 'mono-seq-row');
+      arpRow.append(this.arpSwitch.el, this.octSwitch.el, this.rateSwitch.el, this.btnHold);
+      const seqRow = el('div', 'mono-seq-row');
+      seqRow.append(this.btnPlay, this.btnRec, this.btnRest, this.btnTie, clear, this.lcd);
+      box.append(this.keySwitch.el, arpRow, seqRow);
+      this.paintSeq();
+      return box;
+    }
+
+    buildFooter() {
+      const foot = el('div', 'mono-presets');
+      foot.append(el('small', '', 'PATCHES'));
+      PRESETS.forEach((p) => foot.append(button('hw-btn', p.name, () => this.loadPreset(p))));
+      return foot;
+    }
+
+    setKeyTarget(v) {
+      if (!['kg', 'mono', 'both'].includes(v)) return;
+      this.keyTarget = v;
+      this.keySwitch.set(v);
+      if (v === 'kg') {
+        this.engine.setArp(0);
+        this.arpSwitch.set(0);
+        this.engine.allNotesOff();
+        this.down.clear();
+      }
+      this.paintTransport();
+      this.schedulePersist();
+    }
+
+    loadPreset(p) {
+      const defaults = KG.Mono101Engine.PARAMS.reduce((o, s) => ((o[s.id] = s.def), o), {});
+      const next = Object.assign(defaults, p.params);
+      Object.keys(next).forEach((id) => this.engine.setParam(id, next[id]));
+      this.syncControls();
+      this.schedulePersist();
+      if (this.keyTarget === 'kg') this.setKeyTarget('mono');
+      this.toast(`Goblin-101: ${p.name}`);
+    }
+
+    syncControls() {
+      Object.keys(this.controls).forEach((id) => {
+        const c = this.controls[id];
+        const v = this.engine.params[id];
+        c.set(c.exp ? C.toNorm(this.spec[id], v) : v);
+      });
+    }
+
+    /* ============================================================
+     * PAINT + FRAME
+     * ============================================================ */
+    paintLite() {
+      this.liteBadge.classList.toggle('hidden', !this.engine.lite);
+      if (this.engine.lite) this.liteBadge.title = `Simple mode: ${this.engine.liteReason}`;
+    }
+
+    paintSeq() {
+      const s = this.engine.seq;
+      if (s.recording) this.lcd.textContent = `REC ${s.steps.length}/${KG.Mono101Engine.MAX_STEPS}`;
+      else if (s.playing) this.lcd.textContent = `STEP ${s.pos || 1}/${s.steps.length}`;
+      else this.lcd.textContent = s.steps.length ? `${s.steps.length} STEPS` : 'EMPTY';
+    }
+
+    paintTransport() {
+      if (!this.btnPlay) return;
+      const e = this.engine;
+      this.btnPlay.textContent = e.seq.playing ? '■ SEQ' : '▶ SEQ';
+      this.btnPlay.classList.toggle('on', e.seq.playing);
+      this.btnRec.classList.toggle('on', e.seq.recording);
+      this.btnHold.classList.toggle('on', e.arp.latch);
+      [this.btnRest, this.btnTie].forEach((b) => { b.disabled = !e.seq.recording; });
+      if (this.dockBtn) this.dockBtn.classList.toggle('busy', e.seq.playing || (e.arp.mode > 0 && e._arpNotes().length > 0));
+      this.paintSeq();
+    }
+
+    isSounding() {
+      const e = this.engine;
+      return this.down.size > 0 || e.seq.playing || (e.arp.mode > 0 && e._arpNotes().length > 0);
+    }
+
+    frame() {
+      const ctx = this.synth.ctx;
+      if (!ctx || !this.lcd) return;
+      const ev = this.engine.drainVisual(ctx.currentTime);
+      if (!ev) return;
+      this.stepsSeen += 1;
+      if (ev.kind === 'seq') this.lcd.textContent = `STEP ${ev.index + 1}/${this.engine.seq.steps.length}`;
+      else this.lcd.textContent = `ARP ${ev.index + 1}`;
+      this.lcd.classList.toggle('blink', this.stepsSeen % 2 === 0);
+      if (this.stepsSeen >= 16) this.onQuest(this.game.advanceQuest('q_101_arp', 1));
+      if (this.engine.params.res >= 0.9) this.onQuest(this.game.advanceQuest('q_101_squelch', 1));
+    }
+  }
+
+  Rack101UI.PRESETS = PRESETS;
+  KG.Rack101UI = Rack101UI;
+})(window);
+
+/**
+ * Gnasher Bank panel: a Filterbank-style dual filter insert. Pick which bus it
+ * sits on (KnobGoblin synth, Goblin-101, 808 or the whole master), then drive,
+ * filter and modulate it. Audio lives in filterbank-engine.js.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { pct, el, button, makeKnob, makeSwitch, drawers } = KG.UIControls;
+  const C = global.KGDSP.common;
+
+  const OWN_ID = 'fx_gnasher';
+  const INSERTS = [
+    { label: 'OFF', value: 'off' },
+    { label: 'KNOBGOBLIN', value: 'synth' },
+    { label: '101', value: 'mono' },
+    { label: '808', value: '808' },
+    { label: 'MASTER', value: 'master' },
+  ];
+  const MODES = ['LP', 'BP', 'HP', 'NOTCH'];
+
+  const fmtTime = (s) => (s < 1 ? `${Math.round(s * 1000)}ms` : `${s.toFixed(2)}s`);
+  const fmtHz = (hz) => (hz < 1000 ? `${Math.round(hz)}Hz` : `${(hz / 1000).toFixed(1)}k`);
+  const fmtBi = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+
+  const PRESETS = [
+    {
+      name: 'Drum Smasher', insert: '808',
+      params: { drive: 0.7, mode1: 0, cut1: 0.5, res1: 0.55, mode2: 1, cut2: 0.55, res2: 0.3, routing: 0, interDrive: 0.6,
+        envTrig: 0, envAmt: 0.5, threshold: 0.25, attack: 0.002, decay: 0.15, sustain: 0, mix: 1, output: 0.6 },
+    },
+    {
+      name: 'Vowel Morph',
+      params: { drive: 0.2, mode1: 1, cut1: 0.45, res1: 0.75, mode2: 1, cut2: 0.62, res2: 0.75, routing: 1,
+        lfoAmt: 0.5, lfoRate: 0.5, lfoWave: 0, envAmt: 0, mix: 1, output: 0.8 },
+    },
+    {
+      name: 'Self-Osc Drone',
+      params: { drive: 0.3, mode1: 0, cut1: 0.35, res1: 1, mode2: 2, cut2: 0.2, res2: 0.2, routing: 0,
+        lfoAmt: 0.2, lfoRate: 0.1, envAmt: 0, mix: 0.7, output: 0.6 },
+    },
+    {
+      name: 'Phaser Bite',
+      params: { drive: 0.35, mode1: 0, cut1: 0.5, res1: 0.6, mode2: 0, cut2: 0.52, res2: 0.6, routing: 2,
+        lfoAmt: 0.4, lfoRate: 0.3, lfoWave: 0, envAmt: 0, mix: 1, output: 0.8 },
+    },
+  ];
+
+  class FilterBankUI {
+    /** engine: KG.FilterBankEngine. bay: the 808 rack's PatchBay (for loop checks). */
+    constructor({ synth, game, mount, engine, bay, clock, toast, setGrimble, onQuest, openShop }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.engine = engine;
+      this.bay = bay || null;
+      this.clock = clock || null;
+      this.toast = toast;
+      this.setGrimble = setGrimble;
+      this.onQuest = onQuest;
+      this.openShop = openShop;
+      this.insert = 'off';
+      this.controls = {};
+      this.spec = KG.FilterBankEngine.PARAMS.reduce((o, s) => ((o[s.id] = s), o), {});
+      this.followSince = 0;
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.refresh();
+      this.synth.whenReady(() => this.wireAudio());
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist();
+      });
+      const frame = () => {
+        global.requestAnimationFrame(frame);
+        this.frame();
+      };
+      frame();
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.meter = this.synth.ctx.createAnalyser();
+      this.meter.fftSize = 32;
+      this.meterBuf = new Float32Array(32);
+      this.engine.followOut.connect(this.meter);
+      this.applyInsert();
+      this.engine.whenReady(() => this.paintLite());
+    }
+
+    unlocked() {
+      return this.game.has(OWN_ID);
+    }
+
+    applyInsert() {
+      const id = this.unlocked() ? this.insert : 'off';
+      this.synth.setInsert(id, { input: this.engine.input, output: this.engine.output });
+    }
+
+    setInsert(id) {
+      if (id !== 'off' && this.bay && this.bay.canInsert && !this.bay.canInsert(id)) {
+        this.setGrimble(KG.GRIMBLE_LINES.patchCycle);
+        this.toast('Blocked: a Gnasher Follow cable would loop through that bus');
+        this.controls.insert.set(this.insert);
+        return;
+      }
+      this.synth.init();
+      this.insert = id;
+      this.controls.insert.set(id);
+      this.applyInsert();
+      this.paintInsert();
+      this.schedulePersist();
+    }
+
+    /* ---------- state ---------- */
+    restore() {
+      const s = this.game.state.gnasher;
+      if (!s) return;
+      this.engine.importState(s);
+      if (INSERTS.some((i) => i.value === s.insert)) this.insert = s.insert;
+    }
+
+    snapshot() {
+      return Object.assign(this.engine.exportState(), { insert: this.insert });
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.game.state.gnasher = this.snapshot();
+      this.game.save();
+    }
+
+    refresh() {
+      if (!this.panel) return;
+      const open = this.unlocked();
+      this.panel.classList.toggle('is-locked', !open);
+      this.overlay.classList.toggle('hidden', open);
+      if (this.synth.ctx) this.applyInsert();
+      this.paintInsert();
+    }
+
+    /* ---------- build ---------- */
+    build() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = (this.panel = el('section', 'hw-panel bank-panel'));
+      panel.setAttribute('aria-label', 'Gnasher Bank dual filter');
+
+      const head = el('div', 'hw-head');
+      head.setAttribute('data-tip', 'gnasher');
+      const title = el('span', 'hw-title');
+      if (document.getElementById('tip-sheet')) title.append(button('info-btn', '?'));
+      title.append(el('h2', '', 'Gnasher Bank'), el('span', 'mono-badge', 'DUAL FILTER'));
+      this.liteBadge = el('span', 'lite-badge hidden', 'LITE');
+      head.append(title, this.liteBadge, button('hw-close', '▼ Close', () => drawers.open(null)));
+
+      this.controls.insert = makeSwitch({
+        label: 'Insert on', options: INSERTS, value: this.insert,
+        onInput: (v) => this.setInsert(v), className: 'bank-insert',
+      });
+      const meterRow = el('div', 'env-row');
+      const bar = el('span', 'env-bar');
+      this.followFill = el('span', 'env-fill');
+      bar.append(this.followFill);
+      this.gateLed = el('span', 'duck-led');
+      meterRow.append(el('small', '', 'FOLLOW'), bar, this.gateLed, el('small', '', 'TRIG'));
+
+      const grid = el('div', 'bank-sections');
+      grid.append(
+        this.section('Input', 'gnasherInput', [this.knob('drive', 'Drive', pct)]),
+        this.section('Filter 1', 'gnasherFilters', [
+          this.knob('cut1', 'Cutoff', (v) => fmtHz(C.normToHz(v))),
+          this.knob('res1', 'Res', pct),
+          this.switch('mode1', '', MODES),
+        ]),
+        this.section('Filter 2', 'gnasherFilters', [
+          this.knob('cut2', 'Cutoff', (v) => fmtHz(C.normToHz(v))),
+          this.knob('res2', 'Res', pct),
+          this.switch('mode2', '', MODES),
+        ]),
+        this.section('Routing', 'gnasherRouting', [
+          this.switch('routing', '', ['SERIES', 'PARALLEL', 'DIFF']),
+          this.knob('interDrive', 'Grit', pct),
+          this.switch('target', 'Mod to', ['BOTH', 'F1', 'F2']),
+        ]),
+        this.section('Mod Amount', 'gnasherMod', [
+          this.knob('followAmt', 'Follow', fmtBi),
+          this.knob('envAmt', 'Env', fmtBi),
+          this.knob('lfoAmt', 'LFO', fmtBi),
+        ]),
+        this.section('Envelope', 'gnasherEnv', [
+          this.knob('attack', 'A', fmtTime),
+          this.knob('decay', 'D', fmtTime),
+          this.knob('sustain', 'S', pct),
+          this.knob('release', 'R', fmtTime),
+          this.switch('envTrig', 'Trigger', ['FOLLOW', 'GATE', 'LFO']),
+          this.knob('threshold', 'Thresh', pct),
+          this.gateSwitch(),
+        ]),
+        this.section('LFO', 'gnasherLfo', [
+          this.knob('lfoRate', 'Rate', (v) => `${v.toFixed(v < 10 ? 2 : 1)}Hz`),
+          this.switch('lfoWave', '', ['TRI', 'SQR', 'RND', 'NOISE', 'SAW']),
+          this.syncSwitch(),
+        ]),
+        this.section('Output', 'gnasherOut', [this.knob('mix', 'Mix', pct), this.knob('output', 'Level', pct)])
+      );
+
+      const foot = el('div', 'mono-presets');
+      foot.append(el('small', '', 'PATCHES'));
+      PRESETS.forEach((p) => foot.append(button('hw-btn', p.name, () => this.loadPreset(p))));
+
+      panel.append(head, this.controls.insert.el, meterRow, grid, foot);
+
+      this.overlay = el('div', 'mono-lock');
+      const box = el('div', 'mono-lock-box');
+      box.append(
+        el('div', 'lock-icon', '🔒'),
+        el('p', '', 'Gnasher Bank Dual Filter'),
+        button('btn btn-unlock', 'Unlock in Shop (160 🪙)', () => this.openShop('modules'))
+      );
+      this.overlay.append(box);
+      panel.append(this.overlay);
+      this.root.append(panel);
+      this.dockBtn = drawers.register('bank', '🦷 GNASH');
+    }
+
+    section(title, tip, controls) {
+      const s = el('div', 'mono-section bank-section');
+      const h = el('div', 'mono-section-head', title);
+      h.setAttribute('data-tip', tip);
+      if (document.getElementById('tip-sheet')) h.prepend(button('info-btn', '?'));
+      const body = el('div', 'mono-section-body');
+      controls.forEach((c) => body.append(c.el));
+      s.append(h, body);
+      return s;
+    }
+
+    knob(id, label, fmt) {
+      const spec = this.spec[id];
+      const exp = spec.curve === 'exp';
+      const v = this.engine.params[id];
+      const ctl = makeKnob({
+        label,
+        min: exp ? 0 : spec.min,
+        max: exp ? 1 : spec.max,
+        step: exp ? 0.001 : (spec.max - spec.min) / 200,
+        value: exp ? C.toNorm(spec, v) : v,
+        def: exp ? C.toNorm(spec, spec.def) : spec.def,
+        fmt: exp ? (t) => fmt(C.fromNorm(spec, t)) : fmt,
+        onInput: (t) => this.setParam(id, exp ? C.fromNorm(spec, t) : t),
+      });
+      ctl.exp = exp;
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    switch(id, label, options) {
+      const ctl = makeSwitch({ label, options, value: this.engine.params[id], onInput: (v) => this.setParam(id, v) });
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    syncSwitch() {
+      return makeSwitch({
+        label: 'Sync', options: KG.FilterBankEngine.SYNC_LABELS, value: this.engine.lfoSync,
+        onInput: (v) => {
+          this.engine.setLfoSync(v);
+          if (this.controls.lfoRate) this.controls.lfoRate.set(C.toNorm(this.spec.lfoRate, this.engine.params.lfoRate));
+          this.schedulePersist();
+        },
+      });
+    }
+
+    gateSwitch() {
+      return makeSwitch({
+        label: 'Gate every',
+        options: [{ label: '1/16', value: 1 }, { label: '1/8', value: 2 }, { label: '1/4', value: 4 }],
+        value: this.engine.gateTicks,
+        onInput: (v) => {
+          this.engine.setGateTicks(v);
+          this.schedulePersist();
+        },
+      });
+    }
+
+    setParam(id, v) {
+      this.synth.init();
+      this.engine.setParam(id, v);
+      this.schedulePersist();
+    }
+
+    loadPreset(p) {
+      const defaults = KG.FilterBankEngine.PARAMS.reduce((o, s) => ((o[s.id] = s.def), o), {});
+      const next = Object.assign(defaults, p.params);
+      Object.keys(next).forEach((id) => this.engine.setParam(id, next[id]));
+      Object.keys(this.controls).forEach((id) => {
+        const c = this.controls[id];
+        if (id === 'insert') return;
+        const v = this.engine.params[id];
+        c.set(c.exp ? C.toNorm(this.spec[id], v) : v);
+      });
+      if (p.insert && this.insert === 'off') this.setInsert(p.insert);
+      else if (this.insert === 'off') this.setInsert('master');
+      this.schedulePersist();
+      this.toast(`Gnasher Bank: ${p.name}`);
+    }
+
+    paintLite() {
+      this.liteBadge.classList.toggle('hidden', !this.engine.lite);
+      if (this.engine.lite) this.liteBadge.title = `Simple mode: ${this.engine.liteReason}`;
+    }
+
+    paintInsert() {
+      if (this.dockBtn) this.dockBtn.classList.toggle('busy', this.unlocked() && this.insert !== 'off');
+    }
+
+    frame() {
+      if (!this.meter) return;
+      this.meter.getFloatTimeDomainData(this.meterBuf);
+      const f = Math.max(0, Math.min(1, this.meterBuf[this.meterBuf.length - 1] || 0));
+      const width = `${Math.round(f * 100)}%`;
+      if (this.followFill.style.width !== width) this.followFill.style.width = width;
+      const p = this.engine.params;
+      this.gateLed.classList.toggle('on', p.envTrig === 0 && f > p.threshold);
+
+      // Quest: the follower pumping the filter on the 808 while it plays
+      const pumping = this.insert === '808' && this.unlocked() && this.clock && this.clock.drumsEnabled &&
+        p.envTrig === 0 && Math.abs(p.envAmt) > 0.2 && f > p.threshold;
+      if (pumping) {
+        const now = this.synth.ctx.currentTime;
+        if (!this.followSince) this.followSince = now;
+        if (now - this.followSince > 0.2) this.onQuest(this.game.advanceQuest('q_gnasher_follow', 1));
+      } else if (this.clock && !this.clock.drumsEnabled) {
+        this.followSince = 0;
+      }
+    }
+  }
+
+  FilterBankUI.PRESETS = PRESETS;
+  KG.FilterBankUI = FilterBankUI;
+})(window);
+
+/**
  * KnobGoblin Mobile & Tablet UI Controller (Samsung S24+ & Galaxy Tab)
  * Features multi-touch pointer keys/chords, tap-to-explain (?) tooltips + hover support.
  */
@@ -4661,6 +7638,23 @@ html, body {
   const KG = global.KnobGoblin;
   const synth = new KG.SynthEngine();
   const game = new KG.GameState();
+
+  // Goblin-101 + Gnasher Bank share the 808's clock; keys can play either synth
+  const clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+  const mono = new KG.Mono101Engine({ clock });
+  const bank = new KG.FilterBankEngine({ clock });
+  let mono101UI = null;
+  let gnasherUI = null;
+
+  function keyOn(note, vel) {
+    if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
+    if (mono101UI) mono101UI.keyDown(note);
+  }
+
+  function keyOff(note) {
+    synth.noteOff(note);
+    if (mono101UI) mono101UI.keyUp(note);
+  }
 
   const KEYS = [
     { key: 'a', offset: 0, label: 'C', black: false },
@@ -4805,6 +7799,8 @@ html, body {
     }
 
     if (rack) rack.refresh();
+    if (mono101UI) mono101UI.refresh();
+    if (gnasherUI) gnasherUI.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) renderShop();
@@ -5014,7 +8010,7 @@ html, body {
         e.preventDefault();
         el.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { midi, el });
-        synth.noteOn(midi);
+        keyOn(midi);
         el.classList.add('active');
         handleQuestResult(game.recordNotePlayed());
       });
@@ -5022,7 +8018,7 @@ html, body {
         const hit = activePointers.get(e.pointerId);
         if (!hit) return;
         activePointers.delete(e.pointerId);
-        synth.noteOff(hit.midi);
+        keyOff(hit.midi);
         hit.el.classList.remove('active');
       };
       el.addEventListener('pointerup', release);
@@ -5065,12 +8061,12 @@ html, body {
         e.preventDefault();
         btn.setPointerCapture(e.pointerId);
         btn.classList.add('active');
-        pad.notes.forEach((n) => synth.noteOn(n, 0.62));
+        pad.notes.forEach((n) => keyOn(n, 0.62));
         handleQuestResult(game.recordNotePlayed());
       });
       const up = () => {
         btn.classList.remove('active');
-        pad.notes.forEach((n) => synth.noteOff(n));
+        pad.notes.forEach((n) => keyOff(n));
       };
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
@@ -5115,6 +8111,9 @@ html, body {
     rack = new KG.Rack808UI({
       synth,
       game,
+      clock,
+      mono,
+      bank,
       mount: $('rack808-mount'),
       melody: seqPattern,
       toast: showToast,
@@ -5124,6 +8123,11 @@ html, body {
       onLoopChange,
     });
     rack.mount();
+    const shared = { synth, game, toast: showToast, setGrimble, onQuest: handleQuestResult, openShop };
+    mono101UI = new KG.Rack101UI(Object.assign({ mount: $('mono101-mount'), engine: mono, bank }, shared));
+    mono101UI.mount();
+    gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
+    gnasherUI.mount();
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }
@@ -5265,12 +8269,12 @@ html, body {
     synth.onMidiNote = (type, note, vel) => {
       const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (type === 'on') {
-        synth.noteOn(note, vel);
+        keyOn(note, vel);
         if (key) key.classList.add('active');
         if (synth.ctx.state === 'suspended') showToast('🔇 MIDI received! Tap the screen once for sound.');
         handleQuestResult(game.recordNotePlayed());
       } else {
-        synth.noteOff(note);
+        keyOff(note);
         if (key) key.classList.remove('active');
       }
     };
@@ -5367,7 +8371,7 @@ html, body {
       if (!def || heldPCKeys.has(k)) return;
       heldPCKeys.add(k);
       const midi = (baseOctave + 1) * 12 + def.offset;
-      synth.noteOn(midi);
+      keyOn(midi);
       const el = document.querySelector(`[data-key="${k}"]`);
       if (el) el.classList.add('active');
       handleQuestResult(game.recordNotePlayed());
@@ -5378,7 +8382,7 @@ html, body {
       heldPCKeys.delete(k);
       const def = KEYS.find((x) => x.key === k);
       if (!def) return;
-      synth.noteOff((baseOctave + 1) * 12 + def.offset);
+      keyOff((baseOctave + 1) * 12 + def.offset);
       const el = document.querySelector(`[data-key="${k}"]`);
       if (el) el.classList.remove('active');
     });
