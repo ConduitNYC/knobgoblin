@@ -318,6 +318,7 @@
           label, min, max, step, def, fmt, value: p[key],
           onLocked: locked,
           onInput: (v) => {
+            if (this.onParam) this.onParam(key, v, this.engine.params[key]);
             this.engine.setParam(key, v);
             this.schedulePersist();
           },
@@ -330,12 +331,16 @@
       };
       this.knobs.bpm = makeKnob({
         label: 'Tempo', min: 60, max: 180, step: 1, def: 112, value: this.clock.bpm,
-        fmt: (v) => `${Math.round(v)}`, onInput: (v) => this.setBpm(v),
+        fmt: (v) => `${Math.round(v)}`, onInput: (v) => {
+          if (this.onParam) this.onParam('bpm', v, this.clock.bpm);
+          this.setBpm(v);
+        },
       });
       this.knobs.swing = makeKnob({
         label: 'Swing', min: 0, max: 65, step: 1, def: 0, value: this.clock.swing,
         fmt: (v) => `${Math.round(v)}%`,
         onInput: (v) => {
+          if (this.onParam) this.onParam('swing', v, this.clock.swing);
           this.clock.setSwing(v);
           this.schedulePersist();
         },

@@ -52,3 +52,9 @@ node tests/verify-808-patch.js     # 808, clock and patch bay
 3. **Phase 2 — Phone & Tablet:** Touch-friendly mobile build sharing the same UI and engine.
 4. **Phase 3 — Commercial Pro & Native Rust Apps:** Paid Desktop & native Rust DSP audio apps to fund ongoing development.
 5. **Phase 4 — Kickstarter & Limited-Edition Hardware Synth:** Backer rewards including the **Super Secret Hardware Blueprints** (DIY Raspberry Pi/microcontroller kit) and hand-built, numbered limited-edition physical KnobGoblin synths.
+
+## Recording tracks
+
+Two lanes sit above the keyboard. Press **● 1** or **● 2** and play; press it again to loop the take.
+The first take sets the loop length (whole bars, locked to the 808's tempo). Knob, fader and
+switch moves made while recording are saved too and replayed. Test: `node tests/verify-tracks.js`.

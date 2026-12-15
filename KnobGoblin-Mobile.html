@@ -686,6 +686,24 @@ input[type="range"] {
   .kg-dock-btn { padding: 7px 4px; font-size: 11px; }
 }
 
+/* ---------- two recording tracks above the keyboard ---------- */
+.kg-tracks { display: flex; gap: 6px; margin-bottom: 8px; align-items: stretch; }
+.kg-track-play { width: 40px; flex-shrink: 0; }
+.kg-track-rows { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kg-track { display: flex; gap: 4px; align-items: stretch; }
+.kg-track-rec, .kg-track-clear { flex-shrink: 0; min-width: 38px; padding: 2px 6px; }
+.kg-track-rec.on { background: #e63946; color: #fff; }
+.kg-track-play.on { background: #2a9d8f; color: #fff; }
+.kg-track-lane {
+  position: relative; flex: 1; height: 32px; overflow: hidden; border-radius: 6px;
+  background: #12151c repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 25%);
+}
+.kg-track-events { position: absolute; inset: 0; }
+.kg-track-note { position: absolute; height: 4px; min-width: 3px; border-radius: 2px; background: #ffb703; }
+.kg-track-param { position: absolute; bottom: 0; width: 2px; height: 6px; background: #4cc9f0; }
+.kg-track-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.kg-track-empty { position: absolute; left: 8px; top: 8px; font-size: 11px; color: #8a93a6; white-space: nowrap; }
+
   </style>
 </head>
 <body>
@@ -871,6 +889,7 @@ input[type="range"] {
     </div>
 
     <section class="play-deck">
+      <div id="tracks-mount"></div>
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
         <button class="deck-tab" data-tab="chords" id="tab-chords">✨ Chords 🔒</button>
@@ -4346,6 +4365,242 @@ input[type="range"] {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
+ * Two-track note + parameter recorder. No DOM and no audio nodes: the caller
+ * says how to play a note or apply a parameter.
+ *
+ * Positions are in 16th-note steps on the shared LookaheadClock, so takes stay
+ * in time with the 808 and follow tempo changes. The first take sets the loop
+ * length (rounded up to a whole bar); both tracks then loop together.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const BAR = 16;
+  const MAX_EVENTS = 4000;
+  const RANK = { off: 0, param: 1, on: 2 };
+
+  class TrackRecorder {
+    constructor({ clock, getContext, play, count = 2 }) {
+      this.clock = clock;
+      this.getContext = getContext;
+      this.play = play; // { noteOn(ev), noteOff(ev), param(ev) }
+      this.tracks = Array.from({ length: count }, () => ({ events: [] }));
+      this.loopSteps = 0; // 0 until the first take is finished
+      this.playing = false;
+      this.recording = null; // track index
+      this.origin = null; // clock tick where step 0 sits
+      this.applying = false; // true while playback is moving controls
+      this.onChange = () => {};
+      this._open = new Map(); // live notes being recorded
+      this._sounding = new Map(); // playback notes still held
+      this._timers = new Set();
+      this._lastParam = {};
+      this._touched = {};
+      clock.subscribe((tick, time, stepDur) => this._step(tick, time, stepDur));
+    }
+
+    /* ---------- transport ---------- */
+
+    start() {
+      if (this.playing) return;
+      this.playing = true;
+      this.origin = null; // taken on the next bar line
+      this.clock.setHold('tracks', true);
+      this.onChange();
+    }
+
+    stop() {
+      this._endTake();
+      this.playing = false;
+      this.origin = null;
+      this._timers.forEach((t) => clearTimeout(t));
+      this._timers.clear();
+      this._sounding.forEach((ev) => this.play.noteOff(ev));
+      this._sounding.clear();
+      this.clock.setHold('tracks', false);
+      this.onChange();
+    }
+
+    /** Arm a track; pressing it again ends the take and keeps looping. */
+    record(index) {
+      if (this.recording === index) {
+        this._endTake();
+      } else {
+        this._endTake();
+        this.recording = index;
+        this._lastParam = {};
+        this.start();
+      }
+      this.onChange();
+    }
+
+    clear(index) {
+      if (this.recording === index) {
+        this._open.clear();
+        this.recording = null;
+      }
+      this.tracks[index].events = [];
+      [...this._sounding].forEach(([key, ev]) => {
+        if (ev.track !== index) return;
+        this.play.noteOff(ev);
+        this._sounding.delete(key);
+      });
+      if (this.tracks.every((t) => !t.events.length)) this.loopSteps = 0;
+      this.onChange();
+    }
+
+    /** Steps since the start of the loop, or null when not running yet. */
+    position() {
+      const ctx = this.getContext();
+      if (!this.playing || this.origin === null || !ctx) return null;
+      const c = this.clock;
+      const pos = c.tick - (c.nextStepTime - ctx.currentTime) / c.stepDuration() - this.origin;
+      if (pos < 0) return 0;
+      return this.loopSteps ? pos % this.loopSteps : pos;
+    }
+
+    /* ---------- capture ---------- */
+
+    _add(ev) {
+      const list = this.tracks[this.recording].events;
+      if (list.length >= MAX_EVENTS) return false;
+      list.push(ev);
+      return true;
+    }
+
+    _now() {
+      // notes played while waiting for the bar line land on step 0
+      return this.position() || 0;
+    }
+
+    noteOn(note, vel, target) {
+      if (this.recording === null || this._open.has(note)) return;
+      const ev = { t: this._now(), type: 'on', note, vel, target };
+      if (!this._add(ev)) return;
+      this._open.set(note, ev);
+      this.onChange();
+    }
+
+    noteOff(note) {
+      const on = this._open.get(note);
+      if (!on || this.recording === null) return;
+      this._open.delete(note);
+      let t = this._now();
+      if (t === on.t) t += 0.25; // released before the clock moved
+      this.tracks[this.recording].events.push({ t, type: 'off', note, target: on.target });
+      this.onChange();
+    }
+
+    param(target, id, value, prev) {
+      if (this.recording === null || this.applying || value === prev) return;
+      const key = `${target}.${id}`;
+      const t = this._now();
+      const track = this.tracks[this.recording];
+      const has = track.events.some((e) => e.type === 'param' && e.key === key);
+      const last = this._lastParam[key];
+      if (last !== undefined) {
+        // moving a control replaces what was there since the previous move
+        track.events = track.events.filter((e) => {
+          if (e.type !== 'param' || e.key !== key) return true;
+          return t >= last ? !(e.t > last && e.t <= t) : !(e.t > last || e.t <= t);
+        });
+      }
+      // remember where the control started so each loop begins the same way
+      if (!has && prev !== undefined && t > 0) this._add({ t: 0, type: 'param', key, target, id, value: prev });
+      this._add({ t, type: 'param', key, target, id, value });
+      this._lastParam[key] = t;
+      this._touched[key] = Date.now();
+      this.onChange();
+    }
+
+    _endTake() {
+      if (this.recording === null) return;
+      Array.from(this._open.keys()).forEach((n) => this.noteOff(n));
+      const events = this.tracks[this.recording].events;
+      if (!this.loopSteps && events.length) {
+        const end = events.reduce((m, e) => Math.max(m, e.t), this.position() || 0);
+        this.loopSteps = Math.max(1, Math.ceil(end / BAR - 0.02)) * BAR;
+        events.forEach((e) => {
+          if (e.t >= this.loopSteps) e.t = this.loopSteps - 0.01;
+        });
+      }
+      this.recording = null;
+    }
+
+    /* ---------- playback ---------- */
+
+    _step(tick, time, stepDur) {
+      if (!this.playing) return;
+      if (this.origin === null) {
+        if (tick % BAR) return;
+        this.origin = tick;
+      }
+      // the clock restarted underneath us (808 stopped then started)
+      if (tick < this.origin) this.origin = tick - (tick % BAR);
+      const rel = tick - this.origin;
+      const local = this.loopSteps ? rel % this.loopSteps : rel;
+      const ctx = this.getContext();
+      const due = [];
+      this.tracks.forEach((track, index) => {
+        track.events.forEach((e) => {
+          if (e.t >= local && e.t < local + 1) due.push({ e, index });
+        });
+      });
+      due.sort((a, b) => a.e.t - b.e.t || RANK[a.e.type] - RANK[b.e.type]);
+      due.forEach(({ e, index }) => {
+        const wait = (time + (e.t - local) * stepDur - ctx.currentTime) * 1000;
+        const timer = setTimeout(() => {
+          this._timers.delete(timer);
+          this._fire(e, index);
+        }, Math.max(0, wait));
+        this._timers.add(timer);
+      });
+    }
+
+    _fire(e, index) {
+      const ev = Object.assign({ track: index }, e);
+      const key = `${index}:${e.note}`;
+      if (e.type === 'on') {
+        this._sounding.set(key, ev);
+        this.play.noteOn(ev);
+      } else if (e.type === 'off') {
+        if (!this._sounding.delete(key)) return;
+        this.play.noteOff(ev);
+      } else {
+        // a control being recorded right now wins over its old automation
+        if (this.recording !== null && Date.now() - (this._touched[e.key] || 0) < 500) return;
+        this.applying = true;
+        try {
+          this.play.param(ev);
+        } finally {
+          this.applying = false;
+        }
+      }
+    }
+
+    /* ---------- save / load ---------- */
+
+    exportState() {
+      return { loopSteps: this.loopSteps, tracks: this.tracks.map((t) => t.events) };
+    }
+
+    importState(s) {
+      if (!s || !Array.isArray(s.tracks)) return;
+      this.loopSteps = Number(s.loopSteps) > 0 ? Number(s.loopSteps) : 0;
+      this.tracks.forEach((t, i) => {
+        const list = Array.isArray(s.tracks[i]) ? s.tracks[i] : [];
+        t.events = list.filter((e) => e && Number.isFinite(e.t) && RANK[e.type] !== undefined).slice(0, MAX_EVENTS);
+      });
+      this.onChange();
+    }
+  }
+
+  KG.TrackRecorder = TrackRecorder;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { TrackRecorder };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * KnobGoblin Game Data
  * - Tiered tooltips (Tier 1: ELI5, Tier 2: Try This!, Tier 3: Nerdy Studio Specs)
  * - Grimble's Shady Synth Shop catalog (modules, tooltips, visuals, modes, 5 skins, mythic blueprints)
@@ -6202,6 +6457,7 @@ input[type="range"] {
           label, min, max, step, def, fmt, value: p[key],
           onLocked: locked,
           onInput: (v) => {
+            if (this.onParam) this.onParam(key, v, this.engine.params[key]);
             this.engine.setParam(key, v);
             this.schedulePersist();
           },
@@ -6214,12 +6470,16 @@ input[type="range"] {
       };
       this.knobs.bpm = makeKnob({
         label: 'Tempo', min: 60, max: 180, step: 1, def: 112, value: this.clock.bpm,
-        fmt: (v) => `${Math.round(v)}`, onInput: (v) => this.setBpm(v),
+        fmt: (v) => `${Math.round(v)}`, onInput: (v) => {
+          if (this.onParam) this.onParam('bpm', v, this.clock.bpm);
+          this.setBpm(v);
+        },
       });
       this.knobs.swing = makeKnob({
         label: 'Swing', min: 0, max: 65, step: 1, def: 0, value: this.clock.swing,
         fmt: (v) => `${Math.round(v)}%`,
         onInput: (v) => {
+          if (this.onParam) this.onParam('swing', v, this.clock.swing);
           this.clock.setSwing(v);
           this.schedulePersist();
         },
@@ -7066,6 +7326,7 @@ input[type="range"] {
 
     setParam(id, v) {
       this.synth.init();
+      if (this.onParam) this.onParam(id, v, this.engine.params[id]);
       this.engine.setParam(id, v);
       this.schedulePersist();
       if (id === 'res' && this.engine.params.res >= 0.9 && this.isSounding()) {
@@ -7540,6 +7801,7 @@ input[type="range"] {
 
     setParam(id, v) {
       this.synth.init();
+      if (this.onParam) this.onParam(id, v, this.engine.params[id]);
       this.engine.setParam(id, v);
       this.schedulePersist();
     }
@@ -7596,6 +7858,188 @@ input[type="range"] {
 })(window);
 
 /**
+ * The two track lanes above the keyboard, plus the wiring that lets
+ * TrackRecorder play notes and move controls on every instrument.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const STORE = 'kg_tracks_v1';
+
+  function mountTracks({ mount, synth, clock, mono, bank, rack, mono101UI, gnasherUI }) {
+    const { el, button } = KG.UIControls;
+    const C = KG.DSP.common;
+    const lit = (note, on) => {
+      const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
+      if (key) key.classList.toggle('active', on);
+    };
+
+    function setControl(ui, id, value) {
+      const ctl = ui.controls[id];
+      if (ctl) ctl.set(ctl.exp ? C.toNorm(ui.spec[id], value) : value);
+    }
+
+    const play = {
+      noteOn(ev) {
+        synth.init();
+        if (ev.target !== 'mono') synth.noteOn(ev.note, ev.vel);
+        if (ev.target === 'mono' || ev.target === 'both') {
+          if (!mono.ctx) mono.init(synth.ctx);
+          mono.keyDown(ev.note);
+        }
+        bank.keyGate(true);
+        lit(ev.note, true);
+      },
+      noteOff(ev) {
+        if (ev.target !== 'mono') synth.noteOff(ev.note);
+        if (ev.target === 'mono' || ev.target === 'both') mono.keyUp(ev.note);
+        bank.keyGate(false);
+        lit(ev.note, false);
+      },
+      param(ev) {
+        const { target, id, value } = ev;
+        if (target === 'kg') {
+          if (id === 'waveform') {
+            const btn = document.querySelector(`.wave-btn[data-wave="${value}"]`);
+            if (btn) btn.click();
+            return;
+          }
+          const input = document.getElementById(`ctrl-${id}`);
+          if (!input) return;
+          input.value = value;
+          input.dispatchEvent(new Event('input'));
+        } else if (target === 'mono') {
+          mono.setParam(id, value);
+          setControl(mono101UI, id, value);
+        } else if (target === 'bank') {
+          bank.setParam(id, value);
+          setControl(gnasherUI, id, value);
+        } else if (target === 'rack') {
+          if (id === 'bpm') rack.setBpm(value);
+          else if (id === 'swing') clock.setSwing(value);
+          else rack.engine.setParam(id, value);
+          if (rack.knobs[id]) rack.knobs[id].set(value);
+        }
+      },
+    };
+
+    const recorder = new KG.TrackRecorder({ clock, getContext: () => synth.ctx, play });
+
+    mono101UI.onParam = (id, v, prev) => recorder.param('mono', id, v, prev);
+    gnasherUI.onParam = (id, v, prev) => recorder.param('bank', id, v, prev);
+    rack.onParam = (id, v, prev) => recorder.param('rack', id, v, prev);
+
+    /* ---------- lanes ---------- */
+
+    const root = el('div', 'kg-tracks');
+    const transport = button('hw-btn kg-track-play', '▶', () => {
+      synth.init();
+      if (recorder.playing) recorder.stop();
+      else recorder.start();
+    });
+    transport.setAttribute('aria-label', 'Play or stop both tracks');
+    const rows = el('div', 'kg-track-rows');
+    root.append(transport, rows);
+
+    const lanes = recorder.tracks.map((_, i) => {
+      const row = el('div', 'kg-track');
+      const rec = button('hw-btn kg-track-rec', `● ${i + 1}`, () => {
+        synth.init();
+        recorder.record(i);
+      });
+      rec.setAttribute('aria-label', `Record track ${i + 1}`);
+      const lane = el('div', 'kg-track-lane');
+      const content = el('div', 'kg-track-events');
+      const head = el('span', 'kg-track-head');
+      lane.append(content, head);
+      const clear = button('hw-btn kg-track-clear', '✕', () => recorder.clear(i));
+      clear.setAttribute('aria-label', `Clear track ${i + 1}`);
+      row.append(rec, lane, clear);
+      rows.append(row);
+      return { rec, content, head };
+    });
+    mount.append(root);
+
+    // the visible width in steps: the loop, or whole bars while a take grows
+    const span = () => recorder.loopSteps || Math.max(1, Math.ceil(((recorder.position() || 0) + 1) / 16)) * 16;
+
+    let drawnSpan = 0;
+    function draw() {
+      drawnSpan = span();
+      const pct = (t) => `${(t / drawnSpan) * 100}%`;
+      lanes.forEach((lane, i) => {
+        const events = recorder.tracks[i].events;
+        const frag = document.createDocumentFragment();
+        if (!events.length && recorder.recording !== i) {
+          frag.append(el('span', 'kg-track-empty', `Track ${i + 1}: press ● and play`));
+        }
+        events.forEach((e) => {
+          if (e.type === 'on') {
+            const off = events.find((x) => x.type === 'off' && x.note === e.note && x.t > e.t);
+            const bar = el('span', 'kg-track-note');
+            bar.style.left = pct(e.t);
+            bar.style.width = pct((off ? off.t : Math.min(e.t + 1, drawnSpan)) - e.t);
+            bar.style.bottom = `${8 + Math.max(0, Math.min(1, (e.note - 36) / 48)) * 70}%`;
+            frag.append(bar);
+          } else if (e.type === 'param') {
+            const tick = el('span', 'kg-track-param');
+            tick.style.left = pct(e.t);
+            frag.append(tick);
+          }
+        });
+        lane.content.replaceChildren(frag);
+      });
+    }
+
+    let dirty = true;
+    let saveTimer = null;
+    recorder.onChange = () => {
+      dirty = true;
+      transport.textContent = recorder.playing ? '■' : '▶';
+      transport.classList.toggle('on', recorder.playing);
+      lanes.forEach((lane, i) => lane.rec.classList.toggle('on', recorder.recording === i));
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORE, JSON.stringify(recorder.exportState()));
+        } catch (_) {}
+      }, 500);
+    };
+
+    const frame = () => {
+      if (dirty || (recorder.playing && span() !== drawnSpan)) {
+        dirty = false;
+        draw();
+      }
+      const pos = recorder.position();
+      lanes.forEach((lane) => {
+        lane.head.hidden = pos === null;
+        if (pos !== null) lane.head.style.left = `${(pos / drawnSpan) * 100}%`;
+      });
+      requestAnimationFrame(frame);
+    };
+
+    try {
+      recorder.importState(JSON.parse(localStorage.getItem(STORE)));
+    } catch (_) {}
+    requestAnimationFrame(frame);
+
+    return {
+      recorder,
+      noteOn(note, vel) {
+        const target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
+        recorder.noteOn(note, vel, target);
+      },
+      noteOff: (note) => recorder.noteOff(note),
+      kgParam: (id, v) => recorder.param('kg', id, v, synth.params[id]),
+    };
+  }
+
+  KG.mountTracks = mountTracks;
+})(window);
+
+/**
  * KnobGoblin Mobile & Tablet UI Controller (Samsung S24+ & Galaxy Tab)
  * Features multi-touch pointer keys/chords, tap-to-explain (?) tooltips + hover support.
  */
@@ -7612,15 +8056,18 @@ input[type="range"] {
   const bank = new KG.FilterBankEngine({ clock });
   let mono101UI = null;
   let gnasherUI = null;
+  let tracks = null;
 
   function keyOn(note, vel) {
     if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
+    if (tracks) tracks.noteOn(note, vel);
   }
 
   function keyOff(note) {
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
+    if (tracks) tracks.noteOff(note);
   }
 
   const KEYS = [
@@ -7833,6 +8280,7 @@ input[type="range"] {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.wave-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
+        if (tracks) tracks.kgParam('waveform', btn.dataset.wave);
         synth.setParam('waveform', btn.dataset.wave);
         if (seqRunning) handleQuestResult(game.advanceQuest('q_seq_jam', 1));
       });
@@ -7845,6 +8293,7 @@ input[type="range"] {
       el.addEventListener('input', () => {
         const val = parseFloat(el.value);
         valEl.textContent = fmt(val);
+        if (tracks) tracks.kgParam(id, val);
         synth.setParam(id, val);
         if (id === 'filterCutoff' && game.has('mod_filter') && val < 650) {
           handleQuestResult(game.advanceQuest('q_filter_sweep', 1));
@@ -8095,6 +8544,7 @@ input[type="range"] {
     mono101UI.mount();
     gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
     gnasherUI.mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, rack, mono101UI, gnasherUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

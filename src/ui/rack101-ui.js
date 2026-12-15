@@ -280,6 +280,7 @@
 
     setParam(id, v) {
       this.synth.init();
+      if (this.onParam) this.onParam(id, v, this.engine.params[id]);
       this.engine.setParam(id, v);
       this.schedulePersist();
       if (id === 'res' && this.engine.params.res >= 0.9 && this.isSounding()) {

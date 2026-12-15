@@ -15,6 +15,8 @@ $bankUi = Get-Content "$root\src\ui\filterbank-ui.js" -Raw -Encoding UTF8
 $engine = Get-Content "$root\src\audio\synthEngine.js" -Raw -Encoding UTF8
 $drum = Get-Content "$root\src\audio\808-engine.js" -Raw -Encoding UTF8
 $patch = Get-Content "$root\src\audio\patch-bay.js" -Raw -Encoding UTF8
+$recorder = Get-Content "$root\src\audio\track-recorder.js" -Raw -Encoding UTF8
+$tracksUi = Get-Content "$root\src\ui\tracks-ui.js" -Raw -Encoding UTF8
 $data = Get-Content "$root\src\game\gameData.js" -Raw -Encoding UTF8
 $state = Get-Content "$root\src\game\gameState.js" -Raw -Encoding UTF8
 $beta = Get-Content "$root\src\ui\beta-tools.js" -Raw -Encoding UTF8
@@ -219,6 +221,7 @@ $goblinCss
     </div>
 
     <section class="play-deck">
+      <div id="tracks-mount"></div>
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
         <button class="deck-tab" data-tab="chords" id="tab-chords">✨ Chords 🔒</button>
@@ -300,6 +303,7 @@ $drum
 $monoEngine
 $bankEngine
 $patch
+$recorder
 $data
 $state
 $beta
@@ -307,6 +311,7 @@ $controls
 $rackUi
 $monoUi
 $bankUi
+$tracksUi
 $app
   </script>
 </body>

@@ -15,15 +15,18 @@
   const bank = new KG.FilterBankEngine({ clock });
   let mono101UI = null;
   let gnasherUI = null;
+  let tracks = null;
 
   function keyOn(note, vel) {
     if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
+    if (tracks) tracks.noteOn(note, vel);
   }
 
   function keyOff(note) {
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
+    if (tracks) tracks.noteOff(note);
   }
 
   // Keyboard mapping: A W S E D F T G Y H U J K
@@ -227,6 +230,7 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.wave-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
+        if (tracks) tracks.kgParam('waveform', btn.dataset.wave);
         synth.setParam('waveform', btn.dataset.wave);
         if (seqRunning) handleQuestResult(game.advanceQuest('q_seq_jam', 1));
       });
@@ -239,6 +243,7 @@
       el.addEventListener('input', () => {
         const val = parseFloat(el.value);
         valEl.textContent = fmt(val);
+        if (tracks) tracks.kgParam(id, val);
         synth.setParam(id, val);
 
         // Quest checks
@@ -614,6 +619,7 @@
     mono101UI.mount();
     gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
     gnasherUI.mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, rack, mono101UI, gnasherUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

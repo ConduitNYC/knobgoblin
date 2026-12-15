@@ -106,3 +106,21 @@
   .hw-panel.is-locked { overflow: hidden; }
   .kg-dock-btn { padding: 7px 4px; font-size: 11px; }
 }
+
+/* ---------- two recording tracks above the keyboard ---------- */
+.kg-tracks { display: flex; gap: 6px; margin-bottom: 8px; align-items: stretch; }
+.kg-track-play { width: 40px; flex-shrink: 0; }
+.kg-track-rows { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kg-track { display: flex; gap: 4px; align-items: stretch; }
+.kg-track-rec, .kg-track-clear { flex-shrink: 0; min-width: 38px; padding: 2px 6px; }
+.kg-track-rec.on { background: #e63946; color: #fff; }
+.kg-track-play.on { background: #2a9d8f; color: #fff; }
+.kg-track-lane {
+  position: relative; flex: 1; height: 32px; overflow: hidden; border-radius: 6px;
+  background: #12151c repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 25%);
+}
+.kg-track-events { position: absolute; inset: 0; }
+.kg-track-note { position: absolute; height: 4px; min-width: 3px; border-radius: 2px; background: #ffb703; }
+.kg-track-param { position: absolute; bottom: 0; width: 2px; height: 6px; background: #4cc9f0; }
+.kg-track-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+.kg-track-empty { position: absolute; left: 8px; top: 8px; font-size: 11px; color: #8a93a6; white-space: nowrap; }
