@@ -6,6 +6,7 @@
   <title>KnobGoblin — Gamified Learn-by-Playing Synth</title>
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/rack808.css" />
+  <link rel="stylesheet" href="styles/goblin-racks.css" />
 </head>
 <body>
   <div id="app">
@@ -310,6 +311,12 @@
     <!-- 808 RACK + PATCH BAY (built by rack808-ui.js) -->
     <div id="rack808-mount"></div>
 
+    <!-- GOBLIN-101 MONO SYNTH + GNASHER BANK (built by rack101-ui.js / filterbank-ui.js) -->
+    <div id="goblin-mount">
+      <div id="mono101-mount"></div>
+      <div id="gnasher-mount"></div>
+    </div>
+
     <!-- BOTTOM PLAY DECK (SWITCHABLE MODES) -->
     <section class="play-deck">
       <div class="deck-tabs">
@@ -428,13 +435,22 @@
     </div>
   </div>
 
+  <script src="src/audio/dsp/dsp-common.js"></script>
+  <script src="src/audio/dsp/mono101-kernel.js"></script>
+  <script src="src/audio/dsp/filterbank-kernel.js"></script>
+  <script src="src/audio/worklet-loader.js"></script>
   <script src="src/audio/synthEngine.js"></script>
   <script src="src/audio/808-engine.js"></script>
+  <script src="src/audio/mono101-engine.js"></script>
+  <script src="src/audio/filterbank-engine.js"></script>
   <script src="src/audio/patch-bay.js"></script>
   <script src="src/game/gameData.js"></script>
   <script src="src/game/gameState.js"></script>
   <script src="src/ui/beta-tools.js"></script>
+  <script src="src/ui/controls.js"></script>
   <script src="src/ui/rack808-ui.js"></script>
+  <script src="src/ui/rack101-ui.js"></script>
+  <script src="src/ui/filterbank-ui.js"></script>
   <script src="src/ui/app.js"></script>
 </body>
 </html>

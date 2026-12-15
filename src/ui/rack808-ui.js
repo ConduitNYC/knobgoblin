@@ -8,123 +8,23 @@
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
 
   const PAD_NAMES = { BD: 'Kick', SD: 'Snare', CH: 'Closed Hat', OH: 'Open Hat', CP: 'Clap', CB: 'Cowbell' };
-  const SOURCE_COLORS = { lfo: '#ff4d8d', env_follow: '#ffb000', step_cv: '#2ec4b6', noise: '#8d7bff' };
+  const SOURCE_COLORS = {
+    lfo: '#ff4d8d', env_follow: '#ffb000', step_cv: '#2ec4b6', noise: '#8d7bff',
+    mono_env: '#7bd389', mono_lfo: '#4ea8ff', bank_follow: '#ff7a3d',
+  };
   const SYNTH_DESTS = ['synth_cutoff', 'synth_pitch', 'master_drive', 'delay_fb'];
   const LONG_PRESS_MS = 180;
-  const DOUBLE_TAP_MS = 320;
+  const DOUBLE_TAP_MS = 320; // jack double-tap (knobs keep their own in controls.js)
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const pct = (v) => `${Math.round(v * 100)}%`;
-
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    if (tag === 'button') node.type = 'button';
-    return node;
-  }
-
-  function button(className, text, onClick) {
-    const b = el('button', className, text);
-    if (onClick) b.addEventListener('click', onClick);
-    return b;
-  }
-
-  /* Vertical-drag rotary knob with slider semantics */
-  function makeKnob({ label, min, max, step, value, def, fmt, onInput, onLocked }) {
-    const root = el('div', 'kg-knob');
-    const dial = el('div', 'kg-dial');
-    dial.tabIndex = 0;
-    dial.setAttribute('role', 'slider');
-    dial.setAttribute('aria-label', label);
-    dial.setAttribute('aria-valuemin', min);
-    dial.setAttribute('aria-valuemax', max);
-    dial.append(el('span', 'kg-pointer'));
-    const name = el('span', 'kg-knob-label', label);
-    const read = el('span', 'kg-knob-val');
-    root.append(dial, name, read);
-
-    let current = value;
-    let locked = false;
-    let drag = null;
-    let lastTap = 0;
-    let defaultValue = def;
-
-    const paint = () => {
-      const t = (current - min) / (max - min);
-      dial.style.setProperty('--angle', `${-135 + t * 270}deg`);
-      dial.setAttribute('aria-valuenow', Math.round(current * 100) / 100);
-      dial.setAttribute('aria-valuetext', locked ? 'locked' : fmt(current));
-      read.textContent = locked ? '🔒' : fmt(current);
-    };
-
-    const apply = (v) => {
-      const next = clamp(Math.round(v / step) * step, min, max);
-      if (next === current) return;
-      current = next;
-      paint();
-      onInput(current);
-    };
-
-    dial.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (locked) {
-        if (onLocked) onLocked();
-        return;
-      }
-      dial.focus({ preventScroll: true });
-      const now = Date.now();
-      if (now - lastTap < DOUBLE_TAP_MS) {
-        lastTap = 0;
-        apply(defaultValue);
-        return;
-      }
-      lastTap = now;
-      dial.setPointerCapture(e.pointerId);
-      drag = { id: e.pointerId, y: e.clientY, from: current };
-    });
-    dial.addEventListener('pointermove', (e) => {
-      if (!drag || drag.id !== e.pointerId) return;
-      const dy = drag.y - e.clientY;
-      if (Math.abs(dy) > 4) lastTap = 0;
-      apply(drag.from + (dy / 150) * (max - min));
-    });
-    const end = () => { drag = null; };
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => dial.addEventListener(n, end));
-    dial.addEventListener('keydown', (e) => {
-      const nudge = Math.max(step, (max - min) / 50);
-      const moves = {
-        ArrowUp: current + nudge, ArrowRight: current + nudge,
-        ArrowDown: current - nudge, ArrowLeft: current - nudge,
-        Home: min, End: max,
-      };
-      if (!(e.key in moves)) return;
-      e.preventDefault();
-      if (locked) { if (onLocked) onLocked(); return; }
-      apply(moves[e.key]);
-    });
-
-    paint();
-    return {
-      el: root,
-      set(v) { current = clamp(v, min, max); paint(); },
-      setDefault(v) { defaultValue = v; },
-      setLocked(on) {
-        locked = on;
-        root.classList.toggle('locked', on);
-        dial.setAttribute('aria-disabled', String(on));
-        paint();
-      },
-    };
-  }
+  const { clamp, pct, el, button, makeKnob, drawers } = KG.UIControls;
 
   class Rack808UI {
     /**
      * melody: the app's 8-step loop array (read live).
      * onLoopChange(running) lets the app update its own loop button.
      */
-    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange }) {
+    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, clock }) {
       this.synth = synth;
       this.game = game;
       this.root = mount;
@@ -135,11 +35,13 @@
       this.openShop = openShop;
       this.onLoopChange = onLoopChange || (() => {});
 
-      this.clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+      this.clock = clock || new KG.LookaheadClock({ getContext: () => synth.ctx });
       this.engine = new KG.Drum808Engine({ clock: this.clock });
       this.bay = new KG.PatchBay({
         synth,
         drum: this.engine,
+        mono,
+        bank,
         isUnlocked: () => game.has('bend_jumper'),
       });
 
@@ -358,27 +260,19 @@
       this.root.classList.add('rack808');
       this.root.innerHTML = '';
 
-      const dock = el('div', 'kg-dock');
-      this.dockRack = button('kg-dock-btn', '🥁 808 RACK', () =>
-        this.openDrawer(document.body.classList.contains('kg-rack-open') ? null : 'rack'));
-      this.dockPatch = button('kg-dock-btn kg-dock-patch', '🔌 PATCH', () =>
-        this.openDrawer(document.body.classList.contains('kg-patch-open') ? null : 'patch'));
-      dock.append(this.dockRack, this.dockPatch);
+      this.dockRack = drawers.register('rack', '🥁 808', () => this.disarm());
+      this.dockPatch = drawers.register('patch', '🔌 PATCH', (open) => {
+        if (open) global.requestAnimationFrame(() => this.drawCables());
+        else this.disarm();
+      }, 'kg-dock-patch');
 
       const grid = el('div', 'rack-grid');
       grid.append(this.buildDrumPanel(), this.buildPatchPanel());
-      this.root.append(grid, dock);
+      this.root.append(grid);
     }
 
     openDrawer(which) {
-      document.body.classList.toggle('kg-rack-open', which === 'rack');
-      document.body.classList.toggle('kg-patch-open', which === 'patch');
-      this.dockRack.setAttribute('aria-expanded', String(which === 'rack'));
-      this.dockPatch.setAttribute('aria-expanded', String(which === 'patch'));
-      this.dockRack.classList.toggle('active', which === 'rack');
-      this.dockPatch.classList.toggle('active', which === 'patch');
-      if (which !== 'patch') this.disarm();
-      else global.requestAnimationFrame(() => this.drawCables());
+      drawers.open(which);
     }
 
     panelHead(title, tip) {
@@ -694,8 +588,9 @@
       outs.append(el('small', '', 'OUT'));
       ins.append(el('small', '', 'IN'));
       this.jacks = { out: {}, in: {} };
-      Object.keys(KG.PatchBay.SOURCES).forEach((id) => outs.append(this.buildJack('out', id, KG.PatchBay.SOURCES[id])));
-      Object.keys(KG.PatchBay.DESTINATIONS).forEach((id) =>
+      Object.keys(KG.PatchBay.SOURCES).filter((id) => this.bay.hasJack(id))
+        .forEach((id) => outs.append(this.buildJack('out', id, KG.PatchBay.SOURCES[id])));
+      Object.keys(KG.PatchBay.DESTINATIONS).filter((id) => this.bay.hasJack(id)).forEach((id) =>
         ins.append(this.buildJack('in', id, KG.PatchBay.DESTINATIONS[id].label)));
       this.board.append(outs, ins, this.svg);
 

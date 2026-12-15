@@ -36,6 +36,7 @@
       this.running = false;
       this.drumsEnabled = false;
       this.synthLoopEnabled = false;
+      this.holds = new Set();
       this.tick = 0; // 16th-note count since start
       this.nextStepTime = 0; // unswung time of the next step
       this.listeners = [];
@@ -80,8 +81,15 @@
       this._sync();
     }
 
+    /** Other instruments (Goblin-101 arp/sequencer) keep the clock running by id. */
+    setHold(id, on) {
+      if (on) this.holds.add(id);
+      else this.holds.delete(id);
+      this._sync();
+    }
+
     _sync() {
-      const want = this.drumsEnabled || this.synthLoopEnabled;
+      const want = this.drumsEnabled || this.synthLoopEnabled || this.holds.size > 0;
       if (want && !this.running) this.start();
       else if (!want && this.running) this.stop();
     }

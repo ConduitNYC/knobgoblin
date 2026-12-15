@@ -9,6 +9,23 @@
   const synth = new KG.SynthEngine();
   const game = new KG.GameState();
 
+  // Goblin-101 + Gnasher Bank share the 808's clock; keys can play either synth
+  const clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+  const mono = new KG.Mono101Engine({ clock });
+  const bank = new KG.FilterBankEngine({ clock });
+  let mono101UI = null;
+  let gnasherUI = null;
+
+  function keyOn(note, vel) {
+    if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
+    if (mono101UI) mono101UI.keyDown(note);
+  }
+
+  function keyOff(note) {
+    synth.noteOff(note);
+    if (mono101UI) mono101UI.keyUp(note);
+  }
+
   // Keyboard mapping: A W S E D F T G Y H U J K
   const PC_KEYS = [
     { key: 'a', offset: 0, label: 'C', black: false },
@@ -189,6 +206,8 @@
     }
 
     if (rack) rack.refresh();
+    if (mono101UI) mono101UI.refresh();
+    if (gnasherUI) gnasherUI.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) {
@@ -432,13 +451,13 @@
   // PIANO, PC KEYBOARD, CHORD PADS, STEP SEQUENCER
   // ============================================================
   function playNote(midi, uiEl) {
-    synth.noteOn(midi);
+    keyOn(midi);
     if (uiEl) uiEl.classList.add('active');
     handleQuestResult(game.recordNotePlayed());
   }
 
   function stopNote(midi, uiEl) {
-    synth.noteOff(midi);
+    keyOff(midi);
     if (uiEl) uiEl.classList.remove('active');
   }
 
@@ -522,12 +541,12 @@
       btn.innerHTML = `<strong>${pad.name}</strong><span>${pad.label}</span>`;
       const down = () => {
         btn.classList.add('active');
-        pad.notes.forEach((n) => synth.noteOn(n, 0.65));
+        pad.notes.forEach((n) => keyOn(n, 0.65));
         handleQuestResult(game.recordNotePlayed());
       };
       const up = () => {
         btn.classList.remove('active');
-        pad.notes.forEach((n) => synth.noteOff(n));
+        pad.notes.forEach((n) => keyOff(n));
       };
       btn.addEventListener('mousedown', down);
       btn.addEventListener('mouseup', up);
@@ -578,6 +597,9 @@
     rack = new KG.Rack808UI({
       synth,
       game,
+      clock,
+      mono,
+      bank,
       mount: $('rack808-mount'),
       melody: seqPattern,
       toast: showToast,
@@ -587,6 +609,11 @@
       onLoopChange,
     });
     rack.mount();
+    const shared = { synth, game, toast: showToast, setGrimble, onQuest: handleQuestResult, openShop };
+    mono101UI = new KG.Rack101UI(Object.assign({ mount: $('mono101-mount'), engine: mono, bank }, shared));
+    mono101UI.mount();
+    gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
+    gnasherUI.mount();
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }
@@ -873,14 +900,14 @@
     synth.onMidiNote = (type, note, vel) => {
       const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (type === 'on') {
-        synth.noteOn(note, vel);
+        keyOn(note, vel);
         if (key) key.classList.add('active');
         if (synth.ctx.state === 'suspended') {
           showToast('🔇 MIDI received! Click anywhere once to turn on sound.');
         }
         handleQuestResult(game.recordNotePlayed());
       } else {
-        synth.noteOff(note);
+        keyOff(note);
         if (key) key.classList.remove('active');
       }
     };

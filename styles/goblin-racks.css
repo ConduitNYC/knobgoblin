@@ -1,0 +1,108 @@
+/* ============================================================
+   Goblin-101 mono synth + Gnasher Bank dual filter
+   (shared by index.html and the mobile build; colours come from the skin)
+   ============================================================ */
+#goblin-mount { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+@media (min-width: 1100px) { #goblin-mount { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+.goblin-mount { min-width: 0; }
+
+.mono-panel, .bank-panel { position: relative; }
+.mono-badge {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 99px;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.lite-badge {
+  font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: var(--accent-3); color: #222; cursor: help;
+}
+.hidden.lite-badge, .mono-lock.hidden { display: none; }
+
+/* ---------- sections ---------- */
+.mono-sections, .bank-sections { display: flex; flex-wrap: wrap; gap: 8px; }
+.mono-section {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 9px; background: rgba(0, 0, 0, 0.05);
+}
+.mono-section-head {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 2px solid var(--accent); padding-bottom: 3px;
+}
+.mono-section-body { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 8px; }
+.bank-section .mono-section-body { align-items: flex-start; }
+
+/* ---------- vertical fader ---------- */
+.kg-fader { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 38px; user-select: none; --pos: 0.5; }
+.kg-fader-track {
+  position: relative; width: 14px; height: 104px; border-radius: 7px; cursor: ns-resize; touch-action: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)); box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+}
+.kg-fader-track:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.kg-fader-fill {
+  position: absolute; left: 5px; right: 5px; bottom: 0; height: calc(var(--pos) * 100%);
+  border-radius: 3px; background: var(--accent); opacity: 0.75;
+}
+.kg-fader-cap {
+  position: absolute; left: -7px; width: 28px; height: 14px; border-radius: 3px;
+  bottom: calc(var(--pos) * (100% - 14px));
+  background: linear-gradient(180deg, #f4f4f4, #b9b9b9 45%, #5a5a5a 50%, #c9c9c9 55%, #e3e3e3);
+  box-shadow: 0 2px 3px rgba(0,0,0,0.45);
+}
+.kg-fader-label { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.kg-fader-val { font-size: 9px; color: var(--muted); white-space: nowrap; min-height: 11px; }
+.kg-fader.locked .kg-fader-track { opacity: 0.4; cursor: pointer; }
+
+/* ---------- selector switch ---------- */
+.kg-switch { display: flex; flex-direction: column; gap: 3px; }
+.kg-switch-label { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.kg-switch-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.kg-switch-btn { padding: 5px 7px; font-size: 10px; }
+.mono-section-body > .kg-switch { align-self: center; }
+
+/* ---------- arp / sequencer strip ---------- */
+.mono-seq { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed var(--border); border-radius: 9px; }
+.mono-seq-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }
+.mono-lcd { padding: 6px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-width: 104px; }
+.mono-lcd.blink { filter: brightness(1.25); }
+.hw-rec.on { background: #c92a37; color: #fff; border-color: #c92a37; }
+.hw-btn:disabled { opacity: 0.45; cursor: default; }
+.mono-keys .kg-switch-btn { padding: 6px 10px; }
+
+.mono-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mono-presets small { font-size: 9px; font-weight: 800; color: var(--muted); }
+.bank-insert .kg-switch-btn { padding: 7px 10px; }
+
+/* ---------- lock overlay ---------- */
+.mono-lock {
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius); background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);
+}
+.mono-lock-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 18px;
+  border-radius: 12px; background: var(--surface); border: 2px solid var(--border); text-align: center; }
+.mono-lock-box p { margin: 0; font-weight: 800; }
+.is-locked .mono-sections, .is-locked .bank-sections { filter: grayscale(0.6); }
+
+/* dock button lights while something runs in its drawer */
+.kg-dock-btn.busy { box-shadow: inset 0 -3px 0 var(--accent-3); }
+
+/* ---------- phone: drawers like the 808 rack ---------- */
+@media (max-width: 739px) {
+  #goblin-mount { margin-top: 0; }
+  .hw-panel.mono-panel, .hw-panel.bank-panel {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-mono-open .hw-panel.mono-panel, .kg-bank-open .hw-panel.bank-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .mono-section { flex: 1 1 auto; }
+  .kg-fader { width: 42px; }
+  .kg-fader-track { width: 18px; height: 120px; }
+  .kg-fader-cap { left: -6px; width: 30px; height: 16px; bottom: calc(var(--pos) * (100% - 16px)); }
+  .kg-switch-btn { padding: 8px 9px; font-size: 11px; }
+  .hw-panel.is-locked { overflow: hidden; }
+  .kg-dock-btn { padding: 7px 4px; font-size: 11px; }
+}

@@ -13,6 +13,9 @@
     env_follow: '808 Env Follow',
     step_cv: 'Step CV / Accent',
     noise: 'Noise Out',
+    mono_env: '101 Env',
+    mono_lfo: '101 LFO',
+    bank_follow: 'Gnasher Follow',
   };
 
   // scale = how much a ±100% cable moves the destination
@@ -23,6 +26,19 @@
     hat_cutoff: { label: '808 Hat Cutoff', scale: 4500 },
     master_drive: { label: 'Master Drive', scale: 1 },
     delay_fb: { label: 'Delay Feedback', scale: 1 },
+    mono_cutoff: { label: '101 Cutoff', scale: 3 }, // octaves
+    mono_pitch: { label: '101 Pitch', scale: 1200 }, // cents
+    mono_pw: { label: '101 Pulse Width', scale: 1 },
+    bank_cut: { label: 'Gnasher Cutoff', scale: 3 }, // octaves, both filters
+    bank_drive: { label: 'Gnasher Drive', scale: 0.6 },
+  };
+
+  // Which patch inputs change audio that the Gnasher Bank hears on each insert bus
+  const HEARD_BY_INSERT = {
+    synth: ['synth_cutoff', 'synth_pitch'],
+    mono: ['mono_cutoff', 'mono_pitch', 'mono_pw'],
+    '808': ['hat_cutoff'],
+    master: ['synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw', 'hat_cutoff'],
   };
 
   const BASE_LIMIT = 2;
@@ -37,9 +53,11 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   class PatchBay {
-    constructor({ synth, drum, isUnlocked } = {}) {
+    constructor({ synth, drum, mono, bank, isUnlocked } = {}) {
       this.synth = synth;
       this.drum = drum;
+      this.mono = mono || null; // Goblin-101 engine (optional)
+      this.bank = bank || null; // Gnasher Bank engine (optional)
       this.isUnlocked = isUnlocked || (() => false);
       this.ctx = null;
       this.cables = [];
@@ -91,10 +109,19 @@
         step_cv: this.drum.stepCvNode,
         noise,
       };
+      if (this.mono) {
+        this.mono.init(ctx);
+        this.sourceNodes.mono_env = this.mono.envOut;
+        this.sourceNodes.mono_lfo = this.mono.lfoOut;
+      }
+      if (this.bank) {
+        this.bank.init(ctx);
+        this.sourceNodes.bank_follow = this.bank.followOut;
+      }
 
       // Small analysers give control-rate readouts of the sources
       this.meters = {};
-      ['lfo', 'env_follow'].forEach((id) => {
+      Object.keys(this.sourceNodes).filter((id) => id !== 'step_cv' && id !== 'noise').forEach((id) => {
         const a = ctx.createAnalyser();
         a.fftSize = 32;
         this.sourceNodes[id].connect(a);
@@ -120,6 +147,16 @@
         master_drive: this.synth.masterDriveModGain,
         delay_fb: this.delaySum,
       };
+      if (this.mono) {
+        Object.assign(this.destInputs, {
+          mono_cutoff: this.mono.cutoffIn,
+          mono_pitch: this.mono.pitchIn,
+          mono_pw: this.mono.pwIn,
+        });
+      }
+      if (this.bank) {
+        Object.assign(this.destInputs, { bank_cut: this.bank.cutIn, bank_drive: this.bank.driveIn });
+      }
 
       this.drum.kickDecayMod = (when) => this.kickDecayOffset(when);
       this.cables.forEach((c) => this._wire(c));
@@ -205,20 +242,33 @@
       return from === 'env_follow' && to === 'synth_cutoff' ? DUCK_DEPTH : DEFAULT_DEPTH;
     }
 
+    /** Is this jack backed by an engine in this rig? */
+    hasJack(id) {
+      if (id.startsWith('mono_')) return !!this.mono;
+      if (id.startsWith('bank_')) return !!this.bank;
+      return true;
+    }
+
+    insertBus() {
+      return (this.synth.insert && this.synth.insert.id) || 'off';
+    }
+
     // Destinations whose audio is heard by a source (static wiring)
-    feedsSources(to, tap = this.tap) {
-      return to === 'hat_cutoff' && tap === 'master' ? ['env_follow'] : [];
+    feedsSources(to, tap = this.tap, insert = this.insertBus()) {
+      const out = to === 'hat_cutoff' && tap === 'master' ? ['env_follow'] : [];
+      if (this.bank && (HEARD_BY_INSERT[insert] || []).includes(to)) out.push('bank_follow');
+      return out;
     }
 
     /** True if from -> to would close an audio-rate loop outside delay_fb. */
-    createsCycle(from, to, tap = this.tap) {
+    createsCycle(from, to, tap = this.tap, insert = this.insertBus()) {
       const seen = new Set();
       const queue = [to];
       while (queue.length) {
         const dest = queue.shift();
         // control-rate inputs and the clamped delay path can't run away
         if (dest === 'delay_fb' || (DESTINATIONS[dest] && DESTINATIONS[dest].control)) continue;
-        for (const src of this.feedsSources(dest, tap)) {
+        for (const src of this.feedsSources(dest, tap, insert)) {
           if (src === from) return true;
           if (seen.has(src)) continue;
           seen.add(src);
@@ -233,7 +283,9 @@
     }
 
     connect(from, to, depth) {
-      if (!SOURCES[from] || !DESTINATIONS[to]) return { ok: false, reason: 'unknown_jack' };
+      if (!SOURCES[from] || !DESTINATIONS[to] || !this.hasJack(from) || !this.hasJack(to)) {
+        return { ok: false, reason: 'unknown_jack' };
+      }
       const existing = this.find(from, to);
       if (existing) return { ok: false, reason: 'duplicate', cable: existing };
       if (from === 'env_follow' && to === 'synth_cutoff' && !this.isUnlocked()) {
@@ -289,6 +341,11 @@
       return true;
     }
 
+    /** Can the Gnasher Bank move to this bus without closing a follower loop? */
+    canInsert(bus) {
+      return !this.cables.some((c) => c.from === 'bank_follow' && this.createsCycle(c.from, c.to, this.tap, bus));
+    }
+
     /** Drop whatever the current unlock level no longer allows. */
     enforceLimits() {
       const before = this.cables.length;
@@ -314,6 +371,7 @@
 
   PatchBay.SOURCES = SOURCES;
   PatchBay.DESTINATIONS = DESTINATIONS;
+  PatchBay.HEARD_BY_INSERT = HEARD_BY_INSERT;
 
   KG.PatchBay = PatchBay;
 

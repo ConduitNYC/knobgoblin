@@ -2,6 +2,16 @@
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $css = Get-Content "$root\styles\mobile.css" -Raw -Encoding UTF8
 $rackCss = Get-Content "$root\styles\rack808.css" -Raw -Encoding UTF8
+$goblinCss = Get-Content "$root\styles\goblin-racks.css" -Raw -Encoding UTF8
+$dspCommon = Get-Content "$root\src\audio\dsp\dsp-common.js" -Raw -Encoding UTF8
+$dspMono = Get-Content "$root\src\audio\dsp\mono101-kernel.js" -Raw -Encoding UTF8
+$dspBank = Get-Content "$root\src\audio\dsp\filterbank-kernel.js" -Raw -Encoding UTF8
+$workletLoader = Get-Content "$root\src\audio\worklet-loader.js" -Raw -Encoding UTF8
+$monoEngine = Get-Content "$root\src\audio\mono101-engine.js" -Raw -Encoding UTF8
+$bankEngine = Get-Content "$root\src\audio\filterbank-engine.js" -Raw -Encoding UTF8
+$controls = Get-Content "$root\src\ui\controls.js" -Raw -Encoding UTF8
+$monoUi = Get-Content "$root\src\ui\rack101-ui.js" -Raw -Encoding UTF8
+$bankUi = Get-Content "$root\src\ui\filterbank-ui.js" -Raw -Encoding UTF8
 $engine = Get-Content "$root\src\audio\synthEngine.js" -Raw -Encoding UTF8
 $drum = Get-Content "$root\src\audio\808-engine.js" -Raw -Encoding UTF8
 $patch = Get-Content "$root\src\audio\patch-bay.js" -Raw -Encoding UTF8
@@ -23,6 +33,7 @@ $html = @"
   <style>
 $css
 $rackCss
+$goblinCss
   </style>
 </head>
 <body>
@@ -202,6 +213,11 @@ $rackCss
 
     <div id="rack808-mount"></div>
 
+    <div id="goblin-mount">
+      <div id="mono101-mount"></div>
+      <div id="gnasher-mount"></div>
+    </div>
+
     <section class="play-deck">
       <div class="deck-tabs">
         <button class="deck-tab active" data-tab="piano">🎹 Keys</button>
@@ -275,13 +291,22 @@ $rackCss
   </div>
 
   <script>
+$dspCommon
+$dspMono
+$dspBank
+$workletLoader
 $engine
 $drum
+$monoEngine
+$bankEngine
 $patch
 $data
 $state
 $beta
+$controls
 $rackUi
+$monoUi
+$bankUi
 $app
   </script>
 </body>

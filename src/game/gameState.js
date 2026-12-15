@@ -23,6 +23,8 @@
     customPresets: [],
     drum808: null,
     patchCables: [],
+    mono101: null,
+    gnasher: null,
     drumPadHits: 0,
   };
 

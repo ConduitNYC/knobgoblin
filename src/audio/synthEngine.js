@@ -62,6 +62,11 @@
       this.patchDelayBase = null;
       this.onNote = null; // (startTime) for take tracking
       this._readyFns = [];
+
+      // Named buses an insert effect can sit on: synth, 808, mono, master
+      this.buses = {};
+      this.insert = { id: 'off', fx: null };
+      this._fxSeen = new Set();
     }
 
     /** Run fn once the audio graph exists (never creates it). */
@@ -137,7 +142,7 @@
       this.filterNode.connect(this.driveNode);
       this.driveNode.connect(this.swapGain);
       this._buildMasterChain();
-      this.swapGain.connect(this.mainMixBus);
+      this._registerBus('synth', this.swapGain, this.mainMixBus);
 
       // Patch bay pitch / FM input, shared by every voice's detune
       this.pitchModBus = this.ctx.createGain();
@@ -190,7 +195,7 @@
       this.masterLimiter.release.value = 0.1;
       const makeup = gain(2);
 
-      this.mainMixBus.connect(this.masterDrivePreGain);
+      this._registerBus('master', this.mainMixBus, this.masterDrivePreGain);
       this.masterDrivePreGain.connect(shaperTrim);
       shaperTrim.connect(this.masterDriveShaper);
       this.masterDriveShaper.connect(this.masterLimiter);
@@ -203,7 +208,70 @@
 
     connectDrumBus(node) {
       this.init();
-      node.connect(this.mainMixBus);
+      this._registerBus('808', node, this.mainMixBus);
+    }
+
+    /** Another instrument (e.g. Goblin-101) joins the mix as a named bus. */
+    connectInstrumentBus(id, node) {
+      this.init();
+      this._registerBus(id, node, this.mainMixBus);
+    }
+
+    _registerBus(id, node, dest) {
+      const route = this.ctx.createGain();
+      node.connect(route);
+      this.buses[id] = { node, route, dest };
+      const ins = this.insert;
+      if (ins.id === id && ins.fx) {
+        route.connect(ins.fx.input);
+        ins.fx.output.connect(dest);
+      } else {
+        route.connect(dest);
+      }
+    }
+
+    /**
+     * Put an insert effect ({ input, output } nodes) on one bus, or id 'off'.
+     * Only one insert exists; moving it dips the affected buses for ~10ms.
+     */
+    setInsert(id, fx) {
+      const prev = this.insert;
+      const next = id && id !== 'off' && fx ? { id, fx } : { id: 'off', fx: null };
+      if (prev.id === next.id && prev.fx === next.fx) return;
+      this.insert = next;
+      if (next.fx) this._fxSeen.add(next.fx);
+      if (!this.ctx) return;
+      const routes = [this.buses[prev.id], this.buses[next.id]].filter(Boolean).map((b) => b.route);
+      const now = this.ctx.currentTime;
+      routes.forEach((r) => {
+        r.gain.cancelScheduledValues(now);
+        r.gain.setValueAtTime(r.gain.value, now);
+        r.gain.linearRampToValueAtTime(0, now + 0.01);
+      });
+      clearTimeout(this._insertTimer);
+      this._insertTimer = setTimeout(() => this._applyInsert(), 12);
+    }
+
+    /** Rebuild every bus route from scratch, then fade them all back in. */
+    _applyInsert() {
+      Object.values(this.buses).forEach((b) => {
+        b.route.disconnect();
+        b.route.connect(b.dest);
+      });
+      this._fxSeen.forEach((fx) => fx.output.disconnect());
+      const ins = this.insert;
+      const cur = this.buses[ins.id];
+      if (cur && ins.fx) {
+        cur.route.disconnect();
+        cur.route.connect(ins.fx.input);
+        ins.fx.output.connect(cur.dest);
+      }
+      const t = this.ctx.currentTime;
+      Object.values(this.buses).forEach((b) => {
+        b.route.gain.cancelScheduledValues(t);
+        b.route.gain.setValueAtTime(b.route.gain.value, t);
+        b.route.gain.linearRampToValueAtTime(1, t + 0.01);
+      });
     }
 
     setPatchCutoffBase(hz) {

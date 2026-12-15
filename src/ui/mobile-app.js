@@ -9,6 +9,23 @@
   const synth = new KG.SynthEngine();
   const game = new KG.GameState();
 
+  // Goblin-101 + Gnasher Bank share the 808's clock; keys can play either synth
+  const clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
+  const mono = new KG.Mono101Engine({ clock });
+  const bank = new KG.FilterBankEngine({ clock });
+  let mono101UI = null;
+  let gnasherUI = null;
+
+  function keyOn(note, vel) {
+    if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
+    if (mono101UI) mono101UI.keyDown(note);
+  }
+
+  function keyOff(note) {
+    synth.noteOff(note);
+    if (mono101UI) mono101UI.keyUp(note);
+  }
+
   const KEYS = [
     { key: 'a', offset: 0, label: 'C', black: false },
     { key: 'w', offset: 1, label: 'C#', black: true },
@@ -152,6 +169,8 @@
     }
 
     if (rack) rack.refresh();
+    if (mono101UI) mono101UI.refresh();
+    if (gnasherUI) gnasherUI.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) renderShop();
@@ -361,7 +380,7 @@
         e.preventDefault();
         el.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { midi, el });
-        synth.noteOn(midi);
+        keyOn(midi);
         el.classList.add('active');
         handleQuestResult(game.recordNotePlayed());
       });
@@ -369,7 +388,7 @@
         const hit = activePointers.get(e.pointerId);
         if (!hit) return;
         activePointers.delete(e.pointerId);
-        synth.noteOff(hit.midi);
+        keyOff(hit.midi);
         hit.el.classList.remove('active');
       };
       el.addEventListener('pointerup', release);
@@ -412,12 +431,12 @@
         e.preventDefault();
         btn.setPointerCapture(e.pointerId);
         btn.classList.add('active');
-        pad.notes.forEach((n) => synth.noteOn(n, 0.62));
+        pad.notes.forEach((n) => keyOn(n, 0.62));
         handleQuestResult(game.recordNotePlayed());
       });
       const up = () => {
         btn.classList.remove('active');
-        pad.notes.forEach((n) => synth.noteOff(n));
+        pad.notes.forEach((n) => keyOff(n));
       };
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
@@ -462,6 +481,9 @@
     rack = new KG.Rack808UI({
       synth,
       game,
+      clock,
+      mono,
+      bank,
       mount: $('rack808-mount'),
       melody: seqPattern,
       toast: showToast,
@@ -471,6 +493,11 @@
       onLoopChange,
     });
     rack.mount();
+    const shared = { synth, game, toast: showToast, setGrimble, onQuest: handleQuestResult, openShop };
+    mono101UI = new KG.Rack101UI(Object.assign({ mount: $('mono101-mount'), engine: mono, bank }, shared));
+    mono101UI.mount();
+    gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
+    gnasherUI.mount();
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }
@@ -612,12 +639,12 @@
     synth.onMidiNote = (type, note, vel) => {
       const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (type === 'on') {
-        synth.noteOn(note, vel);
+        keyOn(note, vel);
         if (key) key.classList.add('active');
         if (synth.ctx.state === 'suspended') showToast('🔇 MIDI received! Tap the screen once for sound.');
         handleQuestResult(game.recordNotePlayed());
       } else {
-        synth.noteOff(note);
+        keyOff(note);
         if (key) key.classList.remove('active');
       }
     };
@@ -714,7 +741,7 @@
       if (!def || heldPCKeys.has(k)) return;
       heldPCKeys.add(k);
       const midi = (baseOctave + 1) * 12 + def.offset;
-      synth.noteOn(midi);
+      keyOn(midi);
       const el = document.querySelector(`[data-key="${k}"]`);
       if (el) el.classList.add('active');
       handleQuestResult(game.recordNotePlayed());
@@ -725,7 +752,7 @@
       heldPCKeys.delete(k);
       const def = KEYS.find((x) => x.key === k);
       if (!def) return;
-      synth.noteOff((baseOctave + 1) * 12 + def.offset);
+      keyOff((baseOctave + 1) * 12 + def.offset);
       const el = document.querySelector(`[data-key="${k}"]`);
       if (el) el.classList.remove('active');
     });
