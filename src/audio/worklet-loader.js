@@ -102,13 +102,63 @@
     registerProcessor('kg-gnasher', KGGnasherProcessor);
   }
 
+  function guitarProcessor() {
+    class KGGuitarProcessor extends AudioWorkletProcessor {
+      static get parameterDescriptors() {
+        return [
+          { name: 'pitchMod', defaultValue: 0, minValue: -9600, maxValue: 9600, automationRate: 'a-rate' },
+          { name: 'cutoffMod', defaultValue: 0, minValue: -12, maxValue: 12, automationRate: 'a-rate' },
+          { name: 'fuzzMod', defaultValue: 0, minValue: -1, maxValue: 1, automationRate: 'a-rate' },
+        ];
+      }
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.GuitarKernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.mods = { pitch: null, cutoff: null, fuzz: null };
+        this.alive = true;
+        this.port.onmessage = (e) => {
+          const list = Array.isArray(e.data) ? e.data : [e.data];
+          list.forEach((m) => this.handle(m));
+        };
+      }
+      handle(m) {
+        if (!m) return;
+        if (m.type === 'param') this.k.setParam(m.id, m.value);
+        else if (m.type === 'dispose') this.alive = false;
+        else {
+          const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+          this.k.schedule({ type: m.type, note: m.note, vel: m.vel, string: m.string }, Math.max(currentFrame, at));
+        }
+      }
+      process(inputs, outputs, parameters) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return this.alive;
+        this.k.frame = currentFrame;
+        this.mods.pitch = parameters.pitchMod;
+        this.mods.cutoff = parameters.cutoffMod;
+        this.mods.fuzz = parameters.fuzzMod;
+        this.k.process(out, out.length, this.mods, outputs[1] && outputs[1][0]);
+        return this.alive;
+      }
+    }
+    registerProcessor('kg-guitar', KGGuitarProcessor);
+  }
+
   /* ---------------------------------------------------------------------------- */
 
   function workletSource() {
     const D = KG.DSP;
-    return [D.defineDspCommon, D.defineMono101Kernel, D.defineFilterBankKernel]
+    const defs = [D.defineDspCommon, D.defineMono101Kernel, D.defineFilterBankKernel];
+    const procs = [`(${monoProcessor.toString()})();`, `(${bankProcessor.toString()})();`];
+    if (D.defineGuitarKernel) {
+      defs.push(D.defineGuitarKernel);
+      procs.push(`(${guitarProcessor.toString()})();`);
+    }
+    return defs
       .map((fn) => `(${fn.toString()})(globalThis);`)
-      .concat([`(${monoProcessor.toString()})();`, `(${bankProcessor.toString()})();`])
+      .concat(procs)
       .join('\n');
   }
 

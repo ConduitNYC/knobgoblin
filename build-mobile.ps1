@@ -6,12 +6,15 @@ $goblinCss = Get-Content "$root\styles\goblin-racks.css" -Raw -Encoding UTF8
 $dspCommon = Get-Content "$root\src\audio\dsp\dsp-common.js" -Raw -Encoding UTF8
 $dspMono = Get-Content "$root\src\audio\dsp\mono101-kernel.js" -Raw -Encoding UTF8
 $dspBank = Get-Content "$root\src\audio\dsp\filterbank-kernel.js" -Raw -Encoding UTF8
+$dspGuitar = Get-Content "$root\src\audio\dsp\guitar-kernel.js" -Raw -Encoding UTF8
 $workletLoader = Get-Content "$root\src\audio\worklet-loader.js" -Raw -Encoding UTF8
 $monoEngine = Get-Content "$root\src\audio\mono101-engine.js" -Raw -Encoding UTF8
 $bankEngine = Get-Content "$root\src\audio\filterbank-engine.js" -Raw -Encoding UTF8
+$guitarEngine = Get-Content "$root\src\audio\guitar-engine.js" -Raw -Encoding UTF8
 $controls = Get-Content "$root\src\ui\controls.js" -Raw -Encoding UTF8
 $monoUi = Get-Content "$root\src\ui\rack101-ui.js" -Raw -Encoding UTF8
 $bankUi = Get-Content "$root\src\ui\filterbank-ui.js" -Raw -Encoding UTF8
+$guitarUi = Get-Content "$root\src\ui\guitar-ui.js" -Raw -Encoding UTF8
 $engine = Get-Content "$root\src\audio\synthEngine.js" -Raw -Encoding UTF8
 $drum = Get-Content "$root\src\audio\808-engine.js" -Raw -Encoding UTF8
 $patch = Get-Content "$root\src\audio\patch-bay.js" -Raw -Encoding UTF8
@@ -218,6 +221,7 @@ $goblinCss
     <div id="goblin-mount">
       <div id="mono101-mount"></div>
       <div id="gnasher-mount"></div>
+      <div id="guitar-mount"></div>
     </div>
 
     <section class="play-deck">
@@ -297,11 +301,13 @@ $goblinCss
 $dspCommon
 $dspMono
 $dspBank
+$dspGuitar
 $workletLoader
 $engine
 $drum
 $monoEngine
 $bankEngine
+$guitarEngine
 $patch
 $recorder
 $data
@@ -311,6 +317,7 @@ $controls
 $rackUi
 $monoUi
 $bankUi
+$guitarUi
 $tracksUi
 $app
   </script>

@@ -206,11 +206,53 @@
       tier2: 'Press ● REC, play notes (REST and TIE add gaps and slides), then ▶ SEQ. While it runs, a key transposes it.',
       tier3: 'Both run on the 808 lookahead clock, so they lock to its tempo and swing. Ties keep the gate open for legato and auto-glide.',
     },
+    guitar: {
+      title: 'Goblin Shredder (Guitar Synth)',
+      signal: 'osc',
+      tier1: 'A 6-string physical-modeling guitar fused with a synth layer and fuzz pedal. Swipe the strings to strum, or route your keys to it.',
+      tier2: 'Pick a chord like Em or G, swipe down the right side of the strings, then push Synth Mix and Fuzz up.',
+      tier3: '6-voice Karplus-Strong fractional-delay waveguides + pitch-tracked PolyBLEP saw/square octave layer into asymmetric diode fuzz and a 2-pole Simper SVF.',
+    },
+    guitarStrings: {
+      title: '6-String Strum & Fret Strip',
+      signal: 'osc',
+      tier1: 'Tap a chord button, then drag across the strings to strum! Tap or slide on the left side to fret notes (0–12).',
+      tier2: 'Switch Tuning to DROP D, pick E5, turn up Fuzz and Palm Mute, and hit CHUG on Auto-Strum.',
+      tier3: 'Right 28% strums the active chord voicing; left 72% maps horizontally across frets 0–12 per string with per-string waveguide voice allocation.',
+    },
+    guitarStringCtrl: {
+      title: 'String Physics',
+      signal: 'osc',
+      tier1: 'Shapes how the virtual string is plucked: Pick moves from bridge to neck, Mute chugs it, Body adds woody warmth.',
+      tier2: 'Pull Pick low (near the bridge) and Hard high for twangy funk; raise Mute to 50% for tight metal chugs.',
+      tier3: 'Comb-filtered exciter simulates pick position; 2-point loop lowpass controls damping/brightness; parallel 115 Hz + 265 Hz bandpass resonators model body wood.',
+    },
+    guitarSynth: {
+      title: 'Tracked Synth Layer',
+      signal: 'filter',
+      tier1: 'Blends a classic guitar-synth wave on top of the plucked strings, one octave down, unison, or one octave up.',
+      tier2: 'Load "GR-300 Brass" or push Mix above 60% with Sweep up for talking 80s guitar-synth leads.',
+      tier3: 'Per-voice PolyBLEP saw+square oscillator locked to string pitch and energy envelope, routed through a 2-pole zero-delay SVF with envelope follower sweep.',
+    },
+    guitarAmp: {
+      title: 'Amp, Fuzz & Whammy',
+      signal: 'fx',
+      tier1: 'Fuzz adds snarling guitar-pedal distortion; Whammy bends all strings up or down; Vib adds surf-guitar shimmer.',
+      tier2: 'Strum a big chord and drag Whammy down to -12 st for a dive-bomb, or patch 101 LFO → Shredder Whammy!',
+      tier3: 'Asymmetric tanh diode clipper (even + odd harmonics), smoothed ±12 semitone global pitch ratio, and triangle LFO vibrato.',
+    },
+    guitarStrum: {
+      title: 'Keys Routing & Auto-Strum',
+      signal: 'out',
+      tier1: 'Send your piano keys, chord pads or MIDI to Shredder — or turn on Auto-Strum to strum chords on the 808 beat.',
+      tier2: 'Set Auto-Strum to UP-DN or CHUG and switch chords live while the 808 drums groove.',
+      tier3: 'Locked to the shared LookaheadClock; Spread sets string-to-string stagger (5–65 ms) scheduled at sample-accurate AudioWorklet frames.',
+    },
     gnasher: {
       title: 'Gnasher Bank',
       signal: 'fx',
-      tier1: 'A two-filter crunch box you can put on any part: the KnobGoblin synth, the 101, the 808 or everything.',
-      tier2: 'Insert on 808, load "Drum Smasher" and start the 808.',
+      tier1: 'A two-filter crunch box you can put on any part: the KnobGoblin synth, the 101, the Shredder, the 808 or everything.',
+      tier2: 'Insert on 808 or SHRED, load "Drum Smasher" and play.',
       tier3: 'Driven input into two self-oscillating zero-delay filters (serial / parallel / difference), modulated by follower, ADSR and LFO.',
     },
     gnasherInput: {
@@ -317,8 +359,17 @@
       name: 'Gnasher Bank Dual Filter',
       price: 160,
       icon: '🦷',
-      desc: 'Two screaming filters + drive you can put on the synth, the 101, the 808 or the whole mix.',
+      desc: 'Two screaming filters + drive you can put on the synth, the 101, the Shredder, the 808 or the whole mix.',
       grimble: '"It eats drum loops and spits out gravel. Keep your fingers clear of the teeth."',
+    },
+    {
+      id: 'rack_guitar',
+      category: 'modules',
+      name: 'Goblin Shredder Guitar Synth',
+      price: 170,
+      icon: '🎸',
+      desc: '6-string plucked guitar + tracked synth octave layer, fuzz pedal, whammy bar, touch strum strip and auto-strum.',
+      grimble: '"Six virtual strings wired straight into a fuzz box. Swipe to strum, or crank Synth Mix for 80s laser-guitar!"',
     },
 
     // --- TOOLTIPS & LEARNING ---
@@ -630,6 +681,22 @@
       xp: 60,
       target: 1,
     },
+    {
+      id: 'q_guitar_strum',
+      title: 'Six-String Goblin',
+      desc: 'Unlock Goblin Shredder and strum or pluck 6 strings.',
+      reward: 55,
+      xp: 55,
+      target: 1,
+    },
+    {
+      id: 'q_guitar_fuzz',
+      title: 'Fuzz Box Hero',
+      desc: 'Push Goblin Shredder Fuzz above 75% and rip a chord or riff.',
+      reward: 65,
+      xp: 65,
+      target: 1,
+    },
   ];
 
   KG.EXPLAINED_PRESETS = [
@@ -733,6 +800,7 @@
     bendLocked: '"That knob ain\'t wired up yet. Check the Circuit Bends shelf."',
     mono101: '"The Goblin-101! Flip Keys to 101, hold a chord, hit the arp. Your neighbours will hate it."',
     gnasher: '"Gnasher Bank: pick what to feed it, then crank Drive. Mind the teeth."',
+    guitar: '"The Goblin Shredder! Swipe the strings to strum, hit DROP D + Fuzz for chugs, or crank Synth Mix!"',
     takeKept: '"The deck died, but I fished your last 4 seconds out of its guts. Check Last Take!"',
   };
 })(window);

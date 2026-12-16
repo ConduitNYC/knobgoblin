@@ -24,7 +24,7 @@
      * melody: the app's 8-step loop array (read live).
      * onLoopChange(running) lets the app update its own loop button.
      */
-    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, clock }) {
+    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, guitar, clock }) {
       this.synth = synth;
       this.game = game;
       this.root = mount;
@@ -42,6 +42,7 @@
         drum: this.engine,
         mono,
         bank,
+        guitar,
         isUnlocked: () => game.has('bend_jumper'),
       });
 

@@ -8,7 +8,7 @@
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
   const STORE = 'kg_tracks_v1';
 
-  function mountTracks({ mount, synth, clock, mono, bank, rack, mono101UI, gnasherUI }) {
+  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI }) {
     const { el, button } = KG.UIControls;
     const C = KG.DSP.common;
     const lit = (note, on) => {
@@ -24,17 +24,22 @@
     const play = {
       noteOn(ev) {
         synth.init();
-        if (ev.target !== 'mono') synth.noteOn(ev.note, ev.vel);
+        if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOn(ev.note, ev.vel);
         if (ev.target === 'mono' || ev.target === 'both') {
           if (!mono.ctx) mono.init(synth.ctx);
           mono.keyDown(ev.note);
+        }
+        if (guitar && (ev.target === 'shred' || ev.target === 'layer')) {
+          if (!guitar.ctx) guitar.init(synth.ctx);
+          guitar.keyDown(ev.note, ev.vel);
         }
         bank.keyGate(true);
         lit(ev.note, true);
       },
       noteOff(ev) {
-        if (ev.target !== 'mono') synth.noteOff(ev.note);
+        if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOff(ev.note);
         if (ev.target === 'mono' || ev.target === 'both') mono.keyUp(ev.note);
+        if (guitar && (ev.target === 'shred' || ev.target === 'layer')) guitar.keyUp(ev.note);
         bank.keyGate(false);
         lit(ev.note, false);
       },
@@ -56,6 +61,9 @@
         } else if (target === 'bank') {
           bank.setParam(id, value);
           setControl(gnasherUI, id, value);
+        } else if (target === 'guitar' && guitar && guitarUI) {
+          guitar.setParam(id, value);
+          setControl(guitarUI, id, value);
         } else if (target === 'rack') {
           if (id === 'bpm') rack.setBpm(value);
           else if (id === 'swing') clock.setSwing(value);
@@ -69,6 +77,7 @@
 
     mono101UI.onParam = (id, v, prev) => recorder.param('mono', id, v, prev);
     gnasherUI.onParam = (id, v, prev) => recorder.param('bank', id, v, prev);
+    if (guitarUI) guitarUI.onParam = (id, v, prev) => recorder.param('guitar', id, v, prev);
     rack.onParam = (id, v, prev) => recorder.param('rack', id, v, prev);
 
     /* ---------- lanes ---------- */
@@ -169,7 +178,8 @@
     return {
       recorder,
       noteOn(note, vel) {
-        const target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
+        let target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
+        if (guitarUI && guitarUI.unlocked() && guitarUI.keyTarget !== 'off') target = guitarUI.keyTarget;
         recorder.noteOn(note, vel, target);
       },
       noteOff: (note) => recorder.noteOff(note),

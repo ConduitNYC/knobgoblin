@@ -591,7 +591,7 @@ input[type="range"] {
 @media (min-width: 1100px) { #goblin-mount { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
 .goblin-mount { min-width: 0; }
 
-.mono-panel, .bank-panel { position: relative; }
+.mono-panel, .bank-panel, .guitar-panel { position: relative; }
 .mono-badge {
   font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 99px;
   border: 1px solid var(--border); color: var(--muted);
@@ -656,6 +656,54 @@ input[type="range"] {
 .mono-presets small { font-size: 9px; font-weight: 800; color: var(--muted); }
 .bank-insert .kg-switch-btn { padding: 7px 10px; }
 
+/* ---------- Goblin Shredder 6-string strum & fret deck ---------- */
+#guitar-mount { grid-column: 1 / -1; }
+.guitar-deck { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(0, 0, 0, 0.08); }
+.guitar-deck-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.guitar-chords, .guitar-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.guitar-chord-btn { padding: 5px 8px; font-size: 10px; font-weight: 800; }
+.guitar-board {
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 8px;
+  touch-action: none; user-select: none; cursor: crosshair;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.03) 0 72%, rgba(255,183,3,0.12) 72% 100%),
+    repeating-linear-gradient(90deg, transparent 0 calc(72% / 13 - 1px), rgba(255,255,255,0.12) calc(72% / 13 - 1px) calc(72% / 13)),
+    #191412;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.guitar-string-row {
+  display: flex; align-items: center; gap: 8px; height: 24px; position: relative;
+}
+.guitar-string-row.muted { opacity: 0.35; }
+.guitar-string-note {
+  width: 28px; flex-shrink: 0; font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px; font-weight: 800; text-align: center; color: #f6e7cb;
+  background: rgba(255, 255, 255, 0.08); border-radius: 4px; padding: 2px 0;
+}
+.guitar-wire-wrap { position: relative; flex: 1; height: 100%; display: flex; align-items: center; }
+.guitar-wire {
+  width: 100%; height: var(--gauge, 2px); border-radius: 2px;
+  background: linear-gradient(180deg, #f7e6c4, #b08d57);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  transition: filter 0.08s ease;
+}
+.guitar-wire.twang {
+  animation: kg-twang 0.24s ease-out;
+  background: linear-gradient(180deg, #fff, var(--accent-3, #ffca3a));
+  box-shadow: 0 0 8px var(--accent-3, #ffca3a);
+}
+@keyframes kg-twang {
+  0% { transform: scaleY(2.6) translateY(-1px); }
+  35% { transform: scaleY(1.8) translateY(1px); }
+  70% { transform: scaleY(1.3) translateY(-0.5px); }
+  100% { transform: scaleY(1) translateY(0); }
+}
+.guitar-fret-read {
+  position: absolute; right: 6px; font-size: 9px; font-weight: 800; letter-spacing: 0.05em;
+  color: rgba(255, 232, 180, 0.72); pointer-events: none; text-transform: uppercase;
+}
+.guitar-routing { margin-top: 2px; }
+
 /* ---------- lock overlay ---------- */
 .mono-lock {
   position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
@@ -664,7 +712,7 @@ input[type="range"] {
 .mono-lock-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 18px;
   border-radius: 12px; background: var(--surface); border: 2px solid var(--border); text-align: center; }
 .mono-lock-box p { margin: 0; font-weight: 800; }
-.is-locked .mono-sections, .is-locked .bank-sections { filter: grayscale(0.6); }
+.is-locked .mono-sections, .is-locked .bank-sections, .is-locked .guitar-deck { filter: grayscale(0.6); }
 
 /* dock button lights while something runs in its drawer */
 .kg-dock-btn.busy { box-shadow: inset 0 -3px 0 var(--accent-3); }
@@ -672,7 +720,7 @@ input[type="range"] {
 /* ---------- phone: drawers like the 808 rack ---------- */
 @media (max-width: 739px) {
   #goblin-mount { margin-top: 0; }
-  .hw-panel.mono-panel, .hw-panel.bank-panel {
+  .hw-panel.mono-panel, .hw-panel.bank-panel, .hw-panel.guitar-panel {
     position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
     bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
     overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
@@ -680,7 +728,9 @@ input[type="range"] {
     visibility: hidden; pointer-events: none; transform: translateY(110%);
     transition: transform 0.22s ease, visibility 0s linear 0.22s;
   }
-  .kg-mono-open .hw-panel.mono-panel, .kg-bank-open .hw-panel.bank-panel {
+  .kg-mono-open .hw-panel.mono-panel,
+  .kg-bank-open .hw-panel.bank-panel,
+  .kg-guitar-open .hw-panel.guitar-panel {
     visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
   }
   .mono-section { flex: 1 1 auto; }
@@ -688,6 +738,7 @@ input[type="range"] {
   .kg-fader-track { width: 18px; height: 120px; }
   .kg-fader-cap { left: -6px; width: 30px; height: 16px; bottom: calc(var(--pos) * (100% - 16px)); }
   .kg-switch-btn { padding: 8px 9px; font-size: 11px; }
+  .guitar-string-row { height: 30px; }
   .hw-panel.is-locked { overflow: hidden; }
   .kg-dock-btn { padding: 7px 4px; font-size: 11px; }
 }
@@ -919,6 +970,7 @@ html, body {
     <div id="goblin-mount">
       <div id="mono101-mount"></div>
       <div id="gnasher-mount"></div>
+      <div id="guitar-mount"></div>
     </div>
 
     <section class="play-deck">
@@ -1766,6 +1818,384 @@ html, body {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
+ * Goblin Shredder guitar synth kernel: 6-voice Karplus-Strong physical-modeling
+ * string bank + pitch-tracked PolyBLEP synth octave layer + resonant SVF filter
+ * + asymmetric diode fuzz + whammy/vibrato. Plain per-sample JS, no Web Audio
+ * and no DOM. Runs in an AudioWorklet, in Node tests, and is Rust-portable.
+ * Needs dsp-common.js loaded first.
+ */
+(function (global) {
+  'use strict';
+
+  function defineGuitarKernel(scope) {
+    const D = (scope.KGDSP = scope.KGDSP || {});
+    if (D.GuitarKernel) return D.GuitarKernel;
+    const C = D.common;
+    const { clamp, flush, polyBlep, normToHz, ceiling, Rng, Lfo, modAt, EventQueue } = C;
+
+    const PARAMS = [
+      { id: 'pickPos', min: 0.05, max: 0.5, def: 0.22 }, // pick position along string (bridge..neck)
+      { id: 'pickHard', min: 0, max: 1, def: 0.72 }, // 0 soft finger, 1 sharp pick
+      { id: 'brightness', min: 0, max: 1, def: 0.7 }, // string loop high-freq retention
+      { id: 'decay', min: 0, max: 1, def: 0.75 }, // string sustain length
+      { id: 'palmMute', min: 0, max: 1, def: 0 }, // aggressive palm damping
+      { id: 'body', min: 0, max: 1, def: 0.35 }, // acoustic / hollow-body resonance
+      { id: 'synthMix', min: 0, max: 1, def: 0.25 }, // blend of tracked PolyBLEP synth layer
+      { id: 'octMode', min: 0, max: 2, def: 1, step: 1 }, // 0 = -1 OCT, 1 = UNISON, 2 = +1 OCT
+      { id: 'filterCut', min: 0, max: 1, def: 0.72 }, // resonant SVF cutoff (20 Hz..20 kHz)
+      { id: 'filterRes', min: 0, max: 1, def: 0.2 }, // SVF resonance
+      { id: 'envSweep', min: 0, max: 1, def: 0.25 }, // pluck envelope -> filter cutoff sweep
+      { id: 'fuzz', min: 0, max: 1, def: 0.15 }, // asymmetric fuzz / amp overdrive
+      { id: 'whammy', min: -12, max: 12, def: 0 }, // global pitch bend (semitones)
+      { id: 'vibDepth', min: 0, max: 1, def: 0 }, // vibrato depth
+      { id: 'vibRate', min: 0.5, max: 12, def: 5.2, curve: 'exp' }, // vibrato Hz
+      { id: 'volume', min: 0, max: 1, def: 0.72 },
+    ];
+    const SPECS = C.specMap(PARAMS);
+    const NUM_VOICES = 6;
+    const MAX_DELAY = 4096; // supports down to ~12 Hz at 48 kHz
+    const OCT_MULT = [0.5, 1, 2];
+
+    class StringVoice {
+      constructor(sr) {
+        this.sr = sr;
+        this.buf = new Float32Array(MAX_DELAY);
+        this.write = 0;
+        this.active = false;
+        this.note = 60;
+        this.stringIdx = -1;
+        this.age = 0;
+        this.baseHz = 261.63;
+        this.prev = 0; // loop damping state
+        this.dcX = 0;
+        this.dcY = 0;
+        this.env = 0; // tracked string energy for synth layer & voice culling
+        this.synthPhase = 0;
+        this.muted = false;
+      }
+
+      pluck(note, vel, stringIdx, rng, p) {
+        this.note = note;
+        this.stringIdx = stringIdx;
+        this.baseHz = 440 * Math.pow(2, (note - 69) / 12);
+        this.active = true;
+        this.muted = false;
+        this.age = 0;
+        this.prev = 0;
+        this.dcX = 0;
+        this.dcY = 0;
+        this.env = clamp(vel, 0.15, 1);
+        this.synthPhase = 0;
+
+        // Fill exactly one period of the delay line with shaped pick noise
+        const period = clamp(Math.round(this.sr / this.baseHz), 4, MAX_DELAY - 4);
+        const buf = this.buf;
+        buf.fill(0);
+        const pickOffset = Math.max(1, Math.round(period * clamp(p.pickPos, 0.05, 0.5)));
+        // One-pole lowpass coefficient for pick hardness (0 = mellow, 1 = crisp)
+        const lpA = 0.08 + p.pickHard * 0.88;
+        let lp = 0;
+        const raw = new Float32Array(period);
+        let mean = 0;
+        for (let i = 0; i < period; i++) {
+          lp += (rng.next() - lp) * lpA;
+          raw[i] = lp;
+          mean += lp;
+        }
+        mean /= period;
+        const amp = clamp(vel, 0.15, 1) * 0.85;
+        for (let i = 0; i < period; i++) {
+          const comb = raw[i] - raw[(i + period - pickOffset) % period] * 0.72;
+          buf[i] = (comb - mean * 0.28) * amp;
+        }
+        this.write = period % MAX_DELAY;
+      }
+
+      mute() {
+        this.muted = true;
+      }
+
+      reset() {
+        this.buf.fill(0);
+        this.active = false;
+        this.muted = false;
+        this.prev = 0;
+        this.dcX = 0;
+        this.dcY = 0;
+        this.env = 0;
+      }
+    }
+
+    class GuitarKernel {
+      constructor(sampleRate, seed) {
+        this.sr = sampleRate;
+        this.p = C.defaults(PARAMS);
+        this.rng = new Rng(seed || 606);
+        this.lfo = new Lfo(sampleRate, this.rng);
+        this.queue = new EventQueue();
+        this.frame = 0;
+        this.ageClock = 0;
+
+        this.voices = [];
+        for (let i = 0; i < NUM_VOICES; i++) this.voices.push(new StringVoice(sampleRate));
+
+        // 2-pole Simper SVF state
+        this.ic1 = 0;
+        this.ic2 = 0;
+
+        // Woody body resonator (2 gentle bandpass modes ~115 Hz and ~265 Hz)
+        this.b1x1 = 0; this.b1x2 = 0; this.b1y1 = 0; this.b1y2 = 0;
+        this.b2x1 = 0; this.b2x2 = 0; this.b2y1 = 0; this.b2y2 = 0;
+        this._initBody();
+
+        // Output envelope follower (for Patch Bay CV out & filter sweep)
+        this.envOut = 0;
+        this.envAtk = 1 - Math.exp(-1 / (0.004 * sampleRate));
+        this.envRel = 1 - Math.exp(-1 / (0.14 * sampleRate));
+
+        // Smoothed whammy so knob drags don't zipper
+        this.whammySmooth = 0;
+        this.whammyK = 1 - Math.exp(-1 / (0.008 * sampleRate));
+
+        this._applyLfo();
+      }
+
+      _initBody() {
+        const makeBp = (hz, q) => {
+          const w0 = (C.TWO_PI * hz) / this.sr;
+          const alpha = Math.sin(w0) / (2 * q);
+          const a0 = 1 + alpha;
+          return {
+            b0: alpha / a0,
+            b2: -alpha / a0,
+            a1: (-2 * Math.cos(w0)) / a0,
+            a2: (1 - alpha) / a0,
+          };
+        };
+        this.body1 = makeBp(115, 2.8);
+        this.body2 = makeBp(265, 3.2);
+      }
+
+      _applyLfo() {
+        this.lfo.rate = this.p.vibRate;
+        this.lfo.wave = 0; // smooth triangle vibrato
+      }
+
+      setParam(id, v) {
+        const val = C.checkParam(SPECS, id, v);
+        if (val === null) return false;
+        this.p[id] = val;
+        if (id === 'vibRate') this._applyLfo();
+        return true;
+      }
+
+      schedule(ev, frame) {
+        ev.frame = frame === undefined ? this.frame : frame;
+        this.queue.push(ev);
+      }
+
+      pluck(note, vel = 0.9, stringIdx = -1) {
+        const n = clamp(Math.round(Number(note) || 60), 24, 108);
+        const v = clamp(Number(vel) || 0.9, 0.1, 1);
+        const s = typeof stringIdx === 'number' && stringIdx >= 0 && stringIdx < NUM_VOICES ? stringIdx : -1;
+
+        let voice = null;
+        if (s >= 0) {
+          // Physical string re-pluck replaces the same string
+          voice = this.voices[s];
+        } else {
+          // Prefer reusing same note, then inactive voice, then oldest voice
+          voice =
+            this.voices.find((x) => x.active && x.note === n) ||
+            this.voices.find((x) => !x.active) ||
+            this.voices.reduce((oldest, x) => (x.age < oldest.age ? x : oldest), this.voices[0]);
+        }
+        voice.pluck(n, v, s, this.rng, this.p);
+        voice.age = ++this.ageClock;
+      }
+
+      mute(note) {
+        for (let i = 0; i < NUM_VOICES; i++) {
+          const v = this.voices[i];
+          if (v.active && (note === undefined || note === null || v.note === note)) v.mute();
+        }
+      }
+
+      allOff() {
+        for (let i = 0; i < NUM_VOICES; i++) this.voices[i].mute();
+      }
+
+      _applyEvent(ev) {
+        if (ev.type === 'pluck' || ev.type === 'on') this.pluck(ev.note, ev.vel, ev.string);
+        else if (ev.type === 'mute' || ev.type === 'off') this.mute(ev.note);
+        else if (ev.type === 'allOff') this.allOff();
+      }
+
+      process(out, n, mods, envOutBuf) {
+        const p = this.p;
+        const sr = this.sr;
+        const q = this.queue.items;
+        const mPitch = mods && mods.pitch;
+        const mCut = mods && mods.cutoff;
+        const mFuzz = mods && mods.fuzz;
+
+        const baseBright = p.brightness;
+        const baseDecay = p.decay;
+        const palmMute = p.palmMute;
+        const bodyAmt = p.body;
+        const synthMix = p.synthMix;
+        const octMult = OCT_MULT[p.octMode] || 1;
+        const vibDepth = p.vibDepth * p.vibDepth * 1.5; // up to ±1.5 semitones
+        const vol = p.volume;
+
+        // Loop lowpass blend: 0.03 (bright) .. 0.48 (dark/palm-muted)
+        const damp = clamp(0.03 + (1 - baseBright) * 0.36 + palmMute * 0.32, 0.02, 0.49);
+        // Loop decay factor per cycle, scaled later by pitch so low & high strings decay naturally
+        const sustainSecs = 0.25 + baseDecay * baseDecay * 4.5;
+        const muteMult = 1 - palmMute * 0.86;
+
+        const b1 = this.body1;
+        const b2 = this.body2;
+
+        for (let i = 0; i < n; i++) {
+          const f = this.frame + i;
+          while (q.length && q[0].frame <= f) this._applyEvent(q.shift());
+
+          this.whammySmooth += (p.whammy - this.whammySmooth) * this.whammyK;
+          const vib = this.lfo.tick() * vibDepth;
+          const pitchSemi = this.whammySmooth + vib + modAt(mPitch, i) / 100;
+          const pitchRatio = Math.pow(2, pitchSemi / 12);
+
+          let stringSum = 0;
+          let synthSum = 0;
+
+          for (let vIdx = 0; vIdx < NUM_VOICES; vIdx++) {
+            const v = this.voices[vIdx];
+            if (!v.active) continue;
+
+            const hz = clamp(v.baseHz * pitchRatio, 20, sr * 0.42);
+            const delay = clamp(sr / hz - damp, 2, MAX_DELAY - 3);
+            let readPos = v.write - delay;
+            if (readPos < 0) readPos += MAX_DELAY;
+            const i0 = readPos | 0;
+            const i1 = (i0 + 1) % MAX_DELAY;
+            const frac = readPos - i0;
+            const sample = v.buf[i0] + (v.buf[i1] - v.buf[i0]) * frac;
+
+            // 2-point damping filter (exact `damp` sample group delay)
+            const lp = (1 - damp) * sample + damp * v.prev;
+            v.prev = sample;
+
+            // Pitch-compensated loop feedback so decay feels consistent across fretboard
+            const effSecs = v.muted ? 0.035 : Math.max(0.06, sustainSecs * muteMult);
+            const fb = clamp(Math.pow(0.001, 1 / (hz * effSecs)), 0.78, 0.9985);
+            const fbSample = flush(lp * fb);
+
+            v.buf[v.write] = fbSample;
+            v.write = (v.write + 1) % MAX_DELAY;
+
+            // Gentle DC blocker on voice output
+            const dc = sample - v.dcX + 0.995 * v.dcY;
+            v.dcX = sample;
+            v.dcY = flush(dc);
+
+            stringSum += dc;
+
+            // Track voice energy for synth layer + auto-cull silent strings
+            const absS = dc < 0 ? -dc : dc;
+            v.env = absS > v.env ? v.env + (absS - v.env) * 0.15 : v.env * 0.9994;
+            if (v.env < 1e-4 && absS < 1e-4) {
+              v.reset();
+              continue;
+            }
+
+            // Hybrid PolyBLEP synth layer tracked to string pitch & energy
+            if (synthMix > 0.001) {
+              const dt = clamp((hz * octMult) / sr, 0.0001, 0.45);
+              v.synthPhase += dt;
+              if (v.synthPhase >= 1) v.synthPhase -= 1;
+              const saw = 2 * v.synthPhase - 1 - polyBlep(v.synthPhase, dt);
+              // Slight square sub-bite for GR-300 brassiness
+              const sq = (v.synthPhase < 0.5 ? 1 : -1) + polyBlep(v.synthPhase, dt) - polyBlep((v.synthPhase + 0.5) % 1, dt);
+              synthSum += (saw * 0.75 + sq * 0.25) * v.env * 1.45;
+            }
+          }
+
+          // Acoustic / hollow body parallel resonance on string sum
+          let bodySig = 0;
+          if (bodyAmt > 0.001) {
+            const y1 = b1.b0 * stringSum + b1.b2 * this.b1x2 - b1.a1 * this.b1y1 - b1.a2 * this.b1y2;
+            this.b1x2 = this.b1x1; this.b1x1 = stringSum;
+            this.b1y2 = this.b1y1; this.b1y1 = flush(y1);
+
+            const y2 = b2.b0 * stringSum + b2.b2 * this.b2x2 - b2.a1 * this.b2y1 - b2.a2 * this.b2y2;
+            this.b2x2 = this.b2x1; this.b2x1 = stringSum;
+            this.b2y2 = this.b2y1; this.b2y1 = flush(y2);
+
+            bodySig = (y1 * 0.9 + y2 * 0.65) * bodyAmt * 1.6;
+          }
+
+          // Envelope follower on raw pluck energy (drives filter sweep + Patch Bay CV)
+          const rawAbs = stringSum < 0 ? -stringSum : stringSum;
+          const kEnv = rawAbs > this.envOut ? this.envAtk : this.envRel;
+          this.envOut = flush(this.envOut + (clamp(rawAbs * 2.4, 0, 1) - this.envOut) * kEnv);
+          if (envOutBuf) envOutBuf[i] = this.envOut;
+
+          // Blend physical strings + body + tracked synth layer
+          let sig = (stringSum + bodySig) * (1 - synthMix * 0.45) + synthSum * synthMix;
+
+          // Asymmetric diode fuzz / amp drive
+          const fuzz = clamp(p.fuzz + modAt(mFuzz, i), 0, 1);
+          if (fuzz > 0.005) {
+            const drive = 1 + fuzz * fuzz * 26;
+            const pre = sig * drive;
+            // Asymmetric clip adds even + odd harmonics like a vintage pedal
+            const clipped = Math.tanh(pre + fuzz * 0.18) - Math.tanh(fuzz * 0.18);
+            const trim = 1 / (1 + fuzz * 1.35);
+            sig = sig * (1 - fuzz * 0.5) + clipped * trim * (0.65 + fuzz * 0.55);
+          }
+
+          // Resonant 2-pole Simper SVF lowpass (for synth-guitar sweeps & wah)
+          const cutOct = modAt(mCut, i) + this.envOut * p.envSweep * 3.5;
+          const cutHz = clamp(normToHz(p.filterCut) * Math.pow(2, cutOct), 30, sr * 0.42);
+          const g = Math.tan((Math.PI * cutHz) / sr);
+          const k = 2 - clamp(p.filterRes, 0, 0.96) * 1.88;
+          const a1 = 1 / (1 + g * (g + k));
+          const a2 = g * a1;
+          const a3 = g * a2;
+          const v3 = sig - this.ic2;
+          const v1 = a1 * this.ic1 + a2 * v3;
+          const v2 = this.ic2 + a2 * this.ic1 + a3 * v3;
+          this.ic1 = flush(2 * v1 - this.ic1);
+          this.ic2 = flush(2 * v2 - this.ic2);
+
+          out[i] = ceiling(v2 * vol * 0.9);
+        }
+        this.frame += n;
+      }
+    }
+
+    GuitarKernel.PARAMS = PARAMS;
+    GuitarKernel.SPECS = SPECS;
+    GuitarKernel.NUM_VOICES = NUM_VOICES;
+    D.GuitarKernel = GuitarKernel;
+    return GuitarKernel;
+  }
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.common)) {
+    require('./dsp-common.js');
+  }
+  defineGuitarKernel(global);
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  KG.DSP = global.KGDSP;
+  KG.DSP.defineGuitarKernel = defineGuitarKernel;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { defineGuitarKernel, GuitarKernel: global.KGDSP.GuitarKernel };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * Loads the Goblin-101 and Gnasher Bank DSP into an AudioWorklet.
  *
  * The worklet module is built from the kernels' own source text
@@ -1869,13 +2299,63 @@ html, body {
     registerProcessor('kg-gnasher', KGGnasherProcessor);
   }
 
+  function guitarProcessor() {
+    class KGGuitarProcessor extends AudioWorkletProcessor {
+      static get parameterDescriptors() {
+        return [
+          { name: 'pitchMod', defaultValue: 0, minValue: -9600, maxValue: 9600, automationRate: 'a-rate' },
+          { name: 'cutoffMod', defaultValue: 0, minValue: -12, maxValue: 12, automationRate: 'a-rate' },
+          { name: 'fuzzMod', defaultValue: 0, minValue: -1, maxValue: 1, automationRate: 'a-rate' },
+        ];
+      }
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.GuitarKernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.mods = { pitch: null, cutoff: null, fuzz: null };
+        this.alive = true;
+        this.port.onmessage = (e) => {
+          const list = Array.isArray(e.data) ? e.data : [e.data];
+          list.forEach((m) => this.handle(m));
+        };
+      }
+      handle(m) {
+        if (!m) return;
+        if (m.type === 'param') this.k.setParam(m.id, m.value);
+        else if (m.type === 'dispose') this.alive = false;
+        else {
+          const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+          this.k.schedule({ type: m.type, note: m.note, vel: m.vel, string: m.string }, Math.max(currentFrame, at));
+        }
+      }
+      process(inputs, outputs, parameters) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return this.alive;
+        this.k.frame = currentFrame;
+        this.mods.pitch = parameters.pitchMod;
+        this.mods.cutoff = parameters.cutoffMod;
+        this.mods.fuzz = parameters.fuzzMod;
+        this.k.process(out, out.length, this.mods, outputs[1] && outputs[1][0]);
+        return this.alive;
+      }
+    }
+    registerProcessor('kg-guitar', KGGuitarProcessor);
+  }
+
   /* ---------------------------------------------------------------------------- */
 
   function workletSource() {
     const D = KG.DSP;
-    return [D.defineDspCommon, D.defineMono101Kernel, D.defineFilterBankKernel]
+    const defs = [D.defineDspCommon, D.defineMono101Kernel, D.defineFilterBankKernel];
+    const procs = [`(${monoProcessor.toString()})();`, `(${bankProcessor.toString()})();`];
+    if (D.defineGuitarKernel) {
+      defs.push(D.defineGuitarKernel);
+      procs.push(`(${guitarProcessor.toString()})();`);
+    }
+    return defs
       .map((fn) => `(${fn.toString()})(globalThis);`)
-      .concat([`(${monoProcessor.toString()})();`, `(${bankProcessor.toString()})();`])
+      .concat(procs)
       .join('\n');
   }
 
@@ -4016,6 +4496,360 @@ html, body {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
+ * Goblin Shredder guitar synth engine: Web Audio wrapper around GuitarKernel,
+ * plus 6-string guitar tunings, playable chord voicings, manual/auto strumming
+ * locked to the shared LookaheadClock, and a Web Audio LITE fallback.
+ * No UI code. Loads in a browser or in Node for tests.
+ */
+(function (global) {
+  'use strict';
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.GuitarKernel)) {
+    require('./dsp/guitar-kernel.js');
+  }
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const D = global.KGDSP;
+  const C = D.common;
+  const Kernel = D.GuitarKernel;
+
+  const TUNINGS = [
+    { id: 'std', label: 'STD', notes: [40, 45, 50, 55, 59, 64] }, // E2 A2 D3 G3 B3 E4
+    { id: 'dropd', label: 'DROP D', notes: [38, 45, 50, 55, 59, 64] }, // D2 A2 D3 G3 B3 E4
+    { id: 'dadgad', label: 'DADGAD', notes: [38, 45, 50, 55, 57, 62] }, // D2 A2 D3 G3 A3 D4
+  ];
+
+  // Fret offsets relative to STD tuning (null = muted string)
+  const CHORDS = [
+    { id: 'open', name: 'OPEN', frets: [0, 0, 0, 0, 0, 0] },
+    { id: 'em', name: 'Em', frets: [0, 2, 2, 0, 0, 0] },
+    { id: 'g', name: 'G', frets: [3, 2, 0, 0, 0, 3] },
+    { id: 'c', name: 'C', frets: [null, 3, 2, 0, 1, 0] },
+    { id: 'd', name: 'D', frets: [null, null, 0, 2, 3, 2] },
+    { id: 'am', name: 'Am', frets: [null, 0, 2, 2, 1, 0] },
+    { id: 'e5', name: 'E5', frets: [0, 2, 2, null, null, null] },
+    { id: 'a5', name: 'A5', frets: [null, 0, 2, 2, null, null] },
+  ];
+
+  // 0 OFF, 1 DOWN (8ths), 2 UP-DN (8ths alternating), 3 CHUG (16th palm-style groove)
+  const STRUM_MODES = ['off', 'down', 'updown', 'chug'];
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  class GuitarEngine {
+    constructor({ clock } = {}) {
+      this.ctx = null;
+      this.node = null;
+      this.lite = false;
+      this.ready = false;
+      this.params = C.defaults(Kernel.PARAMS);
+      this.clock = clock || null;
+
+      this.tuning = 0; // index into TUNINGS
+      this.chord = 0; // index into CHORDS
+      this.strumMode = 0; // index into STRUM_MODES
+      this.strumSpread = 0.022; // seconds between strings during a chord strum (5..60ms)
+      this.held = []; // notes held on keyboard/chord pads/MIDI
+      this._strumStep = 0;
+      this.visualQueue = [];
+      this.onPluck = null; // (note, stringIdx, time) for quests & animations
+      this._readyFns = [];
+
+      if (this.clock) this.clock.subscribe((tick, time, dur) => this.scheduleStep(tick, time, dur));
+    }
+
+    /* ---------- audio graph ---------- */
+
+    init(ctx) {
+      if (this.ctx) return this.readyPromise;
+      this.ctx = ctx;
+      const gain = (v) => {
+        const g = ctx.createGain();
+        g.gain.value = v;
+        return g;
+      };
+      this.outputNode = gain(1);
+      this.envOut = gain(1);
+      this.pitchIn = gain(1); // cents
+      this.cutoffIn = gain(1); // octaves
+      this.fuzzIn = gain(1); // -1..1
+
+      const load = KG.loadGoblinWorklets ? KG.loadGoblinWorklets(ctx) : Promise.reject(new Error('no loader'));
+      this.readyPromise = load
+        .then(() => this._buildWorklet())
+        .catch((err) => this._buildLite(err))
+        .then(() => {
+          this.ready = true;
+          this._readyFns.splice(0).forEach((fn) => fn());
+        });
+      return this.readyPromise;
+    }
+
+    whenReady(fn) {
+      if (this.ready) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _buildWorklet() {
+      const node = new global.AudioWorkletNode(this.ctx, 'kg-guitar', {
+        numberOfInputs: 0,
+        numberOfOutputs: 2,
+        outputChannelCount: [1, 1],
+        processorOptions: { params: Object.assign({}, this.params) },
+      });
+      node.connect(this.outputNode, 0);
+      node.connect(this.envOut, 1);
+      this.pitchIn.connect(node.parameters.get('pitchMod'));
+      this.cutoffIn.connect(node.parameters.get('cutoffMod'));
+      this.fuzzIn.connect(node.parameters.get('fuzzMod'));
+      this.node = node;
+    }
+
+    /** Plain Web Audio stand-in when AudioWorklet isn't available. */
+    _buildLite(err) {
+      this.lite = true;
+      this.liteReason = err ? String(err.message || err) : 'unknown';
+      const ctx = this.ctx;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      const shaper = ctx.createWaveShaper();
+      const outGain = ctx.createGain();
+      const cutScale = ctx.createGain();
+      cutScale.gain.value = 1200;
+      shaper.connect(filter);
+      filter.connect(outGain);
+      outGain.connect(this.outputNode);
+      this.cutoffIn.connect(cutScale);
+      cutScale.connect(filter.frequency);
+      this.liteNodes = { filter, shaper, outGain };
+      this._applyLite();
+    }
+
+    _makeCurve(fuzz) {
+      const n = 257;
+      const c = new Float32Array(n);
+      const k = 1 + fuzz * fuzz * 20;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        c[i] = Math.tanh(x * k);
+      }
+      return c;
+    }
+
+    _applyLite() {
+      const n = this.liteNodes;
+      if (!n) return;
+      const p = this.params;
+      const t = this.ctx.currentTime;
+      n.filter.frequency.setTargetAtTime(C.normToHz(p.filterCut), t, 0.01);
+      n.filter.Q.setTargetAtTime(0.7 + p.filterRes * 10, t, 0.01);
+      n.shaper.curve = this._makeCurve(p.fuzz);
+      n.outGain.gain.setTargetAtTime(p.volume * 0.55, t, 0.01);
+    }
+
+    _litePluck(note, vel, time) {
+      const ctx = this.ctx;
+      const n = this.liteNodes;
+      if (!n) return;
+      const p = this.params;
+      const t = Math.max(time || 0, ctx.currentTime);
+      const osc = ctx.createOscillator();
+      osc.type = p.synthMix > 0.4 ? 'sawtooth' : 'triangle';
+      const hz = 440 * Math.pow(2, (note - 69 + p.whammy) / 12);
+      osc.frequency.setValueAtTime(hz, t);
+      const vca = ctx.createGain();
+      const dur = (0.18 + p.decay * 1.4) * (1 - p.palmMute * 0.75);
+      vca.gain.setValueAtTime(0.0001, t);
+      vca.gain.linearRampToValueAtTime(clamp(vel || 0.8, 0.1, 1) * 0.35, t + 0.004);
+      vca.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(vca);
+      vca.connect(n.shaper);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    _send(msg) {
+      if (this.node) this.node.port.postMessage(msg);
+      else if (this.liteNodes) {
+        if (msg.type === 'param') this._applyLite();
+        else if (msg.type === 'pluck') this._litePluck(msg.note, msg.vel, msg.time);
+      }
+    }
+
+    /* ---------- parameters ---------- */
+
+    setParam(id, value) {
+      const v = C.checkParam(Kernel.SPECS, id, value);
+      if (v === null) return false;
+      this.params[id] = v;
+      if (this.ctx) this._send({ type: 'param', id, value: v });
+      return true;
+    }
+
+    setTuning(idx) {
+      this.tuning = clamp(Math.round(Number(idx) || 0), 0, TUNINGS.length - 1);
+    }
+
+    setChord(idx) {
+      this.chord = clamp(Math.round(Number(idx) || 0), 0, CHORDS.length - 1);
+    }
+
+    setStrumMode(mode) {
+      this.strumMode = clamp(Math.round(Number(mode) || 0), 0, STRUM_MODES.length - 1);
+      this._strumStep = 0;
+      this._updateHold();
+    }
+
+    setStrumSpread(sec) {
+      const s = Number(sec);
+      if (Number.isFinite(s)) this.strumSpread = clamp(s, 0.005, 0.065);
+    }
+
+    /** Returns the 6-element array of MIDI notes (or null if muted) for the active tuning + chord. */
+    stringNotes() {
+      const open = TUNINGS[this.tuning].notes;
+      const frets = CHORDS[this.chord].frets;
+      return open.map((base, i) => (frets[i] === null ? null : base + frets[i]));
+    }
+
+    /* ---------- playing ---------- */
+
+    pluck(note, vel = 0.9, stringIdx = -1, time = 0) {
+      if (!this.ctx || note === null || note === undefined) return;
+      const n = clamp(Math.round(note), 24, 108);
+      const t = time || this.ctx.currentTime;
+      this._send({ type: 'pluck', note: n, vel: clamp(vel, 0.1, 1), string: stringIdx, time: time || 0 });
+      this._visual(stringIdx, n, t);
+      if (this.onPluck) this.onPluck(n, stringIdx, t);
+    }
+
+    pluckString(stringIdx, fretOffset, vel = 0.9, time = 0) {
+      const idx = clamp(Math.round(stringIdx), 0, 5);
+      const open = TUNINGS[this.tuning].notes[idx];
+      const fret = fretOffset !== undefined && fretOffset !== null ? fretOffset : CHORDS[this.chord].frets[idx];
+      if (fret === null || fret === undefined) return false;
+      this.pluck(open + fret, vel, idx, time);
+      return true;
+    }
+
+    /** Strum the current chord (or explicit list of MIDI notes) up or down. */
+    strum(dir = 'down', vel = 0.9, time = 0, customNotes = null) {
+      if (!this.ctx) return 0;
+      const baseTime = time || this.ctx.currentTime;
+      const list = [];
+      if (Array.isArray(customNotes) && customNotes.length) {
+        customNotes.slice(0, 6).forEach((n, i) => list.push({ note: n, string: i }));
+      } else {
+        const sn = this.stringNotes();
+        sn.forEach((n, i) => {
+          if (n !== null) list.push({ note: n, string: i });
+        });
+      }
+      if (!list.length) return 0;
+      if (dir === 'up') list.reverse();
+      list.forEach((item, k) => {
+        const t = baseTime + k * this.strumSpread;
+        this.pluck(item.note, vel * (0.88 + 0.12 * (k / Math.max(1, list.length - 1))), item.string, t);
+      });
+      return list.length;
+    }
+
+    muteAll() {
+      this.held = [];
+      if (this.ctx) this._send({ type: 'allOff', time: 0 });
+      this._updateHold();
+    }
+
+    /** Called by keyboard, chord pads or MIDI when routed to Goblin Shredder. */
+    keyDown(note, vel = 0.9) {
+      if (!this.held.includes(note)) this.held.push(note);
+      this._updateHold();
+      if (this.strumMode === 0) {
+        this.pluck(note, vel, -1, 0);
+        return 'plucked';
+      }
+      return 'strum';
+    }
+
+    keyUp(note) {
+      const i = this.held.indexOf(note);
+      if (i >= 0) this.held.splice(i, 1);
+      this._updateHold();
+    }
+
+    _updateHold() {
+      if (!this.clock || !this.clock.setHold) return;
+      this.clock.setHold('guitar', this.strumMode > 0);
+    }
+
+    /* ---------- clock ---------- */
+
+    scheduleStep(tick, time) {
+      if (!this.ctx || !this.strumMode) return;
+      const mode = STRUM_MODES[this.strumMode];
+      const notes = this.held.length ? this.held.slice().sort((a, b) => a - b) : null;
+      if (mode === 'down') {
+        if (tick % 2 !== 0) return;
+        this.strum('down', tick % 4 === 0 ? 0.95 : 0.72, time, notes);
+      } else if (mode === 'updown') {
+        if (tick % 2 !== 0) return;
+        const dir = (this._strumStep++ % 2) === 0 ? 'down' : 'up';
+        this.strum(dir, dir === 'down' ? 0.92 : 0.72, time, notes);
+      } else if (mode === 'chug') {
+        // Classic 16th-note palm-muted chug pattern: accents on 0, 3, 6, 8, 10, 12, 14
+        const pat = [1, 0, 0.55, 0.85, 0, 0.55, 0.9, 0, 1, 0, 0.65, 0, 0.9, 0.55, 0.75, 0];
+        const v = pat[tick % 16];
+        if (!v) return;
+        // Chug hits the lowest 3 strings of the chord (or held notes)
+        const base = notes || this.stringNotes().filter((n) => n !== null).slice(0, 3);
+        this.strum('down', v, time, base);
+      }
+    }
+
+    _visual(stringIdx, note, time) {
+      this.visualQueue.push({ stringIdx, note, time });
+      if (this.visualQueue.length > 48) this.visualQueue.shift();
+    }
+
+    drainVisual(now) {
+      const out = [];
+      while (this.visualQueue.length && this.visualQueue[0].time <= now) out.push(this.visualQueue.shift());
+      return out;
+    }
+
+    /* ---------- persistence ---------- */
+
+    exportState() {
+      return {
+        params: Object.assign({}, this.params),
+        tuning: this.tuning,
+        chord: this.chord,
+        strumMode: this.strumMode,
+        strumSpread: this.strumSpread,
+      };
+    }
+
+    importState(state) {
+      if (!state) return;
+      Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+      if (state.tuning !== undefined) this.setTuning(state.tuning);
+      if (state.chord !== undefined) this.setChord(state.chord);
+      if (state.strumMode !== undefined) this.setStrumMode(state.strumMode);
+      if (state.strumSpread !== undefined) this.setStrumSpread(state.strumSpread);
+    }
+  }
+
+  GuitarEngine.TUNINGS = TUNINGS;
+  GuitarEngine.CHORDS = CHORDS;
+  GuitarEngine.STRUM_MODES = STRUM_MODES;
+  GuitarEngine.PARAMS = Kernel.PARAMS;
+  KG.GuitarEngine = GuitarEngine;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { GuitarEngine };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * KnobGoblin Patch Bay: virtual patch cables between synth and 808.
  * Audio routing only, no UI code. Works before audio exists: cables are
  * remembered and wired up when attach() is called.
@@ -4033,6 +4867,7 @@ html, body {
     mono_env: '101 Env',
     mono_lfo: '101 LFO',
     bank_follow: 'Gnasher Follow',
+    guitar_env: 'Shredder Env',
   };
 
   // scale = how much a ±100% cable moves the destination
@@ -4048,14 +4883,21 @@ html, body {
     mono_pw: { label: '101 Pulse Width', scale: 1 },
     bank_cut: { label: 'Gnasher Cutoff', scale: 3 }, // octaves, both filters
     bank_drive: { label: 'Gnasher Drive', scale: 0.6 },
+    guitar_pitch: { label: 'Shredder Whammy', scale: 1200 }, // cents
+    guitar_cutoff: { label: 'Shredder Filter', scale: 3 }, // octaves
+    guitar_fuzz: { label: 'Shredder Fuzz', scale: 0.8 },
   };
 
   // Which patch inputs change audio that the Gnasher Bank hears on each insert bus
   const HEARD_BY_INSERT = {
     synth: ['synth_cutoff', 'synth_pitch'],
     mono: ['mono_cutoff', 'mono_pitch', 'mono_pw'],
+    guitar: ['guitar_pitch', 'guitar_cutoff', 'guitar_fuzz'],
     '808': ['hat_cutoff'],
-    master: ['synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw', 'hat_cutoff'],
+    master: [
+      'synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw',
+      'guitar_pitch', 'guitar_cutoff', 'guitar_fuzz', 'hat_cutoff',
+    ],
   };
 
   const BASE_LIMIT = 2;
@@ -4070,11 +4912,12 @@ html, body {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   class PatchBay {
-    constructor({ synth, drum, mono, bank, isUnlocked } = {}) {
+    constructor({ synth, drum, mono, bank, guitar, isUnlocked } = {}) {
       this.synth = synth;
       this.drum = drum;
       this.mono = mono || null; // Goblin-101 engine (optional)
       this.bank = bank || null; // Gnasher Bank engine (optional)
+      this.guitar = guitar || null; // Goblin Shredder guitar engine (optional)
       this.isUnlocked = isUnlocked || (() => false);
       this.ctx = null;
       this.cables = [];
@@ -4135,6 +4978,10 @@ html, body {
         this.bank.init(ctx);
         this.sourceNodes.bank_follow = this.bank.followOut;
       }
+      if (this.guitar) {
+        this.guitar.init(ctx);
+        this.sourceNodes.guitar_env = this.guitar.envOut;
+      }
 
       // Small analysers give control-rate readouts of the sources
       this.meters = {};
@@ -4173,6 +5020,13 @@ html, body {
       }
       if (this.bank) {
         Object.assign(this.destInputs, { bank_cut: this.bank.cutIn, bank_drive: this.bank.driveIn });
+      }
+      if (this.guitar) {
+        Object.assign(this.destInputs, {
+          guitar_pitch: this.guitar.pitchIn,
+          guitar_cutoff: this.guitar.cutoffIn,
+          guitar_fuzz: this.guitar.fuzzIn,
+        });
       }
 
       this.drum.kickDecayMod = (when) => this.kickDecayOffset(when);
@@ -4263,6 +5117,7 @@ html, body {
     hasJack(id) {
       if (id.startsWith('mono_')) return !!this.mono;
       if (id.startsWith('bank_')) return !!this.bank;
+      if (id.startsWith('guitar_')) return !!this.guitar;
       return true;
     }
 
@@ -4841,11 +5696,53 @@ html, body {
       tier2: 'Press ● REC, play notes (REST and TIE add gaps and slides), then ▶ SEQ. While it runs, a key transposes it.',
       tier3: 'Both run on the 808 lookahead clock, so they lock to its tempo and swing. Ties keep the gate open for legato and auto-glide.',
     },
+    guitar: {
+      title: 'Goblin Shredder (Guitar Synth)',
+      signal: 'osc',
+      tier1: 'A 6-string physical-modeling guitar fused with a synth layer and fuzz pedal. Swipe the strings to strum, or route your keys to it.',
+      tier2: 'Pick a chord like Em or G, swipe down the right side of the strings, then push Synth Mix and Fuzz up.',
+      tier3: '6-voice Karplus-Strong fractional-delay waveguides + pitch-tracked PolyBLEP saw/square octave layer into asymmetric diode fuzz and a 2-pole Simper SVF.',
+    },
+    guitarStrings: {
+      title: '6-String Strum & Fret Strip',
+      signal: 'osc',
+      tier1: 'Tap a chord button, then drag across the strings to strum! Tap or slide on the left side to fret notes (0–12).',
+      tier2: 'Switch Tuning to DROP D, pick E5, turn up Fuzz and Palm Mute, and hit CHUG on Auto-Strum.',
+      tier3: 'Right 28% strums the active chord voicing; left 72% maps horizontally across frets 0–12 per string with per-string waveguide voice allocation.',
+    },
+    guitarStringCtrl: {
+      title: 'String Physics',
+      signal: 'osc',
+      tier1: 'Shapes how the virtual string is plucked: Pick moves from bridge to neck, Mute chugs it, Body adds woody warmth.',
+      tier2: 'Pull Pick low (near the bridge) and Hard high for twangy funk; raise Mute to 50% for tight metal chugs.',
+      tier3: 'Comb-filtered exciter simulates pick position; 2-point loop lowpass controls damping/brightness; parallel 115 Hz + 265 Hz bandpass resonators model body wood.',
+    },
+    guitarSynth: {
+      title: 'Tracked Synth Layer',
+      signal: 'filter',
+      tier1: 'Blends a classic guitar-synth wave on top of the plucked strings, one octave down, unison, or one octave up.',
+      tier2: 'Load "GR-300 Brass" or push Mix above 60% with Sweep up for talking 80s guitar-synth leads.',
+      tier3: 'Per-voice PolyBLEP saw+square oscillator locked to string pitch and energy envelope, routed through a 2-pole zero-delay SVF with envelope follower sweep.',
+    },
+    guitarAmp: {
+      title: 'Amp, Fuzz & Whammy',
+      signal: 'fx',
+      tier1: 'Fuzz adds snarling guitar-pedal distortion; Whammy bends all strings up or down; Vib adds surf-guitar shimmer.',
+      tier2: 'Strum a big chord and drag Whammy down to -12 st for a dive-bomb, or patch 101 LFO → Shredder Whammy!',
+      tier3: 'Asymmetric tanh diode clipper (even + odd harmonics), smoothed ±12 semitone global pitch ratio, and triangle LFO vibrato.',
+    },
+    guitarStrum: {
+      title: 'Keys Routing & Auto-Strum',
+      signal: 'out',
+      tier1: 'Send your piano keys, chord pads or MIDI to Shredder — or turn on Auto-Strum to strum chords on the 808 beat.',
+      tier2: 'Set Auto-Strum to UP-DN or CHUG and switch chords live while the 808 drums groove.',
+      tier3: 'Locked to the shared LookaheadClock; Spread sets string-to-string stagger (5–65 ms) scheduled at sample-accurate AudioWorklet frames.',
+    },
     gnasher: {
       title: 'Gnasher Bank',
       signal: 'fx',
-      tier1: 'A two-filter crunch box you can put on any part: the KnobGoblin synth, the 101, the 808 or everything.',
-      tier2: 'Insert on 808, load "Drum Smasher" and start the 808.',
+      tier1: 'A two-filter crunch box you can put on any part: the KnobGoblin synth, the 101, the Shredder, the 808 or everything.',
+      tier2: 'Insert on 808 or SHRED, load "Drum Smasher" and play.',
       tier3: 'Driven input into two self-oscillating zero-delay filters (serial / parallel / difference), modulated by follower, ADSR and LFO.',
     },
     gnasherInput: {
@@ -4952,8 +5849,17 @@ html, body {
       name: 'Gnasher Bank Dual Filter',
       price: 160,
       icon: '🦷',
-      desc: 'Two screaming filters + drive you can put on the synth, the 101, the 808 or the whole mix.',
+      desc: 'Two screaming filters + drive you can put on the synth, the 101, the Shredder, the 808 or the whole mix.',
       grimble: '"It eats drum loops and spits out gravel. Keep your fingers clear of the teeth."',
+    },
+    {
+      id: 'rack_guitar',
+      category: 'modules',
+      name: 'Goblin Shredder Guitar Synth',
+      price: 170,
+      icon: '🎸',
+      desc: '6-string plucked guitar + tracked synth octave layer, fuzz pedal, whammy bar, touch strum strip and auto-strum.',
+      grimble: '"Six virtual strings wired straight into a fuzz box. Swipe to strum, or crank Synth Mix for 80s laser-guitar!"',
     },
 
     // --- TOOLTIPS & LEARNING ---
@@ -5265,6 +6171,22 @@ html, body {
       xp: 60,
       target: 1,
     },
+    {
+      id: 'q_guitar_strum',
+      title: 'Six-String Goblin',
+      desc: 'Unlock Goblin Shredder and strum or pluck 6 strings.',
+      reward: 55,
+      xp: 55,
+      target: 1,
+    },
+    {
+      id: 'q_guitar_fuzz',
+      title: 'Fuzz Box Hero',
+      desc: 'Push Goblin Shredder Fuzz above 75% and rip a chord or riff.',
+      reward: 65,
+      xp: 65,
+      target: 1,
+    },
   ];
 
   KG.EXPLAINED_PRESETS = [
@@ -5368,6 +6290,7 @@ html, body {
     bendLocked: '"That knob ain\'t wired up yet. Check the Circuit Bends shelf."',
     mono101: '"The Goblin-101! Flip Keys to 101, hold a chord, hit the arp. Your neighbours will hate it."',
     gnasher: '"Gnasher Bank: pick what to feed it, then crank Drive. Mind the teeth."',
+    guitar: '"The Goblin Shredder! Swipe the strings to strum, hit DROP D + Fuzz for chugs, or crank Synth Mix!"',
     takeKept: '"The deck died, but I fished your last 4 seconds out of its guts. Check Last Take!"',
   };
 })(window);
@@ -5399,6 +6322,7 @@ html, body {
     patchCables: [],
     mono101: null,
     gnasher: null,
+    guitar: null,
     drumPadHits: 0,
   };
 
@@ -6196,7 +7120,7 @@ html, body {
      * melody: the app's 8-step loop array (read live).
      * onLoopChange(running) lets the app update its own loop button.
      */
-    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, clock }) {
+    constructor({ synth, game, mount, melody, toast, setGrimble, onQuest, openShop, onLoopChange, mono, bank, guitar, clock }) {
       this.synth = synth;
       this.game = game;
       this.root = mount;
@@ -6214,6 +7138,7 @@ html, body {
         drum: this.engine,
         mono,
         bank,
+        guitar,
         isUnlocked: () => game.has('bend_jumper'),
       });
 
@@ -7555,6 +8480,7 @@ html, body {
     { label: 'OFF', value: 'off' },
     { label: 'KNOBGOBLIN', value: 'synth' },
     { label: '101', value: 'mono' },
+    { label: 'SHRED', value: 'guitar' },
     { label: '808', value: '808' },
     { label: 'MASTER', value: 'master' },
   ];
@@ -7891,6 +8817,577 @@ html, body {
 })(window);
 
 /**
+ * Goblin Shredder panel: hybrid physical-modeling guitar + synth module with
+ * a playable 6-string touch/mouse strum & fret strip, chord voicings, tunings,
+ * clock-synced auto-strum, and keyboard/MIDI routing. Audio lives in guitar-engine.js.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { clamp, pct, el, button, makeKnob, makeFader, makeSwitch, drawers } = KG.UIControls;
+  const C = global.KGDSP.common;
+
+  const OWN_ID = 'rack_guitar';
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const midiName = (n) => (n === null || n === undefined ? '×' : `${NOTE_NAMES[n % 12]}${Math.floor(n / 12) - 1}`);
+  const fmtHz = (hz) => (hz < 1000 ? `${Math.round(hz)}Hz` : `${(hz / 1000).toFixed(1)}k`);
+  const fmtSemi = (v) => `${v > 0 ? '+' : ''}${Math.round(v)} st`;
+
+  const PRESETS = [
+    {
+      name: 'Clean Acoustic',
+      params: {
+        pickPos: 0.28, pickHard: 0.58, brightness: 0.78, decay: 0.82, palmMute: 0, body: 0.65,
+        synthMix: 0, octMode: 1, filterCut: 0.88, filterRes: 0.1, envSweep: 0.1,
+        fuzz: 0, whammy: 0, vibDepth: 0, vibRate: 4.5, volume: 0.75,
+      },
+    },
+    {
+      name: 'Fuzz Chugger',
+      params: {
+        pickPos: 0.14, pickHard: 0.92, brightness: 0.68, decay: 0.65, palmMute: 0.45, body: 0.2,
+        synthMix: 0.25, octMode: 0, filterCut: 0.62, filterRes: 0.28, envSweep: 0.35,
+        fuzz: 0.85, whammy: 0, vibDepth: 0, vibRate: 5.5, volume: 0.7,
+      },
+    },
+    {
+      name: 'GR-300 Brass',
+      params: {
+        pickPos: 0.2, pickHard: 0.8, brightness: 0.72, decay: 0.85, palmMute: 0, body: 0.15,
+        synthMix: 0.82, octMode: 1, filterCut: 0.42, filterRes: 0.48, envSweep: 0.68,
+        fuzz: 0.35, whammy: 0, vibDepth: 0.18, vibRate: 5.2, volume: 0.72,
+      },
+    },
+    {
+      name: 'Octave Shimmer',
+      params: {
+        pickPos: 0.34, pickHard: 0.65, brightness: 0.86, decay: 0.92, palmMute: 0, body: 0.4,
+        synthMix: 0.6, octMode: 2, filterCut: 0.78, filterRes: 0.22, envSweep: 0.3,
+        fuzz: 0.12, whammy: 0, vibDepth: 0.24, vibRate: 4.2, volume: 0.72,
+      },
+    },
+    {
+      name: 'Surf Tremolo',
+      params: {
+        pickPos: 0.16, pickHard: 0.85, brightness: 0.85, decay: 0.76, palmMute: 0.1, body: 0.3,
+        synthMix: 0.15, octMode: 1, filterCut: 0.82, filterRes: 0.18, envSweep: 0.2,
+        fuzz: 0.28, whammy: 0, vibDepth: 0.42, vibRate: 6.8, volume: 0.74,
+      },
+    },
+  ];
+
+  class GuitarUI {
+    constructor({ synth, game, mount, engine, bank, toast, setGrimble, onQuest, openShop }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.engine = engine;
+      this.bank = bank || null;
+      this.toast = toast;
+      this.setGrimble = setGrimble;
+      this.onQuest = onQuest;
+      this.openShop = openShop;
+      this.keyTarget = 'off'; // 'off' | 'shred' | 'layer'
+      this.controls = {};
+      this.down = new Set();
+      this.stringRows = [];
+      this.chordBtns = [];
+      this.plucksSeen = 0;
+      this.spec = KG.GuitarEngine.PARAMS.reduce((o, s) => ((o[s.id] = s), o), {});
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.refresh();
+      this.synth.whenReady(() => this.wireAudio());
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist();
+      });
+      const frame = () => {
+        global.requestAnimationFrame(frame);
+        this.frame();
+      };
+      frame();
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.synth.connectInstrumentBus('guitar', this.engine.outputNode);
+      this.engine.whenReady(() => this.paintLite());
+    }
+
+    unlocked() {
+      return this.game.has(OWN_ID);
+    }
+
+    /* ============================================================
+     * KEYS (called by app / mobile-app for keyboard, chord pads & MIDI)
+     * ============================================================ */
+    playsMain() {
+      return this.keyTarget !== 'shred' || !this.unlocked();
+    }
+
+    keyDown(note, vel) {
+      if (this.keyTarget === 'off' || !this.unlocked()) return;
+      if (this.bank) this.bank.keyGate(true);
+      this.synth.init();
+      if (!this.engine.ctx) this.engine.init(this.synth.ctx);
+      this.down.add(note);
+      this.engine.keyDown(note, vel);
+      this._checkQuests();
+    }
+
+    keyUp(note) {
+      if (!this.down.delete(note)) return;
+      if (this.bank) this.bank.keyGate(false);
+      this.engine.keyUp(note);
+    }
+
+    /* ============================================================
+     * STATE
+     * ============================================================ */
+    restore() {
+      const s = this.game.state.guitar;
+      if (!s) return;
+      this.engine.importState(s);
+      if (['off', 'shred', 'layer'].includes(s.keyTarget)) this.keyTarget = s.keyTarget;
+    }
+
+    snapshot() {
+      return Object.assign(this.engine.exportState(), { keyTarget: this.keyTarget });
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.game.state.guitar = this.snapshot();
+      this.game.save();
+    }
+
+    refresh() {
+      if (!this.panel) return;
+      const open = this.unlocked();
+      this.panel.classList.toggle('is-locked', !open);
+      this.overlay.classList.toggle('hidden', open);
+      if (!open) {
+        this.engine.setStrumMode(0);
+        this.engine.muteAll();
+        this.down.clear();
+      }
+      this.paintStrings();
+      this.paintTransport();
+    }
+
+    /* ============================================================
+     * BUILD
+     * ============================================================ */
+    build() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = (this.panel = el('section', 'hw-panel guitar-panel'));
+      panel.setAttribute('aria-label', 'Goblin Shredder guitar synth');
+
+      const head = el('div', 'hw-head');
+      head.setAttribute('data-tip', 'guitar');
+      const title = el('span', 'hw-title');
+      if (document.getElementById('tip-sheet')) title.append(button('info-btn', '?'));
+      title.append(el('h2', '', 'Goblin Shredder'), el('span', 'mono-badge', 'GUITAR SYNTH'));
+      this.liteBadge = el('span', 'lite-badge hidden', 'LITE');
+      head.append(title, this.liteBadge, button('hw-close', '▼ Close', () => drawers.open(null)));
+
+      const rows = el('div', 'mono-sections guitar-sections');
+      rows.append(
+        this.section('String', 'guitarStringCtrl', [
+          this.fader('pickPos', 'Pick', pct),
+          this.fader('pickHard', 'Hard', pct),
+          this.fader('brightness', 'Bright', pct),
+          this.fader('decay', 'Decay', pct),
+          this.fader('palmMute', 'Mute', pct),
+          this.fader('body', 'Body', pct),
+        ]),
+        this.section('Synth Layer', 'guitarSynth', [
+          this.fader('synthMix', 'Mix', pct),
+          this.switch('octMode', 'Oct', ['-1', 'UNI', '+1']),
+          this.fader('filterCut', 'Cut', (v) => fmtHz(C.normToHz(v))),
+          this.fader('filterRes', 'Res', pct),
+          this.fader('envSweep', 'Sweep', pct),
+        ]),
+        this.section('Amp + Whammy', 'guitarAmp', [
+          this.knob('fuzz', 'Fuzz', pct),
+          this.knob('whammy', 'Whammy', fmtSemi),
+          this.knob('vibDepth', 'Vib', pct),
+          this.knob('vibRate', 'Rate', (v) => `${v.toFixed(1)}Hz`),
+          this.knob('volume', 'Vol', pct),
+        ])
+      );
+
+      panel.append(head, this.buildStrumDeck(), this.buildRoutingBar(), rows, this.buildFooter());
+
+      this.overlay = el('div', 'mono-lock');
+      const box = el('div', 'mono-lock-box');
+      box.append(
+        el('div', 'lock-icon', '🔒'),
+        el('p', '', 'Goblin Shredder Guitar Synth'),
+        button('btn btn-unlock', 'Unlock in Shop (170 🪙)', () => this.openShop('modules'))
+      );
+      this.overlay.append(box);
+      panel.append(this.overlay);
+
+      this.root.append(panel);
+      this.dockBtn = drawers.register('guitar', '🎸 SHRED');
+    }
+
+    section(title, tip, controls) {
+      const s = el('div', 'mono-section');
+      const h = el('div', 'mono-section-head', title);
+      h.setAttribute('data-tip', tip);
+      if (document.getElementById('tip-sheet')) h.prepend(button('info-btn', '?'));
+      const body = el('div', 'mono-section-body');
+      controls.forEach((c) => body.append(c.el));
+      s.append(h, body);
+      return s;
+    }
+
+    fader(id, label, fmt) {
+      const spec = this.spec[id];
+      const exp = spec.curve === 'exp';
+      const v = this.engine.params[id];
+      const ctl = makeFader({
+        label,
+        short: label,
+        min: exp ? 0 : spec.min,
+        max: exp ? 1 : spec.max,
+        step: exp ? 0.001 : spec.step || (spec.max - spec.min) / 200,
+        value: exp ? C.toNorm(spec, v) : v,
+        def: exp ? C.toNorm(spec, spec.def) : spec.def,
+        fmt: exp ? (t) => fmt(C.fromNorm(spec, t)) : fmt,
+        onInput: (t) => this.setParam(id, exp ? C.fromNorm(spec, t) : t),
+        onLocked: () => this.openShop('modules'),
+      });
+      ctl.exp = exp;
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    knob(id, label, fmt) {
+      const spec = this.spec[id];
+      const exp = spec.curve === 'exp';
+      const v = this.engine.params[id];
+      const ctl = makeKnob({
+        label,
+        min: exp ? 0 : spec.min,
+        max: exp ? 1 : spec.max,
+        step: exp ? 0.002 : id === 'whammy' ? 0.5 : (spec.max - spec.min) / 100,
+        value: exp ? C.toNorm(spec, v) : v,
+        def: exp ? C.toNorm(spec, spec.def) : spec.def,
+        fmt: exp ? (t) => fmt(C.fromNorm(spec, t)) : fmt,
+        onInput: (t) => this.setParam(id, exp ? C.fromNorm(spec, t) : t),
+        onLocked: () => this.openShop('modules'),
+      });
+      ctl.exp = exp;
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    switch(id, label, options) {
+      const ctl = makeSwitch({
+        label,
+        options,
+        value: this.engine.params[id],
+        onInput: (v) => this.setParam(id, v),
+      });
+      this.controls[id] = ctl;
+      return ctl;
+    }
+
+    setParam(id, v) {
+      this.synth.init();
+      if (this.onParam) this.onParam(id, v, this.engine.params[id]);
+      this.engine.setParam(id, v);
+      this.schedulePersist();
+      if (id === 'fuzz' && this.engine.params.fuzz >= 0.75 && this.plucksSeen > 0) {
+        this.onQuest(this.game.advanceQuest('q_guitar_fuzz', 1));
+      }
+    }
+
+    /* ============================================================
+     * INTERACTIVE 6-STRING STRUM & FRET STRIP
+     * ============================================================ */
+    buildStrumDeck() {
+      const deck = el('div', 'guitar-deck');
+      deck.setAttribute('data-tip', 'guitarStrings');
+
+      // Top bar: Chord voicings + Tuning + Strum/Mute buttons
+      const top = el('div', 'guitar-deck-top');
+      const chordRow = el('div', 'guitar-chords');
+      this.chordBtns = KG.GuitarEngine.CHORDS.map((ch, idx) => {
+        const b = button('hw-btn guitar-chord-btn', ch.name, () => {
+          this.engine.setChord(idx);
+          this.paintStrings();
+          this.schedulePersist();
+          if (this.unlocked()) this.triggerStrum('down');
+        });
+        chordRow.append(b);
+        return b;
+      });
+
+      this.tuningSwitch = makeSwitch({
+        label: '',
+        options: KG.GuitarEngine.TUNINGS.map((t, i) => ({ label: t.label, value: i })),
+        value: this.engine.tuning,
+        onInput: (v) => {
+          this.engine.setTuning(v);
+          this.paintStrings();
+          this.schedulePersist();
+        },
+        className: 'guitar-tuning',
+      });
+
+      const actions = el('div', 'guitar-actions');
+      actions.append(
+        button('hw-btn hw-go', 'STRUM ↓', () => this.triggerStrum('down')),
+        button('hw-btn', 'STRUM ↑', () => this.triggerStrum('up')),
+        button('hw-btn hw-danger', 'MUTE', () => this.engine.muteAll())
+      );
+
+      top.append(chordRow, this.tuningSwitch.el, actions);
+
+      // 6-String fretboard / strum canvas
+      const board = (this.boardEl = el('div', 'guitar-board'));
+      board.setAttribute('aria-label', '6-string guitar strum and fret strip');
+      this.stringRows = [];
+
+      // Render high E (string 5) at top or low E (string 0) at top?
+      // Tab/guitar-view convention: high E at top or low E at top; we put Low E at top so
+      // downward swipe (top -> bottom) is a natural downstroke (low -> high)!
+      for (let s = 0; s < 6; s++) {
+        const row = el('div', 'guitar-string-row');
+        row.dataset.string = String(s);
+        const noteTag = el('span', 'guitar-string-note', '');
+        const wireWrap = el('div', 'guitar-wire-wrap');
+        const wire = el('div', 'guitar-wire');
+        wire.style.setProperty('--gauge', `${2.8 - s * 0.34}px`);
+        const fretRead = el('span', 'guitar-fret-read', '');
+        wireWrap.append(wire, fretRead);
+        row.append(noteTag, wireWrap);
+        board.append(row);
+        this.stringRows.push({ row, noteTag, wireWrap, wire, fretRead, s });
+      }
+
+      this._bindBoardPointer(board);
+      deck.append(top, board);
+      return deck;
+    }
+
+    _bindBoardPointer(board) {
+      const activePointers = new Map(); // pointerId -> { lastString, lastFret }
+
+      const hitString = (clientX, clientY) => {
+        const rect = board.getBoundingClientRect();
+        const relY = (clientY - rect.top) / Math.max(1, rect.height);
+        const s = clamp(Math.floor(relY * 6), 0, 5);
+        // Rightmost 28% = pure strum zone (uses active chord fret); left 72% = fret 0..12
+        const relX = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+        const isStrumZone = relX >= 0.72;
+        const fret = isStrumZone ? null : clamp(Math.floor((relX / 0.72) * 13), 0, 12);
+        return { s, fret, isStrumZone };
+      };
+
+      const pluckAt = (s, fret, vel) => {
+        if (!this.unlocked()) return;
+        this.synth.init();
+        if (!this.engine.ctx) this.engine.init(this.synth.ctx);
+        if (fret === null) {
+          this.engine.pluckString(s, null, vel);
+        } else {
+          this.engine.pluckString(s, fret, vel);
+        }
+        this._checkQuests();
+      };
+
+      board.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!this.unlocked()) {
+          this.openShop('modules');
+          return;
+        }
+        board.setPointerCapture(e.pointerId);
+        const hit = hitString(e.clientX, e.clientY);
+        activePointers.set(e.pointerId, { lastString: hit.s, lastFret: hit.fret });
+        pluckAt(hit.s, hit.fret, 0.92);
+      });
+
+      board.addEventListener('pointermove', (e) => {
+        const st = activePointers.get(e.pointerId);
+        if (!st) return;
+        const hit = hitString(e.clientX, e.clientY);
+        if (hit.s !== st.lastString) {
+          // Crossed into a new string — pluck all strings crossed in order for fast strums!
+          const step = hit.s > st.lastString ? 1 : -1;
+          for (let cur = st.lastString + step; cur !== hit.s + step; cur += step) {
+            pluckAt(cur, hit.isStrumZone ? null : hit.fret, 0.88);
+          }
+          st.lastString = hit.s;
+          st.lastFret = hit.fret;
+        } else if (!hit.isStrumZone && hit.fret !== st.lastFret) {
+          // Sliding along a string frets a new note
+          pluckAt(hit.s, hit.fret, 0.72);
+          st.lastFret = hit.fret;
+        }
+      });
+
+      const end = (e) => activePointers.delete(e.pointerId);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => board.addEventListener(n, end));
+    }
+
+    triggerStrum(dir) {
+      if (!this.unlocked()) return;
+      this.synth.init();
+      if (!this.engine.ctx) this.engine.init(this.synth.ctx);
+      this.engine.strum(dir, 0.92);
+      this._checkQuests();
+    }
+
+    _checkQuests() {
+      this.plucksSeen++;
+      if (this.plucksSeen >= 6) this.onQuest(this.game.advanceQuest('q_guitar_strum', 1));
+      if (this.engine.params.fuzz >= 0.75) this.onQuest(this.game.advanceQuest('q_guitar_fuzz', 1));
+    }
+
+    buildRoutingBar() {
+      const box = el('div', 'mono-seq guitar-routing');
+      box.setAttribute('data-tip', 'guitarStrum');
+      const e = this.engine;
+
+      this.keySwitch = makeSwitch({
+        label: 'Keys play',
+        options: [
+          { label: 'OFF', value: 'off' },
+          { label: 'SHRED', value: 'shred' },
+          { label: 'LAYER', value: 'layer' },
+        ],
+        value: this.keyTarget,
+        onInput: (v) => this.setKeyTarget(v),
+        className: 'mono-keys',
+      });
+
+      this.strumSwitch = makeSwitch({
+        label: 'Auto-Strum',
+        options: ['OFF', 'DOWN', 'UP-DN', 'CHUG'],
+        value: e.strumMode,
+        onInput: (v) => {
+          this.synth.init();
+          if (!e.ctx) e.init(this.synth.ctx);
+          e.setStrumMode(v);
+          this.paintTransport();
+          this.schedulePersist();
+        },
+      });
+
+      this.spreadKnob = makeKnob({
+        label: 'Spread',
+        min: 0.005,
+        max: 0.065,
+        step: 0.002,
+        value: e.strumSpread,
+        def: 0.022,
+        fmt: (v) => `${Math.round(v * 1000)}ms`,
+        onInput: (v) => {
+          e.setStrumSpread(v);
+          this.schedulePersist();
+        },
+      });
+
+      const row = el('div', 'mono-seq-row');
+      row.append(this.keySwitch.el, this.strumSwitch.el, this.spreadKnob.el);
+      box.append(row);
+      return box;
+    }
+
+    buildFooter() {
+      const foot = el('div', 'mono-presets');
+      foot.append(el('small', '', 'PATCHES'));
+      PRESETS.forEach((p) => foot.append(button('hw-btn', p.name, () => this.loadPreset(p))));
+      return foot;
+    }
+
+    setKeyTarget(v) {
+      if (!['off', 'shred', 'layer'].includes(v)) return;
+      this.keyTarget = v;
+      if (this.keySwitch) this.keySwitch.set(v);
+      this.schedulePersist();
+    }
+
+    loadPreset(preset) {
+      if (!this.unlocked()) return;
+      this.synth.init();
+      Object.keys(preset.params).forEach((id) => {
+        const val = preset.params[id];
+        this.engine.setParam(id, val);
+        const ctl = this.controls[id];
+        if (ctl) ctl.set(ctl.exp ? C.toNorm(this.spec[id], val) : val);
+      });
+      this.schedulePersist();
+      this.toast(`🎸 Loaded "${preset.name}"`);
+      if (this.engine.ctx) this.triggerStrum('down');
+    }
+
+    /* ============================================================
+     * PAINT & ANIMATION FRAME
+     * ============================================================ */
+    paintLite() {
+      if (!this.liteBadge) return;
+      this.liteBadge.classList.toggle('hidden', !this.engine.lite);
+      if (this.engine.lite) this.liteBadge.title = `Web Audio fallback (${this.engine.liteReason})`;
+    }
+
+    paintStrings() {
+      if (!this.stringRows.length) return;
+      const notes = this.engine.stringNotes();
+      const frets = KG.GuitarEngine.CHORDS[this.engine.chord].frets;
+      this.chordBtns.forEach((b, i) => b.classList.toggle('on', i === this.engine.chord));
+      if (this.tuningSwitch) this.tuningSwitch.set(this.engine.tuning);
+      this.stringRows.forEach(({ row, noteTag, fretRead, s }) => {
+        const n = notes[s];
+        const f = frets[s];
+        noteTag.textContent = midiName(n);
+        fretRead.textContent = f === null ? 'MUTED' : f === 0 ? 'OPEN' : `Fret ${f}`;
+        row.classList.toggle('muted', n === null);
+      });
+    }
+
+    paintTransport() {
+      if (this.strumSwitch) this.strumSwitch.set(this.engine.strumMode);
+      if (this.dockBtn) this.dockBtn.classList.toggle('busy', this.engine.strumMode > 0);
+    }
+
+    frame() {
+      if (!this.engine.ctx) return;
+      const hits = this.engine.drainVisual(this.engine.ctx.currentTime);
+      if (!hits.length) return;
+      hits.forEach((h) => {
+        const idx = h.stringIdx >= 0 && h.stringIdx < 6 ? h.stringIdx : Math.abs(h.note) % 6;
+        const item = this.stringRows[idx];
+        if (!item) return;
+        item.wire.classList.remove('twang');
+        void item.wire.offsetWidth;
+        item.wire.classList.add('twang');
+      });
+    }
+  }
+
+  GuitarUI.PRESETS = PRESETS;
+  KG.GuitarUI = GuitarUI;
+})(window);
+
+/**
  * The two track lanes above the keyboard, plus the wiring that lets
  * TrackRecorder play notes and move controls on every instrument.
  */
@@ -7900,7 +9397,7 @@ html, body {
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
   const STORE = 'kg_tracks_v1';
 
-  function mountTracks({ mount, synth, clock, mono, bank, rack, mono101UI, gnasherUI }) {
+  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI }) {
     const { el, button } = KG.UIControls;
     const C = KG.DSP.common;
     const lit = (note, on) => {
@@ -7916,17 +9413,22 @@ html, body {
     const play = {
       noteOn(ev) {
         synth.init();
-        if (ev.target !== 'mono') synth.noteOn(ev.note, ev.vel);
+        if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOn(ev.note, ev.vel);
         if (ev.target === 'mono' || ev.target === 'both') {
           if (!mono.ctx) mono.init(synth.ctx);
           mono.keyDown(ev.note);
+        }
+        if (guitar && (ev.target === 'shred' || ev.target === 'layer')) {
+          if (!guitar.ctx) guitar.init(synth.ctx);
+          guitar.keyDown(ev.note, ev.vel);
         }
         bank.keyGate(true);
         lit(ev.note, true);
       },
       noteOff(ev) {
-        if (ev.target !== 'mono') synth.noteOff(ev.note);
+        if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOff(ev.note);
         if (ev.target === 'mono' || ev.target === 'both') mono.keyUp(ev.note);
+        if (guitar && (ev.target === 'shred' || ev.target === 'layer')) guitar.keyUp(ev.note);
         bank.keyGate(false);
         lit(ev.note, false);
       },
@@ -7948,6 +9450,9 @@ html, body {
         } else if (target === 'bank') {
           bank.setParam(id, value);
           setControl(gnasherUI, id, value);
+        } else if (target === 'guitar' && guitar && guitarUI) {
+          guitar.setParam(id, value);
+          setControl(guitarUI, id, value);
         } else if (target === 'rack') {
           if (id === 'bpm') rack.setBpm(value);
           else if (id === 'swing') clock.setSwing(value);
@@ -7961,6 +9466,7 @@ html, body {
 
     mono101UI.onParam = (id, v, prev) => recorder.param('mono', id, v, prev);
     gnasherUI.onParam = (id, v, prev) => recorder.param('bank', id, v, prev);
+    if (guitarUI) guitarUI.onParam = (id, v, prev) => recorder.param('guitar', id, v, prev);
     rack.onParam = (id, v, prev) => recorder.param('rack', id, v, prev);
 
     /* ---------- lanes ---------- */
@@ -8061,7 +9567,8 @@ html, body {
     return {
       recorder,
       noteOn(note, vel) {
-        const target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
+        let target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
+        if (guitarUI && guitarUI.unlocked() && guitarUI.keyTarget !== 'off') target = guitarUI.keyTarget;
         recorder.noteOn(note, vel, target);
       },
       noteOff: (note) => recorder.noteOff(note),
@@ -8083,23 +9590,28 @@ html, body {
   const synth = new KG.SynthEngine();
   const game = new KG.GameState();
 
-  // Goblin-101 + Gnasher Bank share the 808's clock; keys can play either synth
+  // Goblin-101 + Gnasher Bank + Goblin Shredder share the 808's clock
   const clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
   const mono = new KG.Mono101Engine({ clock });
   const bank = new KG.FilterBankEngine({ clock });
+  const guitar = new KG.GuitarEngine({ clock });
   let mono101UI = null;
   let gnasherUI = null;
+  let guitarUI = null;
   let tracks = null;
 
   function keyOn(note, vel) {
-    if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
+    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain());
+    if (playMain) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
+    if (guitarUI) guitarUI.keyDown(note, vel);
     if (tracks) tracks.noteOn(note, vel);
   }
 
   function keyOff(note) {
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
+    if (guitarUI) guitarUI.keyUp(note);
     if (tracks) tracks.noteOff(note);
   }
 
@@ -8248,6 +9760,7 @@ html, body {
     if (rack) rack.refresh();
     if (mono101UI) mono101UI.refresh();
     if (gnasherUI) gnasherUI.refresh();
+    if (guitarUI) guitarUI.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) renderShop();
@@ -8563,6 +10076,7 @@ html, body {
       clock,
       mono,
       bank,
+      guitar,
       mount: $('rack808-mount'),
       melody: seqPattern,
       toast: showToast,
@@ -8577,7 +10091,9 @@ html, body {
     mono101UI.mount();
     gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
     gnasherUI.mount();
-    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, rack, mono101UI, gnasherUI });
+    guitarUI = new KG.GuitarUI(Object.assign({ mount: $('guitar-mount'), engine: guitar, bank }, shared));
+    guitarUI.mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

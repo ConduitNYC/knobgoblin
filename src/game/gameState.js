@@ -25,6 +25,7 @@
     patchCables: [],
     mono101: null,
     gnasher: null,
+    guitar: null,
     drumPadHits: 0,
   };
 

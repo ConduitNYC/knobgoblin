@@ -9,23 +9,28 @@
   const synth = new KG.SynthEngine();
   const game = new KG.GameState();
 
-  // Goblin-101 + Gnasher Bank share the 808's clock; keys can play either synth
+  // Goblin-101 + Gnasher Bank + Goblin Shredder share the 808's clock
   const clock = new KG.LookaheadClock({ getContext: () => synth.ctx });
   const mono = new KG.Mono101Engine({ clock });
   const bank = new KG.FilterBankEngine({ clock });
+  const guitar = new KG.GuitarEngine({ clock });
   let mono101UI = null;
   let gnasherUI = null;
+  let guitarUI = null;
   let tracks = null;
 
   function keyOn(note, vel) {
-    if (!mono101UI || mono101UI.playsMain()) synth.noteOn(note, vel);
+    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain());
+    if (playMain) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
+    if (guitarUI) guitarUI.keyDown(note, vel);
     if (tracks) tracks.noteOn(note, vel);
   }
 
   function keyOff(note) {
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
+    if (guitarUI) guitarUI.keyUp(note);
     if (tracks) tracks.noteOff(note);
   }
 
@@ -211,6 +216,7 @@
     if (rack) rack.refresh();
     if (mono101UI) mono101UI.refresh();
     if (gnasherUI) gnasherUI.refresh();
+    if (guitarUI) guitarUI.refresh();
 
     renderPresetsList();
     if (!$('modal-shop').classList.contains('hidden')) {
@@ -605,6 +611,7 @@
       clock,
       mono,
       bank,
+      guitar,
       mount: $('rack808-mount'),
       melody: seqPattern,
       toast: showToast,
@@ -619,7 +626,9 @@
     mono101UI.mount();
     gnasherUI = new KG.FilterBankUI(Object.assign({ mount: $('gnasher-mount'), engine: bank, bay: rack.bay, clock }, shared));
     gnasherUI.mount();
-    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, rack, mono101UI, gnasherUI });
+    guitarUI = new KG.GuitarUI(Object.assign({ mount: $('guitar-mount'), engine: guitar, bank }, shared));
+    guitarUI.mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

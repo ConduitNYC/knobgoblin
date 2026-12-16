@@ -311,10 +311,11 @@
     <!-- 808 RACK + PATCH BAY (built by rack808-ui.js) -->
     <div id="rack808-mount"></div>
 
-    <!-- GOBLIN-101 MONO SYNTH + GNASHER BANK (built by rack101-ui.js / filterbank-ui.js) -->
+    <!-- GOBLIN-101 + GNASHER BANK + GOBLIN SHREDDER -->
     <div id="goblin-mount">
       <div id="mono101-mount"></div>
       <div id="gnasher-mount"></div>
+      <div id="guitar-mount"></div>
     </div>
 
     <!-- BOTTOM PLAY DECK (SWITCHABLE MODES) -->
@@ -439,11 +440,13 @@
   <script src="src/audio/dsp/dsp-common.js"></script>
   <script src="src/audio/dsp/mono101-kernel.js"></script>
   <script src="src/audio/dsp/filterbank-kernel.js"></script>
+  <script src="src/audio/dsp/guitar-kernel.js"></script>
   <script src="src/audio/worklet-loader.js"></script>
   <script src="src/audio/synthEngine.js"></script>
   <script src="src/audio/808-engine.js"></script>
   <script src="src/audio/mono101-engine.js"></script>
   <script src="src/audio/filterbank-engine.js"></script>
+  <script src="src/audio/guitar-engine.js"></script>
   <script src="src/audio/patch-bay.js"></script>
   <script src="src/audio/track-recorder.js"></script>
   <script src="src/game/gameData.js"></script>
@@ -453,6 +456,7 @@
   <script src="src/ui/rack808-ui.js"></script>
   <script src="src/ui/rack101-ui.js"></script>
   <script src="src/ui/filterbank-ui.js"></script>
+  <script src="src/ui/guitar-ui.js"></script>
   <script src="src/ui/tracks-ui.js"></script>
   <script src="src/ui/app.js"></script>
 </body>

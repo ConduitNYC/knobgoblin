@@ -16,6 +16,7 @@
     mono_env: '101 Env',
     mono_lfo: '101 LFO',
     bank_follow: 'Gnasher Follow',
+    guitar_env: 'Shredder Env',
   };
 
   // scale = how much a ±100% cable moves the destination
@@ -31,14 +32,21 @@
     mono_pw: { label: '101 Pulse Width', scale: 1 },
     bank_cut: { label: 'Gnasher Cutoff', scale: 3 }, // octaves, both filters
     bank_drive: { label: 'Gnasher Drive', scale: 0.6 },
+    guitar_pitch: { label: 'Shredder Whammy', scale: 1200 }, // cents
+    guitar_cutoff: { label: 'Shredder Filter', scale: 3 }, // octaves
+    guitar_fuzz: { label: 'Shredder Fuzz', scale: 0.8 },
   };
 
   // Which patch inputs change audio that the Gnasher Bank hears on each insert bus
   const HEARD_BY_INSERT = {
     synth: ['synth_cutoff', 'synth_pitch'],
     mono: ['mono_cutoff', 'mono_pitch', 'mono_pw'],
+    guitar: ['guitar_pitch', 'guitar_cutoff', 'guitar_fuzz'],
     '808': ['hat_cutoff'],
-    master: ['synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw', 'hat_cutoff'],
+    master: [
+      'synth_cutoff', 'synth_pitch', 'mono_cutoff', 'mono_pitch', 'mono_pw',
+      'guitar_pitch', 'guitar_cutoff', 'guitar_fuzz', 'hat_cutoff',
+    ],
   };
 
   const BASE_LIMIT = 2;
@@ -53,11 +61,12 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   class PatchBay {
-    constructor({ synth, drum, mono, bank, isUnlocked } = {}) {
+    constructor({ synth, drum, mono, bank, guitar, isUnlocked } = {}) {
       this.synth = synth;
       this.drum = drum;
       this.mono = mono || null; // Goblin-101 engine (optional)
       this.bank = bank || null; // Gnasher Bank engine (optional)
+      this.guitar = guitar || null; // Goblin Shredder guitar engine (optional)
       this.isUnlocked = isUnlocked || (() => false);
       this.ctx = null;
       this.cables = [];
@@ -118,6 +127,10 @@
         this.bank.init(ctx);
         this.sourceNodes.bank_follow = this.bank.followOut;
       }
+      if (this.guitar) {
+        this.guitar.init(ctx);
+        this.sourceNodes.guitar_env = this.guitar.envOut;
+      }
 
       // Small analysers give control-rate readouts of the sources
       this.meters = {};
@@ -156,6 +169,13 @@
       }
       if (this.bank) {
         Object.assign(this.destInputs, { bank_cut: this.bank.cutIn, bank_drive: this.bank.driveIn });
+      }
+      if (this.guitar) {
+        Object.assign(this.destInputs, {
+          guitar_pitch: this.guitar.pitchIn,
+          guitar_cutoff: this.guitar.cutoffIn,
+          guitar_fuzz: this.guitar.fuzzIn,
+        });
       }
 
       this.drum.kickDecayMod = (when) => this.kickDecayOffset(when);
@@ -246,6 +266,7 @@
     hasJack(id) {
       if (id.startsWith('mono_')) return !!this.mono;
       if (id.startsWith('bank_')) return !!this.bank;
+      if (id.startsWith('guitar_')) return !!this.guitar;
       return true;
     }
 

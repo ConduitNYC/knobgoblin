@@ -15,6 +15,7 @@
     { label: 'OFF', value: 'off' },
     { label: 'KNOBGOBLIN', value: 'synth' },
     { label: '101', value: 'mono' },
+    { label: 'SHRED', value: 'guitar' },
     { label: '808', value: '808' },
     { label: 'MASTER', value: 'master' },
   ];
