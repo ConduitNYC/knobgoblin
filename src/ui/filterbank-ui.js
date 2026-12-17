@@ -16,6 +16,8 @@
     { label: 'KNOBGOBLIN', value: 'synth' },
     { label: '101', value: 'mono' },
     { label: 'SHRED', value: 'guitar' },
+    { label: 'LPG', value: 'lpg' },
+    { label: 'FLUTE', value: 'flute' },
     { label: '808', value: '808' },
     { label: 'MASTER', value: 'master' },
   ];

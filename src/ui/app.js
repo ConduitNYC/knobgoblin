@@ -17,13 +17,19 @@
   let mono101UI = null;
   let gnasherUI = null;
   let guitarUI = null;
+  const lpg = new KG.LpgEngine({ clock });
+  let lpgUI = null;
+  const flute = new KG.FluteEngine();
+  let fluteUI = null;
   let tracks = null;
 
   function keyOn(note, vel) {
-    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain());
+    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain()) && (!lpgUI || lpgUI.playsMain()) && (!fluteUI || fluteUI.playsMain());
     if (playMain) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
     if (guitarUI) guitarUI.keyDown(note, vel);
+    if (lpgUI) lpgUI.keyDown(note, vel);
+    if (fluteUI) fluteUI.keyDown(note, vel);
     if (tracks) tracks.noteOn(note, vel);
   }
 
@@ -31,6 +37,8 @@
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
     if (guitarUI) guitarUI.keyUp(note);
+    if (lpgUI) lpgUI.keyUp(note);
+    if (fluteUI) fluteUI.keyUp(note);
     if (tracks) tracks.noteOff(note);
   }
 
@@ -628,7 +636,12 @@
     gnasherUI.mount();
     guitarUI = new KG.GuitarUI(Object.assign({ mount: $('guitar-mount'), engine: guitar, bank }, shared));
     guitarUI.mount();
-    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI });
+    lpgUI = new KG.LpgUI(Object.assign({ mount: $('lpg-mount'), engine: lpg }, shared));
+    lpgUI.mount();
+    fluteUI = new KG.FluteUI(Object.assign({ mount: $('flute-mount'), engine: flute }, shared));
+    fluteUI.mount();
+    new KG.ABDeckUI(Object.assign({ mount: $('abdeck-mount') }, shared)).mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI, lpg, lpgUI, flute, fluteUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

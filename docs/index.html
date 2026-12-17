@@ -761,6 +761,49 @@ input[type="range"] {
 .kg-track-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
 .kg-track-empty { position: absolute; left: 8px; top: 8px; font-size: 11px; color: #8a93a6; white-space: nowrap; }
 
+/* ---------- LPG Groovebox ---------- */
+#lpg-mount { grid-column: 1 / -1; }
+.lpg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lpg-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.lpg-step { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; border: 1px solid var(--border); border-radius: 8px; }
+.lpg-step.playing { border-color: var(--accent-3); box-shadow: 0 0 8px var(--accent-3); }
+.lpg-step input { width: 100%; min-width: 0; }
+.lpg-prob { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; }
+.lpg-prob input { flex: 1; max-width: 220px; }
+@media (max-width: 739px) {
+  .hw-panel.lpg-panel {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-lpg-open .hw-panel.lpg-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .lpg-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Flute + A/B Deck ---------- */
+#flute-mount, #abdeck-mount { grid-column: 1 / -1; }
+.abdeck-row, .abdeck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.abdeck-gain { min-width: 48px; font-size: 10px; font-weight: 800; }
+.abdeck-read { font-size: 11px; font-weight: 700; color: var(--muted); }
+@media (max-width: 739px) {
+  .hw-panel.kg-drawer {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-flute-open .hw-panel.flute-panel, .kg-abdeck-open .hw-panel.abdeck-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+}
+
 
 /* iOS & iPadOS standalone PWA polish */
 html, body {
@@ -971,6 +1014,9 @@ html, body {
       <div id="mono101-mount"></div>
       <div id="gnasher-mount"></div>
       <div id="guitar-mount"></div>
+      <div id="lpg-mount"></div>
+      <div id="flute-mount"></div>
+      <div id="abdeck-mount"></div>
     </div>
 
     <section class="play-deck">
@@ -2196,6 +2242,161 @@ html, body {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
+ * West Coast LPG voice: phase-modulated complex oscillator, wavefolder and a
+ * dual-stage "vactrol" low-pass gate, with a cycling function generator.
+ * Plain per-sample JS, no Web Audio or DOM. Ported from the West Coast LPG
+ * Groovebox. Needs dsp-common.js loaded first.
+ */
+(function (global) {
+  'use strict';
+
+  function defineLpgKernel(scope) {
+    const D = (scope.KGDSP = scope.KGDSP || {});
+    if (D.LpgKernel) return D.LpgKernel;
+    const C = D.common;
+    const { clamp, flush, EventQueue } = C;
+
+    const PARAMS = [
+      { id: 'pitch', min: 40, max: 440, def: 110 },
+      { id: 'modRatio', min: 0.25, max: 6, def: 1.5 },
+      { id: 'fmIndex', min: 0, max: 8, def: 1.8 },
+      { id: 'fold', min: 1, max: 8, def: 2.4 },
+      { id: 'symmetry', min: -0.5, max: 0.5, def: 0.08 },
+      { id: 'lpgMode', min: 0, max: 2, def: 2, step: 1 }, // 0 LP, 1 VCA, 2 BOTH
+      { id: 'decay', min: 0.04, max: 2, def: 0.38 },
+      { id: 'cutoff', min: 0.05, max: 1, def: 0.65 },
+      { id: 'res', min: 0, max: 0.85, def: 0.22 },
+      { id: 'lfoRate', min: 0.05, max: 12, def: 0.65 },
+      { id: 'lfoDepth', min: 0, max: 1, def: 0.35 },
+      { id: 'lfoDest', min: 0, max: 2, def: 0, step: 1 }, // 0 FM, 1 FOLD, 2 DECAY
+      { id: 'volume', min: 0, max: 1, def: 0.55 },
+    ];
+    const SPECS = C.specMap(PARAMS);
+    const SMOOTHED = ['modRatio', 'fmIndex', 'fold', 'symmetry', 'decay', 'cutoff', 'res', 'volume', 'lfoRate', 'lfoDepth'];
+
+    class LpgKernel {
+      constructor(sampleRate) {
+        this.sr = sampleRate || 48000;
+        this.p = C.defaults(PARAMS);
+        this.s = Object.assign({}, this.p);
+        this.queue = new EventQueue();
+        this.frame = 0;
+        this.hz = this.p.pitch;
+        this.carrier = 0;
+        this.mod = 0;
+        this.lfo = 0;
+        this.fast = 0;
+        this.slow = 0;
+        this.lp1 = 0;
+        this.lp2 = 0;
+        this.dcX = 0;
+        this.dcY = 0;
+      }
+
+      setParam(id, value) {
+        const v = C.checkParam(SPECS, id, value);
+        if (v === null) return false;
+        this.p[id] = v;
+        if (id === 'pitch') this.hz = v;
+        return true;
+      }
+
+      /** ev: { type: 'strike', vel, hz } or { type: 'allOff' }, run at `frame`. */
+      schedule(ev, frame) {
+        this.queue.push(Object.assign({ frame }, ev));
+      }
+
+      strike(vel = 1, hz) {
+        if (Number.isFinite(hz) && hz > 20) this.hz = hz;
+        const v = clamp(Number.isFinite(vel) ? vel : 1, 0.1, 1.5);
+        this.fast = Math.min(1, this.fast + v);
+        this.slow = Math.min(1, this.slow + v * 0.85);
+      }
+
+      _apply(ev) {
+        if (ev.type === 'strike') this.strike(ev.vel, ev.hz);
+        else if (ev.type === 'allOff') {
+          this.fast = 0;
+          this.slow = 0;
+          this.queue.clear();
+        }
+      }
+
+      process(out, n, envOutBuf) {
+        const p = this.p;
+        const s = this.s;
+        const sr = this.sr;
+        const q = this.queue.items;
+        for (let i = 0; i < n; i++) {
+          while (q.length && q[0].frame <= this.frame + i) this._apply(q.shift());
+          for (let k = 0; k < SMOOTHED.length; k++) {
+            const id = SMOOTHED[k];
+            s[id] += (p[id] - s[id]) * 0.002;
+          }
+
+          this.lfo = (this.lfo + s.lfoRate / sr) % 1;
+          const lfo = Math.sin(this.lfo * Math.PI * 2) * s.lfoDepth;
+          let fm = s.fmIndex;
+          let fold = s.fold;
+          let dec = s.decay;
+          if (p.lfoDest === 0) fm = Math.max(0, fm + lfo * 3);
+          else if (p.lfoDest === 1) fold = Math.max(1, fold + lfo * 2.5);
+          else dec = Math.max(0.04, dec + lfo * 0.4);
+
+          this.fast = flush(this.fast * Math.exp(-1 / (Math.max(0.01, dec * 0.22) * sr)));
+          this.slow = flush(this.slow * Math.exp(-1 / (Math.max(0.04, dec * 1.35) * sr)));
+          const env = clamp(this.fast * 0.55 + this.slow * 0.45, 0, 1);
+
+          const hz = clamp(this.hz, 20, 4000);
+          this.mod = (this.mod + (hz * s.modRatio) / sr) % 1;
+          this.carrier = (this.carrier + hz / sr) % 1;
+          const x = (Math.sin(this.carrier * Math.PI * 2 + Math.sin(this.mod * Math.PI * 2) * fm) + s.symmetry) * fold;
+          const folded = Math.sin(x * 1.5707963) * 0.75 + Math.tanh(x * 0.6) * 0.25;
+
+          const fc = clamp(70 + Math.pow(env * s.cutoff, 1.7) * 9500, 40, sr * 0.42);
+          const g = Math.min(0.85, 2 * Math.sin((Math.PI * fc) / sr));
+          const fb = this.lp1 - this.lp2;
+          this.lp1 = flush(this.lp1 + g * (folded - this.lp1 + fb * s.res * 1.4));
+          this.lp2 = flush(this.lp2 + g * (this.lp1 - this.lp2));
+
+          // LP and BOTH close fully when the vactrol is dark, so an idle voice never drones in the mix.
+          const gate = Math.min(1, env * 8);
+          let v;
+          if (p.lpgMode === 0) v = this.lp2 * gate;
+          else if (p.lpgMode === 1) v = folded * env;
+          else v = this.lp2 * (0.25 + 0.75 * env) * gate;
+
+          const y = flush(v - this.dcX + 0.995 * this.dcY);
+          this.dcX = v;
+          this.dcY = y;
+          const lim = Math.tanh(y * s.volume * 1.35);
+          out[i] = Number.isFinite(lim) ? lim : 0;
+          if (envOutBuf) envOutBuf[i] = env;
+        }
+        this.frame += n;
+      }
+    }
+
+    LpgKernel.PARAMS = PARAMS;
+    LpgKernel.SPECS = SPECS;
+    D.LpgKernel = LpgKernel;
+    return LpgKernel;
+  }
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.common)) {
+    require('./dsp-common.js');
+  }
+  defineLpgKernel(global);
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  KG.DSP = global.KGDSP;
+  KG.DSP.defineLpgKernel = defineLpgKernel;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { defineLpgKernel, LpgKernel: global.KGDSP.LpgKernel };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * Loads the Goblin-101 and Gnasher Bank DSP into an AudioWorklet.
  *
  * The worklet module is built from the kernels' own source text
@@ -2343,6 +2544,34 @@ html, body {
     registerProcessor('kg-guitar', KGGuitarProcessor);
   }
 
+  function lpgProcessor() {
+    class KGLpgProcessor extends AudioWorkletProcessor {
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.LpgKernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.port.onmessage = (e) => {
+          const m = e.data;
+          if (!m) return;
+          if (m.type === 'param') this.k.setParam(m.id, m.value);
+          else {
+            const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+            this.k.schedule({ type: m.type, vel: m.vel, hz: m.hz }, Math.max(currentFrame, at));
+          }
+        };
+      }
+      process(inputs, outputs) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return true;
+        this.k.frame = currentFrame;
+        this.k.process(out, out.length);
+        return true;
+      }
+    }
+    registerProcessor('kg-lpg', KGLpgProcessor);
+  }
+
   /* ---------------------------------------------------------------------------- */
 
   function workletSource() {
@@ -2352,6 +2581,10 @@ html, body {
     if (D.defineGuitarKernel) {
       defs.push(D.defineGuitarKernel);
       procs.push(`(${guitarProcessor.toString()})();`);
+    }
+    if (D.defineLpgKernel) {
+      defs.push(D.defineLpgKernel);
+      procs.push(`(${lpgProcessor.toString()})();`);
     }
     return defs
       .map((fn) => `(${fn.toString()})(globalThis);`)
@@ -4847,6 +5080,407 @@ html, body {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { GuitarEngine };
   }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * LPG Groovebox engine: Web Audio wrapper around LpgKernel plus an 8-step
+ * probability sequencer on the shared LookaheadClock. No UI code.
+ */
+(function (global) {
+  'use strict';
+
+  if (typeof require === 'function' && !(global.KGDSP && global.KGDSP.LpgKernel)) {
+    require('./dsp/lpg-kernel.js');
+  }
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const D = global.KGDSP;
+  const C = D.common;
+  const Kernel = D.LpgKernel;
+
+  const SCALE = [0, 2, 3, 5, 7, 10, 12, 14];
+  const DEFAULT_STEPS = [
+    [1, 0, 1], [0, 2, 0], [1, 4, 0], [1, 3, 0], [1, 5, 1], [0, 4, 0], [1, 6, 0], [1, 2, 0],
+  ];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const midiHz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+  class LpgEngine {
+    constructor({ clock, random } = {}) {
+      this.ctx = null;
+      this.node = null;
+      this.lite = false;
+      this.ready = false;
+      this.running = false;
+      this.prob = 0.85;
+      this.params = C.defaults(Kernel.PARAMS);
+      this.steps = DEFAULT_STEPS.map(([on, note, accent]) => ({ on: !!on, note, accent: !!accent }));
+      this.random = random || Math.random;
+      this.clock = clock || null;
+      this.visualQueue = [];
+      this._readyFns = [];
+      if (this.clock) this.clock.subscribe((tick, time) => this.scheduleStep(tick, time));
+    }
+
+    init(ctx) {
+      if (this.ctx) return this.readyPromise;
+      this.ctx = ctx;
+      this.outputNode = ctx.createGain();
+      const load = KG.loadGoblinWorklets ? KG.loadGoblinWorklets(ctx) : Promise.reject(new Error('no loader'));
+      this.readyPromise = load
+        .then(() => this._buildWorklet())
+        .catch(() => this._buildLite())
+        .then(() => {
+          this.ready = true;
+          this._readyFns.splice(0).forEach((fn) => fn());
+        });
+      return this.readyPromise;
+    }
+
+    whenReady(fn) {
+      if (this.ready) fn();
+      else this._readyFns.push(fn);
+    }
+
+    _buildWorklet() {
+      this.node = new global.AudioWorkletNode(this.ctx, 'kg-lpg', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+        processorOptions: { params: Object.assign({}, this.params) },
+      });
+      this.node.connect(this.outputNode);
+    }
+
+    /** Same kernel on the main thread when AudioWorklet isn't available. */
+    _buildLite() {
+      if (!this.ctx.createScriptProcessor) return;
+      this.lite = true;
+      const k = new Kernel(this.ctx.sampleRate);
+      Object.keys(this.params).forEach((id) => k.setParam(id, this.params[id]));
+      const sp = this.ctx.createScriptProcessor(512, 0, 1);
+      sp.onaudioprocess = (e) => {
+        const out = e.outputBuffer.getChannelData(0);
+        k.frame = Math.round(e.playbackTime * this.ctx.sampleRate);
+        k.process(out, out.length);
+      };
+      sp.connect(this.outputNode);
+      this.liteKernel = k;
+      this.liteNode = sp;
+    }
+
+    _send(msg) {
+      if (this.node) this.node.port.postMessage(msg);
+      else if (this.liteKernel) {
+        const k = this.liteKernel;
+        if (msg.type === 'param') k.setParam(msg.id, msg.value);
+        else k.schedule(msg, Math.round((msg.time || this.ctx.currentTime) * k.sr));
+      }
+    }
+
+    setParam(id, value) {
+      const v = C.checkParam(Kernel.SPECS, id, value);
+      if (v === null) return false;
+      this.params[id] = v;
+      if (this.ctx) this._send({ type: 'param', id, value: v });
+      return true;
+    }
+
+    setProb(p) {
+      const v = Number(p);
+      if (Number.isFinite(v)) this.prob = clamp(v, 0.1, 1);
+    }
+
+    strike(vel = 1, hz = this.params.pitch, time = 0) {
+      if (!this.ctx) return;
+      this._send({ type: 'strike', vel, hz, time });
+      this.visualQueue.push({ time: time || this.ctx.currentTime, step: -1 });
+    }
+
+    /** Keyboard, chord pads and MIDI. */
+    keyDown(note, vel = 0.9) {
+      this.strike(vel, midiHz(note));
+    }
+
+    setRunning(on) {
+      this.running = !!on;
+      if (this.clock && this.clock.setHold) this.clock.setHold('lpg', this.running);
+    }
+
+    mutate() {
+      this.steps.forEach((s) => {
+        if (this.random() < 0.45) s.on = !s.on;
+        if (this.random() < 0.55) s.note = Math.floor(this.random() * SCALE.length);
+        s.accent = this.random() < 0.25;
+      });
+    }
+
+    scheduleStep(tick, time) {
+      if (!this.ctx || !this.running) return;
+      const idx = tick % 8;
+      const step = this.steps[idx];
+      this.visualQueue.push({ time, step: idx });
+      if (this.visualQueue.length > 48) this.visualQueue.shift();
+      if (!step.on || this.random() > this.prob) return;
+      const hz = this.params.pitch * Math.pow(2, SCALE[step.note] / 12);
+      this._send({ type: 'strike', vel: step.accent ? 1.2 : 0.85, hz, time });
+    }
+
+    drainVisual(now) {
+      const out = [];
+      while (this.visualQueue.length && this.visualQueue[0].time <= now) out.push(this.visualQueue.shift());
+      return out;
+    }
+
+    stop() {
+      this.setRunning(false);
+      if (this.ctx) this._send({ type: 'allOff' });
+    }
+
+    exportState() {
+      return { params: Object.assign({}, this.params), prob: this.prob, steps: this.steps.map((s) => Object.assign({}, s)) };
+    }
+
+    importState(state) {
+      if (!state) return;
+      Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+      if (state.prob !== undefined) this.setProb(state.prob);
+      if (Array.isArray(state.steps) && state.steps.length === 8) {
+        this.steps = state.steps.map((s) => ({
+          on: !!s.on,
+          note: clamp(Math.round(Number(s.note) || 0), 0, SCALE.length - 1),
+          accent: !!s.accent,
+        }));
+      }
+    }
+  }
+
+  LpgEngine.PARAMS = Kernel.PARAMS;
+  LpgEngine.SCALE = SCALE;
+  KG.LpgEngine = LpgEngine;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { LpgEngine };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * Flute voice: sine plus two soft harmonics, band-passed breath noise and a
+ * shared vibrato. Plain Web Audio nodes, held while the key is down. No UI code.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const PARAMS = [
+    { id: 'breath', min: 0, max: 1, def: 0.3 },
+    { id: 'tone', min: 0, max: 1, def: 0.4 }, // harmonic brightness
+    { id: 'vibDepth', min: 0, max: 1, def: 0.3 },
+    { id: 'vibRate', min: 3, max: 8, def: 5.2 },
+    { id: 'attack', min: 0.02, max: 0.5, def: 0.09 },
+    { id: 'release', min: 0.05, max: 1.5, def: 0.22 },
+    { id: 'volume', min: 0, max: 1, def: 0.6 },
+  ];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const midiHz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  const MAX_VOICES = 8;
+
+  class FluteEngine {
+    constructor() {
+      this.ctx = null;
+      this.voices = new Map();
+      this.params = PARAMS.reduce((o, s) => ((o[s.id] = s.def), o), {});
+    }
+
+    init(ctx) {
+      if (this.ctx) return;
+      this.ctx = ctx;
+      this.outputNode = ctx.createGain();
+      this.outputNode.gain.value = this.params.volume;
+
+      this.lfo = ctx.createOscillator();
+      this.lfo.frequency.value = this.params.vibRate;
+      this.depth = ctx.createGain();
+      this.depth.gain.value = this.params.vibDepth * 18; // cents
+      this.lfo.connect(this.depth);
+      this.lfo.start();
+
+      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+
+    setParam(id, value) {
+      const spec = PARAMS.find((s) => s.id === id);
+      const n = Number(value);
+      if (!spec || !Number.isFinite(n)) return false;
+      const v = clamp(n, spec.min, spec.max);
+      this.params[id] = v;
+      if (!this.ctx) return true;
+      const t = this.ctx.currentTime;
+      if (id === 'volume') this.outputNode.gain.setTargetAtTime(v, t, 0.02);
+      else if (id === 'vibRate') this.lfo.frequency.setTargetAtTime(v, t, 0.02);
+      else if (id === 'vibDepth') this.depth.gain.setTargetAtTime(v * 18, t, 0.02);
+      return true;
+    }
+
+    keyDown(note, vel = 0.9) {
+      if (!this.ctx) return;
+      this.keyUp(note);
+      if (this.voices.size >= MAX_VOICES) this.keyUp(this.voices.keys().next().value);
+      const ctx = this.ctx;
+      const p = this.params;
+      const t = ctx.currentTime;
+      const hz = midiHz(note);
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0, t);
+      amp.gain.linearRampToValueAtTime(clamp(vel, 0.1, 1) * 0.3, t + p.attack);
+      amp.connect(this.outputNode);
+
+      const sources = [1, 2, 3].map((h) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.value = hz * h;
+        g.gain.value = h === 1 ? 1 : (h === 2 ? 0.35 : 0.2) * p.tone;
+        this.depth.connect(osc.detune);
+        osc.connect(g);
+        g.connect(amp);
+        osc.start(t);
+        return osc;
+      });
+
+      const air = ctx.createBufferSource();
+      air.buffer = this.noise;
+      air.loop = true;
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = Math.min(hz * 2, ctx.sampleRate * 0.4);
+      band.Q.value = 4;
+      const level = ctx.createGain();
+      level.gain.value = p.breath;
+      air.connect(band);
+      band.connect(level);
+      level.connect(amp);
+      air.start(t);
+      sources.push(air);
+
+      this.voices.set(note, { amp, sources });
+    }
+
+    keyUp(note) {
+      const v = this.voices.get(note);
+      if (!v) return;
+      this.voices.delete(note);
+      const t = this.ctx.currentTime;
+      const rel = this.params.release;
+      v.amp.gain.cancelScheduledValues(t);
+      v.amp.gain.setValueAtTime(v.amp.gain.value, t);
+      v.amp.gain.linearRampToValueAtTime(0, t + rel);
+      v.sources.forEach((s) => {
+        s.stop(t + rel + 0.02);
+        if (s.detune && s.frequency) s.onended = () => { try { this.depth.disconnect(s.detune); } catch (_) {} };
+      });
+    }
+
+    exportState() {
+      return { params: Object.assign({}, this.params) };
+    }
+
+    importState(state) {
+      if (state) Object.keys(state.params || {}).forEach((k) => this.setParam(k, state.params[k]));
+    }
+  }
+
+  FluteEngine.PARAMS = PARAMS;
+  KG.FluteEngine = FluteEngine;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { FluteEngine };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/** Level and brightness measurements for the A/B deck. Pure functions. */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const db = (v) => (v > 1e-6 ? 20 * Math.log10(v) : -120);
+  const FFT = 2048;
+
+  /* in-place radix-2 FFT */
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        [re[i], re[j]] = [re[j], re[i]];
+        [im[i], im[j]] = [im[j], im[i]];
+      }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const a = (-2 * Math.PI) / len;
+      for (let i = 0; i < n; i += len) {
+        for (let k = 0; k < len / 2; k++) {
+          const c = Math.cos(a * k);
+          const s = Math.sin(a * k);
+          const x = i + k;
+          const y = x + len / 2;
+          const tr = re[y] * c - im[y] * s;
+          const ti = re[y] * s + im[y] * c;
+          re[y] = re[x] - tr;
+          im[y] = im[x] - ti;
+          re[x] += tr;
+          im[x] += ti;
+        }
+      }
+    }
+  }
+
+  /** Energy-weighted spectral centroid ("brightness") in Hz; 0 for silence. */
+  function centroid(samples, sr) {
+    let top = 0;
+    let total = 0;
+    for (let at = 0; at < samples.length; at += FFT) {
+      const re = new Float64Array(FFT);
+      const im = new Float64Array(FFT);
+      for (let i = 0; i < FFT && at + i < samples.length; i++) {
+        re[i] = samples[at + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / FFT));
+      }
+      fft(re, im);
+      for (let k = 1; k < FFT / 2; k++) {
+        const power = re[k] * re[k] + im[k] * im[k];
+        top += power * ((k * sr) / FFT);
+        total += power;
+      }
+    }
+    return total > 1e-9 ? top / total : 0;
+  }
+
+  /** gainDb is the slot's trim, applied to the level readings. */
+  function analyze(samples, sr, gainDb = 0) {
+    const g = Math.pow(10, gainDb / 20);
+    let peak = 0;
+    let sum = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const v = samples[i] * g;
+      peak = Math.max(peak, Math.abs(v));
+      sum += v * v;
+    }
+    const rms = samples.length ? Math.sqrt(sum / samples.length) : 0;
+    return {
+      seconds: samples.length / sr,
+      peakDb: db(peak),
+      rmsDb: db(rms),
+      crestDb: rms > 1e-6 ? db(peak) - db(rms) : 0,
+      brightHz: centroid(samples, sr),
+    };
+  }
+
+  /** B minus A for every reading. */
+  function delta(a, b) {
+    return Object.keys(a).reduce((o, k) => ((o[k] = b[k] - a[k]), o), {});
+  }
+
+  KG.ABAnalysis = { analyze, delta };
+  if (typeof module !== 'undefined' && module.exports) module.exports = KG.ABAnalysis;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /**
@@ -8481,6 +9115,8 @@ html, body {
     { label: 'KNOBGOBLIN', value: 'synth' },
     { label: '101', value: 'mono' },
     { label: 'SHRED', value: 'guitar' },
+    { label: 'LPG', value: 'lpg' },
+    { label: 'FLUTE', value: 'flute' },
     { label: '808', value: '808' },
     { label: 'MASTER', value: 'master' },
   ];
@@ -9388,6 +10024,608 @@ html, body {
 })(window);
 
 /**
+ * LPG Groovebox panel. Audio lives in lpg-engine.js. Free module (no shop lock).
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { pct, el, button, makeFader, makeSwitch, drawers } = KG.UIControls;
+  const num = (v) => v.toFixed(2);
+
+  class LpgUI {
+    constructor({ synth, game, mount, engine }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.engine = engine;
+      this.keyTarget = 'off'; // 'off' | 'lpg' | 'layer'
+      this.down = new Set();
+      this.stepEls = [];
+      this.controls = {};
+      this.onParam = null; // (id, value, prev) for the recording tracks
+      this.spec = KG.LpgEngine.PARAMS.reduce((o, s) => ((o[s.id] = s), o), {});
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.synth.whenReady(() => this.wireAudio());
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist();
+      });
+      const frame = () => {
+        global.requestAnimationFrame(frame);
+        this.frame();
+      };
+      frame();
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.synth.connectInstrumentBus('lpg', this.engine.outputNode);
+    }
+
+    /* Wake audio from a user gesture, then act once the voice exists. */
+    wake(fn) {
+      this.synth.init();
+      if (!this.engine.ctx) this.wireAudio();
+      this.engine.whenReady(fn);
+    }
+
+    playsMain() {
+      return this.keyTarget !== 'lpg';
+    }
+
+    keyDown(note, vel) {
+      if (this.keyTarget === 'off') return;
+      this.down.add(note);
+      this.wake(() => this.engine.keyDown(note, vel));
+    }
+
+    keyUp(note) {
+      this.down.delete(note); // the gate is struck, not held
+    }
+
+    restore() {
+      const s = this.game.state.lpg;
+      if (!s) return;
+      this.engine.importState(s);
+      if (['off', 'lpg', 'layer'].includes(s.keyTarget)) this.keyTarget = s.keyTarget;
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.game.state.lpg = Object.assign(this.engine.exportState(), { keyTarget: this.keyTarget });
+      this.game.save();
+    }
+
+    set(id, v) {
+      const prev = this.engine.params[id];
+      this.engine.setParam(id, v);
+      if (this.onParam) this.onParam(id, v, prev);
+      this.schedulePersist();
+    }
+
+    fader(id, short, fmt) {
+      const s = this.spec[id];
+      const ctl = (this.controls[id] = makeFader({
+        label: short, min: s.min, max: s.max, step: s.max - s.min > 100 ? 1 : 0.01,
+        value: this.engine.params[id], def: s.def, fmt, onInput: (v) => this.set(id, v),
+      }));
+      return ctl.el;
+    }
+
+    choice(id, label, names) {
+      const ctl = (this.controls[id] = makeSwitch({
+        label, options: names, value: this.engine.params[id], onInput: (v) => this.set(id, v),
+      }));
+      return ctl.el;
+    }
+
+    section(title, controls) {
+      const s = el('div', 'mono-section');
+      const row = el('div', 'mono-section-body');
+      row.append(...controls);
+      s.append(el('div', 'mono-section-head', title), row);
+      return s;
+    }
+
+    build() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = el('section', 'hw-panel lpg-panel');
+      panel.setAttribute('aria-label', 'LPG Groovebox');
+
+      const head = el('div', 'hw-head');
+      const title = el('span', 'hw-title');
+      title.append(el('h2', '', 'LPG Groovebox'), el('span', 'mono-badge', 'WEST COAST'));
+      head.append(title, button('hw-close', '▼ Close', () => drawers.open(null)));
+
+      const bar = el('div', 'lpg-bar');
+      this.runBtn = button('hw-btn', '▶ Run', () => this.toggleRun());
+      bar.append(
+        this.runBtn,
+        button('hw-btn', 'Strike', () => this.wake(() => this.engine.strike(1))),
+        button('hw-btn', 'Mutate', () => {
+          this.engine.mutate();
+          this.paintSteps();
+          this.schedulePersist();
+        }),
+        makeSwitch({
+          label: 'Keys play',
+          options: [{ value: 'off', label: 'Others' }, { value: 'lpg', label: 'LPG' }, { value: 'layer', label: 'Both' }],
+          value: this.keyTarget,
+          onInput: (v) => {
+            this.keyTarget = v;
+            this.schedulePersist();
+          },
+        }).el
+      );
+
+      const steps = el('div', 'lpg-steps');
+      this.stepEls = this.engine.steps.map((_, i) => {
+        const box = el('div', 'lpg-step');
+        const toggle = button('hw-btn', String(i + 1), () => {
+          this.engine.steps[i].on = !this.engine.steps[i].on;
+          this.paintSteps();
+          this.schedulePersist();
+        });
+        const note = el('input');
+        note.type = 'range';
+        note.min = 0;
+        note.max = KG.LpgEngine.SCALE.length - 1;
+        note.step = 1;
+        note.setAttribute('aria-label', `Step ${i + 1} note`);
+        note.addEventListener('input', () => {
+          this.engine.steps[i].note = Number(note.value);
+          this.schedulePersist();
+        });
+        box.append(toggle, note);
+        steps.append(box);
+        return { box, toggle, note };
+      });
+
+      const prob = el('label', 'lpg-prob', 'Probability');
+      const probIn = el('input');
+      probIn.type = 'range';
+      probIn.min = 0.1;
+      probIn.max = 1;
+      probIn.step = 0.05;
+      probIn.value = this.engine.prob;
+      probIn.addEventListener('input', () => {
+        this.engine.setProb(probIn.value);
+        this.schedulePersist();
+      });
+      prob.append(probIn);
+
+      const rows = el('div', 'mono-sections lpg-sections');
+      rows.append(
+        this.section('Complex Osc', [
+          this.fader('pitch', 'Pitch', (v) => `${Math.round(v)}Hz`),
+          this.fader('modRatio', 'Ratio', num),
+          this.fader('fmIndex', 'FM', num),
+        ]),
+        this.section('Wavefolder', [
+          this.fader('fold', 'Fold', num),
+          this.fader('symmetry', 'Sym', num),
+          this.fader('volume', 'Vol', pct),
+        ]),
+        this.section('Vactrol Gate', [
+          this.choice('lpgMode', 'Mode', ['LP', 'VCA', 'BOTH']),
+          this.fader('decay', 'Decay', (v) => `${v.toFixed(2)}s`),
+          this.fader('cutoff', 'Cutoff', pct),
+          this.fader('res', 'Res', pct),
+        ]),
+        this.section('Cycling Slope', [
+          this.fader('lfoRate', 'Rate', (v) => `${v.toFixed(2)}Hz`),
+          this.fader('lfoDepth', 'Depth', pct),
+          this.choice('lfoDest', 'To', ['FM', 'FOLD', 'DECAY']),
+        ])
+      );
+
+      panel.append(head, bar, steps, prob, rows);
+      this.root.append(panel);
+      this.paintSteps();
+      drawers.register('lpg', '🌀 LPG');
+    }
+
+    toggleRun() {
+      this.wake(() => {
+        this.engine.setRunning(!this.engine.running);
+        this.runBtn.textContent = this.engine.running ? '■ Stop' : '▶ Run';
+        this.runBtn.classList.toggle('on', this.engine.running);
+        if (!this.engine.running) this.stepEls.forEach((s) => s.box.classList.remove('playing'));
+      });
+    }
+
+    paintSteps() {
+      this.stepEls.forEach((s, i) => {
+        const step = this.engine.steps[i];
+        s.toggle.classList.toggle('on', step.on);
+        s.toggle.setAttribute('aria-pressed', String(step.on));
+        s.note.value = step.note;
+      });
+    }
+
+    frame() {
+      if (!this.engine.ctx) return;
+      this.engine.drainVisual(this.engine.ctx.currentTime).forEach((h) => {
+        if (h.step < 0 || !this.engine.running) return;
+        this.stepEls.forEach((s, i) => s.box.classList.toggle('playing', i === h.step));
+      });
+    }
+  }
+
+  KG.LpgUI = LpgUI;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/** Flute panel. Audio lives in flute-engine.js. Free module (no shop lock). */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { pct, el, button, makeFader, makeSwitch, drawers } = KG.UIControls;
+
+  const FADERS = [
+    ['breath', 'Breath', pct],
+    ['tone', 'Tone', pct],
+    ['vibDepth', 'Vib', pct],
+    ['vibRate', 'Rate', (v) => `${v.toFixed(1)}Hz`],
+    ['attack', 'Attack', (v) => `${Math.round(v * 1000)}ms`],
+    ['release', 'Release', (v) => `${v.toFixed(2)}s`],
+    ['volume', 'Vol', pct],
+  ];
+
+  class FluteUI {
+    constructor({ synth, game, mount, engine }) {
+      this.synth = synth;
+      this.game = game;
+      this.root = mount;
+      this.engine = engine;
+      this.keyTarget = 'off'; // 'off' | 'flute' | 'layer'
+      this.controls = {};
+      this.onParam = null; // (id, value, prev) for the recording tracks
+      this.spec = KG.FluteEngine.PARAMS.reduce((o, s) => ((o[s.id] = s), o), {});
+    }
+
+    mount() {
+      this.restore();
+      this.build();
+      this.synth.whenReady(() => this.wireAudio());
+      global.addEventListener('pagehide', () => {
+        if (this._saveTimer) this.persist();
+      });
+    }
+
+    wireAudio() {
+      this.engine.init(this.synth.ctx);
+      this.synth.connectInstrumentBus('flute', this.engine.outputNode);
+    }
+
+    wake(fn) {
+      this.synth.init();
+      if (!this.engine.ctx) this.wireAudio();
+      fn();
+    }
+
+    playsMain() {
+      return this.keyTarget !== 'flute';
+    }
+
+    keyDown(note, vel) {
+      if (this.keyTarget === 'off') return;
+      this.wake(() => this.engine.keyDown(note, vel));
+    }
+
+    keyUp(note) {
+      this.engine.keyUp(note);
+    }
+
+    restore() {
+      const s = this.game.state.flute;
+      if (!s) return;
+      this.engine.importState(s);
+      if (['off', 'flute', 'layer'].includes(s.keyTarget)) this.keyTarget = s.keyTarget;
+    }
+
+    schedulePersist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(() => this.persist(), 300);
+    }
+
+    persist() {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.game.state.flute = Object.assign(this.engine.exportState(), { keyTarget: this.keyTarget });
+      this.game.save();
+    }
+
+    set(id, v) {
+      const prev = this.engine.params[id];
+      this.engine.setParam(id, v);
+      if (this.onParam) this.onParam(id, v, prev);
+      this.schedulePersist();
+    }
+
+    build() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = el('section', 'hw-panel flute-panel kg-drawer');
+      panel.setAttribute('aria-label', 'Flute');
+
+      const head = el('div', 'hw-head');
+      const title = el('span', 'hw-title');
+      title.append(el('h2', '', 'Goblin Flute'), el('span', 'mono-badge', 'BREATH'));
+      head.append(title, button('hw-close', '▼ Close', () => drawers.open(null)));
+
+      const keys = makeSwitch({
+        label: 'Keys play',
+        options: [{ value: 'off', label: 'Others' }, { value: 'flute', label: 'Flute' }, { value: 'layer', label: 'Both' }],
+        value: this.keyTarget,
+        onInput: (v) => {
+          this.keyTarget = v;
+          this.schedulePersist();
+        },
+      }).el;
+
+      const section = el('div', 'mono-section');
+      const body = el('div', 'mono-section-body');
+      FADERS.forEach(([id, label, fmt]) => {
+        const s = this.spec[id];
+        const ctl = (this.controls[id] = makeFader({
+          label, min: s.min, max: s.max, step: 0.01, value: this.engine.params[id], def: s.def, fmt,
+          onInput: (v) => this.set(id, v),
+        }));
+        body.append(ctl.el);
+      });
+      section.append(el('div', 'mono-section-head', 'Voice'), body);
+
+      panel.append(head, keys, section);
+      this.root.append(panel);
+      drawers.register('flute', '🪈 FLUTE');
+    }
+  }
+
+  KG.FluteUI = FluteUI;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * A/B Deck: record two takes off the master output, trim and level-match them,
+ * play either one, compare readings, and export WAV or a JSON session.
+ * Separate from the tape deck and the sound A/B bar.
+ */
+(function (global) {
+  'use strict';
+
+  const KG = (global.KnobGoblin = global.KnobGoblin || {});
+  const { clamp, el, button, drawers } = KG.UIControls;
+  const LOG = 'kg_ab_log_v1';
+  const MAX_SECONDS = 60;
+
+  class ABDeckUI {
+    constructor({ synth, mount, toast }) {
+      this.synth = synth;
+      this.root = mount;
+      this.toast = toast;
+      this.slots = { A: { samples: null, gainDb: 0 }, B: { samples: null, gainDb: 0 } };
+      this.rec = null; // { slot, node, chunks, length }
+      this.player = null;
+      this.els = {};
+      try {
+        this.log = JSON.parse(localStorage.getItem(LOG)) || [];
+      } catch (_) {
+        this.log = [];
+      }
+    }
+
+    mount() {
+      this.root.innerHTML = '';
+      this.root.classList.add('goblin-mount');
+      const panel = el('section', 'hw-panel abdeck-panel kg-drawer');
+      panel.setAttribute('aria-label', 'A/B Deck');
+      const head = el('div', 'hw-head');
+      const title = el('span', 'hw-title');
+      title.append(el('h2', '', 'A/B Deck'), el('span', 'mono-badge', 'COMPARE TAKES'));
+      head.append(title, button('hw-close', '▼ Close', () => drawers.open(null)));
+      panel.append(head);
+      ['A', 'B'].forEach((name) => panel.append(this.row(name)));
+
+      const foot = el('div', 'abdeck-actions');
+      foot.append(
+        button('hw-btn', 'Match B level to A', () => this.match()),
+        button('hw-btn', 'Export session JSON', () => this.exportSession())
+      );
+      this.els.delta = el('p', 'abdeck-read', 'Record A and B to compare them.');
+      panel.append(foot, this.els.delta);
+      this.root.append(panel);
+      drawers.register('abdeck', '🅰 A/B');
+    }
+
+    row(name) {
+      const row = el('div', 'abdeck-row');
+      const rec = button('hw-btn', `● Rec ${name}`, () => this.toggleRecord(name));
+      const play = button('hw-btn', `▶ ${name}`, () => this.play(name));
+      const wav = button('hw-btn', 'WAV', () => this.exportWav(name));
+      const trim = el('input');
+      trim.type = 'range';
+      trim.min = -18;
+      trim.max = 18;
+      trim.step = 0.5;
+      trim.value = 0;
+      trim.setAttribute('aria-label', `Take ${name} gain trim in dB`);
+      const gain = el('span', 'abdeck-gain', '0 dB');
+      trim.addEventListener('input', () => {
+        this.slots[name].gainDb = Number(trim.value);
+        this.stopPlay();
+        this.paint();
+      });
+      const read = el('span', 'abdeck-read', 'empty');
+      row.append(rec, play, wav, trim, gain, read);
+      this.els[name] = { rec, trim, gain, read };
+      return row;
+    }
+
+    toggleRecord(name) {
+      const was = this.rec && this.rec.slot;
+      if (this.rec) this.stopRecord();
+      if (was === name) return;
+      this.synth.init();
+      this.stopPlay();
+      const ctx = this.synth.ctx;
+      const node = ctx.createScriptProcessor(4096, 1, 1);
+      const rec = { slot: name, node, chunks: [], length: 0 };
+      node.onaudioprocess = (e) => {
+        if (this.rec !== rec) return;
+        const data = new Float32Array(e.inputBuffer.getChannelData(0));
+        rec.chunks.push(data);
+        rec.length += data.length;
+        if (rec.length >= MAX_SECONDS * ctx.sampleRate) this.stopRecord();
+      };
+      this.synth.masterGain.connect(node);
+      node.connect(ctx.destination);
+      this.rec = rec;
+      this.els[name].rec.textContent = `■ Stop ${name}`;
+      this.els[name].rec.classList.add('on');
+    }
+
+    stopRecord() {
+      const rec = this.rec;
+      if (!rec) return;
+      this.rec = null;
+      this.synth.masterGain.disconnect(rec.node);
+      rec.node.disconnect();
+      const btn = this.els[rec.slot].rec;
+      btn.textContent = `● Rec ${rec.slot}`;
+      btn.classList.remove('on');
+      if (!rec.length) return;
+      const samples = new Float32Array(rec.length);
+      rec.chunks.reduce((at, c) => (samples.set(c, at), at + c.length), 0);
+      this.slots[rec.slot].samples = samples;
+      this.paint();
+      const r = this.reading(rec.slot);
+      this.log = this.log.concat({ at: new Date().toISOString(), slot: rec.slot, seconds: r.seconds, rmsDb: r.rmsDb }).slice(-50);
+      try {
+        localStorage.setItem(LOG, JSON.stringify(this.log));
+      } catch (_) {}
+    }
+
+    reading(name) {
+      const s = this.slots[name];
+      return s.samples ? KG.ABAnalysis.analyze(s.samples, this.synth.ctx.sampleRate, s.gainDb) : null;
+    }
+
+    paint() {
+      const r = {};
+      ['A', 'B'].forEach((name) => {
+        const e = this.els[name];
+        const s = this.slots[name];
+        e.trim.value = s.gainDb;
+        e.gain.textContent = `${s.gainDb > 0 ? '+' : ''}${s.gainDb} dB`;
+        r[name] = this.reading(name);
+        e.read.textContent = r[name]
+          ? `${r[name].seconds.toFixed(1)}s · peak ${r[name].peakDb.toFixed(1)} · RMS ${r[name].rmsDb.toFixed(1)} dB · ${Math.round(r[name].brightHz)}Hz`
+          : 'empty';
+      });
+      if (!r.A || !r.B) return;
+      const d = KG.ABAnalysis.delta(r.A, r.B);
+      const sign = (v, n = 1) => `${v > 0 ? '+' : ''}${v.toFixed(n)}`;
+      this.els.delta.textContent =
+        `B vs A: peak ${sign(d.peakDb)} dB · RMS ${sign(d.rmsDb)} dB · ` +
+        `crest ${sign(d.crestDb)} dB · brightness ${sign(d.brightHz, 0)} Hz`;
+    }
+
+    match() {
+      const a = this.reading('A');
+      const b = this.reading('B');
+      if (!a || !b) return this.toast('Record both A and B first');
+      const slot = this.slots.B;
+      slot.gainDb = clamp(Math.round((slot.gainDb + a.rmsDb - b.rmsDb) * 2) / 2, -18, 18);
+      this.stopPlay();
+      this.paint();
+    }
+
+    stopPlay() {
+      if (!this.player) return;
+      try {
+        this.player.stop();
+      } catch (_) {}
+      this.player = null;
+    }
+
+    /* Straight to the speakers, so playback is never re-recorded. */
+    play(name) {
+      const s = this.slots[name];
+      if (!s.samples) return this.toast(`Take ${name} is empty`);
+      this.stopPlay();
+      const ctx = this.synth.ctx;
+      const buf = ctx.createBuffer(1, s.samples.length, ctx.sampleRate);
+      buf.getChannelData(0).set(s.samples);
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      g.gain.value = Math.pow(10, s.gainDb / 20);
+      src.buffer = buf;
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+      this.player = src;
+    }
+
+    save(blob, filename) {
+      const bridge = global.KnobGoblinAndroid;
+      if (bridge && /\.wav$/.test(filename) && typeof bridge.saveWav === 'function') {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const ok = bridge.saveWav(filename, String(reader.result).split(',')[1] || '');
+          this.toast(ok ? `Saved ${filename} to Downloads` : 'Could not save the file');
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      this.toast(`Saving ${filename}`);
+    }
+
+    /* The WAV includes the gain trim. */
+    exportWav(name) {
+      const s = this.slots[name];
+      if (!s.samples) return this.toast(`Take ${name} is empty`);
+      const g = Math.pow(10, s.gainDb / 20);
+      const out = s.samples.map((v) => v * g);
+      this.save(this.synth._encodeWAV([out], out.length, this.synth.ctx.sampleRate), `knobgoblin-take-${name}.wav`);
+    }
+
+    exportSession() {
+      const a = this.reading('A');
+      const b = this.reading('B');
+      const session = {
+        app: 'KnobGoblin',
+        savedAt: new Date().toISOString(),
+        takes: { A: a && Object.assign({ gainDb: this.slots.A.gainDb }, a), B: b && Object.assign({ gainDb: this.slots.B.gainDb }, b) },
+        delta: a && b ? KG.ABAnalysis.delta(a, b) : null,
+        synthParams: this.synth.params,
+        log: this.log,
+      };
+      this.save(new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' }), 'knobgoblin-ab-session.json');
+    }
+  }
+
+  KG.ABDeckUI = ABDeckUI;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/**
  * The two track lanes above the keyboard, plus the wiring that lets
  * TrackRecorder play notes and move controls on every instrument.
  */
@@ -9397,13 +10635,19 @@ html, body {
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
   const STORE = 'kg_tracks_v1';
 
-  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI }) {
+  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI, lpg, lpgUI, flute, fluteUI }) {
     const { el, button } = KG.UIControls;
     const C = KG.DSP.common;
     const lit = (note, on) => {
       const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (key) key.classList.toggle('active', on);
     };
+
+    function split(target) {
+      const parts = String(target).split('+');
+      const extras = parts.filter((p) => p === 'lpg' || p === 'flute');
+      return { base: parts.find((p) => !extras.includes(p)), extras };
+    }
 
     function setControl(ui, id, value) {
       const ctl = ui.controls[id];
@@ -9413,6 +10657,16 @@ html, body {
     const play = {
       noteOn(ev) {
         synth.init();
+        // targets look like 'kg', 'lpg', 'flute' or joined layers such as 'kg+lpg+flute'
+        const { base, extras } = split(ev.target);
+        if (lpgUI && extras.includes('lpg')) lpgUI.wake(() => lpg.keyDown(ev.note, ev.vel));
+        if (fluteUI && extras.includes('flute')) fluteUI.wake(() => flute.keyDown(ev.note, ev.vel));
+        if (!base) {
+          bank.keyGate(true);
+          lit(ev.note, true);
+          return;
+        }
+        ev = Object.assign({}, ev, { target: base });
         if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOn(ev.note, ev.vel);
         if (ev.target === 'mono' || ev.target === 'both') {
           if (!mono.ctx) mono.init(synth.ctx);
@@ -9426,6 +10680,14 @@ html, body {
         lit(ev.note, true);
       },
       noteOff(ev) {
+        const { base, extras } = split(ev.target);
+        if (flute && extras.includes('flute')) flute.keyUp(ev.note);
+        if (!base) {
+          bank.keyGate(false);
+          lit(ev.note, false);
+          return;
+        }
+        ev = Object.assign({}, ev, { target: base });
         if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOff(ev.note);
         if (ev.target === 'mono' || ev.target === 'both') mono.keyUp(ev.note);
         if (guitar && (ev.target === 'shred' || ev.target === 'layer')) guitar.keyUp(ev.note);
@@ -9453,6 +10715,12 @@ html, body {
         } else if (target === 'guitar' && guitar && guitarUI) {
           guitar.setParam(id, value);
           setControl(guitarUI, id, value);
+        } else if (target === 'lpg' && lpgUI) {
+          lpg.setParam(id, value);
+          setControl(lpgUI, id, value);
+        } else if (target === 'flute' && fluteUI) {
+          flute.setParam(id, value);
+          setControl(fluteUI, id, value);
         } else if (target === 'rack') {
           if (id === 'bpm') rack.setBpm(value);
           else if (id === 'swing') clock.setSwing(value);
@@ -9467,6 +10735,8 @@ html, body {
     mono101UI.onParam = (id, v, prev) => recorder.param('mono', id, v, prev);
     gnasherUI.onParam = (id, v, prev) => recorder.param('bank', id, v, prev);
     if (guitarUI) guitarUI.onParam = (id, v, prev) => recorder.param('guitar', id, v, prev);
+    if (lpgUI) lpgUI.onParam = (id, v, prev) => recorder.param('lpg', id, v, prev);
+    if (fluteUI) fluteUI.onParam = (id, v, prev) => recorder.param('flute', id, v, prev);
     rack.onParam = (id, v, prev) => recorder.param('rack', id, v, prev);
 
     /* ---------- lanes ---------- */
@@ -9569,6 +10839,9 @@ html, body {
       noteOn(note, vel) {
         let target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
         if (guitarUI && guitarUI.unlocked() && guitarUI.keyTarget !== 'off') target = guitarUI.keyTarget;
+        const own = [['lpg', lpgUI], ['flute', fluteUI]].filter(([id, ui]) => ui && (ui.keyTarget === id || ui.keyTarget === 'layer'));
+        const solo = own.some(([id, ui]) => ui.keyTarget === id);
+        target = (solo ? [] : [target]).concat(own.map(([id]) => id)).join('+');
         recorder.noteOn(note, vel, target);
       },
       noteOff: (note) => recorder.noteOff(note),
@@ -9598,13 +10871,19 @@ html, body {
   let mono101UI = null;
   let gnasherUI = null;
   let guitarUI = null;
+  const lpg = new KG.LpgEngine({ clock });
+  let lpgUI = null;
+  const flute = new KG.FluteEngine();
+  let fluteUI = null;
   let tracks = null;
 
   function keyOn(note, vel) {
-    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain());
+    const playMain = (!mono101UI || mono101UI.playsMain()) && (!guitarUI || guitarUI.playsMain()) && (!lpgUI || lpgUI.playsMain()) && (!fluteUI || fluteUI.playsMain());
     if (playMain) synth.noteOn(note, vel);
     if (mono101UI) mono101UI.keyDown(note);
     if (guitarUI) guitarUI.keyDown(note, vel);
+    if (lpgUI) lpgUI.keyDown(note, vel);
+    if (fluteUI) fluteUI.keyDown(note, vel);
     if (tracks) tracks.noteOn(note, vel);
   }
 
@@ -9612,6 +10891,8 @@ html, body {
     synth.noteOff(note);
     if (mono101UI) mono101UI.keyUp(note);
     if (guitarUI) guitarUI.keyUp(note);
+    if (lpgUI) lpgUI.keyUp(note);
+    if (fluteUI) fluteUI.keyUp(note);
     if (tracks) tracks.noteOff(note);
   }
 
@@ -10093,7 +11374,12 @@ html, body {
     gnasherUI.mount();
     guitarUI = new KG.GuitarUI(Object.assign({ mount: $('guitar-mount'), engine: guitar, bank }, shared));
     guitarUI.mount();
-    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI });
+    lpgUI = new KG.LpgUI(Object.assign({ mount: $('lpg-mount'), engine: lpg }, shared));
+    lpgUI.mount();
+    fluteUI = new KG.FluteUI(Object.assign({ mount: $('flute-mount'), engine: flute }, shared));
+    fluteUI.mount();
+    new KG.ABDeckUI(Object.assign({ mount: $('abdeck-mount') }, shared)).mount();
+    tracks = KG.mountTracks({ mount: $('tracks-mount'), synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI, lpg, lpgUI, flute, fluteUI });
     $('seq-bpm').value = Math.round(rack.clock.bpm);
     $('seq-bpm-val').textContent = Math.round(rack.clock.bpm);
   }

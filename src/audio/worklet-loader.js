@@ -146,6 +146,34 @@
     registerProcessor('kg-guitar', KGGuitarProcessor);
   }
 
+  function lpgProcessor() {
+    class KGLpgProcessor extends AudioWorkletProcessor {
+      constructor(options) {
+        super();
+        this.k = new globalThis.KGDSP.LpgKernel(sampleRate);
+        const init = (options && options.processorOptions && options.processorOptions.params) || {};
+        Object.keys(init).forEach((id) => this.k.setParam(id, init[id]));
+        this.port.onmessage = (e) => {
+          const m = e.data;
+          if (!m) return;
+          if (m.type === 'param') this.k.setParam(m.id, m.value);
+          else {
+            const at = m.time ? Math.round(m.time * sampleRate) : currentFrame;
+            this.k.schedule({ type: m.type, vel: m.vel, hz: m.hz }, Math.max(currentFrame, at));
+          }
+        };
+      }
+      process(inputs, outputs) {
+        const out = outputs[0] && outputs[0][0];
+        if (!out) return true;
+        this.k.frame = currentFrame;
+        this.k.process(out, out.length);
+        return true;
+      }
+    }
+    registerProcessor('kg-lpg', KGLpgProcessor);
+  }
+
   /* ---------------------------------------------------------------------------- */
 
   function workletSource() {
@@ -155,6 +183,10 @@
     if (D.defineGuitarKernel) {
       defs.push(D.defineGuitarKernel);
       procs.push(`(${guitarProcessor.toString()})();`);
+    }
+    if (D.defineLpgKernel) {
+      defs.push(D.defineLpgKernel);
+      procs.push(`(${lpgProcessor.toString()})();`);
     }
     return defs
       .map((fn) => `(${fn.toString()})(globalThis);`)

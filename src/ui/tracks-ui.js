@@ -8,13 +8,19 @@
   const KG = (global.KnobGoblin = global.KnobGoblin || {});
   const STORE = 'kg_tracks_v1';
 
-  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI }) {
+  function mountTracks({ mount, synth, clock, mono, bank, guitar, rack, mono101UI, gnasherUI, guitarUI, lpg, lpgUI, flute, fluteUI }) {
     const { el, button } = KG.UIControls;
     const C = KG.DSP.common;
     const lit = (note, on) => {
       const key = document.querySelector(`#piano-keys [data-midi="${note}"]`);
       if (key) key.classList.toggle('active', on);
     };
+
+    function split(target) {
+      const parts = String(target).split('+');
+      const extras = parts.filter((p) => p === 'lpg' || p === 'flute');
+      return { base: parts.find((p) => !extras.includes(p)), extras };
+    }
 
     function setControl(ui, id, value) {
       const ctl = ui.controls[id];
@@ -24,6 +30,16 @@
     const play = {
       noteOn(ev) {
         synth.init();
+        // targets look like 'kg', 'lpg', 'flute' or joined layers such as 'kg+lpg+flute'
+        const { base, extras } = split(ev.target);
+        if (lpgUI && extras.includes('lpg')) lpgUI.wake(() => lpg.keyDown(ev.note, ev.vel));
+        if (fluteUI && extras.includes('flute')) fluteUI.wake(() => flute.keyDown(ev.note, ev.vel));
+        if (!base) {
+          bank.keyGate(true);
+          lit(ev.note, true);
+          return;
+        }
+        ev = Object.assign({}, ev, { target: base });
         if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOn(ev.note, ev.vel);
         if (ev.target === 'mono' || ev.target === 'both') {
           if (!mono.ctx) mono.init(synth.ctx);
@@ -37,6 +53,14 @@
         lit(ev.note, true);
       },
       noteOff(ev) {
+        const { base, extras } = split(ev.target);
+        if (flute && extras.includes('flute')) flute.keyUp(ev.note);
+        if (!base) {
+          bank.keyGate(false);
+          lit(ev.note, false);
+          return;
+        }
+        ev = Object.assign({}, ev, { target: base });
         if (ev.target !== 'mono' && ev.target !== 'shred') synth.noteOff(ev.note);
         if (ev.target === 'mono' || ev.target === 'both') mono.keyUp(ev.note);
         if (guitar && (ev.target === 'shred' || ev.target === 'layer')) guitar.keyUp(ev.note);
@@ -64,6 +88,12 @@
         } else if (target === 'guitar' && guitar && guitarUI) {
           guitar.setParam(id, value);
           setControl(guitarUI, id, value);
+        } else if (target === 'lpg' && lpgUI) {
+          lpg.setParam(id, value);
+          setControl(lpgUI, id, value);
+        } else if (target === 'flute' && fluteUI) {
+          flute.setParam(id, value);
+          setControl(fluteUI, id, value);
         } else if (target === 'rack') {
           if (id === 'bpm') rack.setBpm(value);
           else if (id === 'swing') clock.setSwing(value);
@@ -78,6 +108,8 @@
     mono101UI.onParam = (id, v, prev) => recorder.param('mono', id, v, prev);
     gnasherUI.onParam = (id, v, prev) => recorder.param('bank', id, v, prev);
     if (guitarUI) guitarUI.onParam = (id, v, prev) => recorder.param('guitar', id, v, prev);
+    if (lpgUI) lpgUI.onParam = (id, v, prev) => recorder.param('lpg', id, v, prev);
+    if (fluteUI) fluteUI.onParam = (id, v, prev) => recorder.param('flute', id, v, prev);
     rack.onParam = (id, v, prev) => recorder.param('rack', id, v, prev);
 
     /* ---------- lanes ---------- */
@@ -180,6 +212,9 @@
       noteOn(note, vel) {
         let target = mono101UI.unlocked() ? mono101UI.keyTarget : 'kg';
         if (guitarUI && guitarUI.unlocked() && guitarUI.keyTarget !== 'off') target = guitarUI.keyTarget;
+        const own = [['lpg', lpgUI], ['flute', fluteUI]].filter(([id, ui]) => ui && (ui.keyTarget === id || ui.keyTarget === 'layer'));
+        const solo = own.some(([id, ui]) => ui.keyTarget === id);
+        target = (solo ? [] : [target]).concat(own.map(([id]) => id)).join('+');
         recorder.noteOn(note, vel, target);
       },
       noteOff: (note) => recorder.noteOff(note),

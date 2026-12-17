@@ -118,7 +118,7 @@ $manifest = @'
 [System.IO.File]::WriteAllText((Join-Path $docsDir 'manifest.webmanifest'), $manifest, (New-Object System.Text.UTF8Encoding($false)))
 
 $sw = @'
-const CACHE_NAME = 'knobgoblin-pwa-v041';
+const CACHE_NAME = 'knobgoblin-pwa-v042';
 const ASSETS = [
   './',
   './index.html',

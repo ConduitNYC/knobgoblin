@@ -7,6 +7,13 @@ $dspCommon = Get-Content "$root\src\audio\dsp\dsp-common.js" -Raw -Encoding UTF8
 $dspMono = Get-Content "$root\src\audio\dsp\mono101-kernel.js" -Raw -Encoding UTF8
 $dspBank = Get-Content "$root\src\audio\dsp\filterbank-kernel.js" -Raw -Encoding UTF8
 $dspGuitar = Get-Content "$root\src\audio\dsp\guitar-kernel.js" -Raw -Encoding UTF8
+$dspLpg = Get-Content "$root\src\audio\dsp\lpg-kernel.js" -Raw -Encoding UTF8
+$lpgEngine = Get-Content "$root\src\audio\lpg-engine.js" -Raw -Encoding UTF8
+$lpgUi = Get-Content "$root\src\ui\lpg-ui.js" -Raw -Encoding UTF8
+$fluteEngine = Get-Content "$root\src\audio\flute-engine.js" -Raw -Encoding UTF8
+$abAnalysis = Get-Content "$root\src\audio\ab-analysis.js" -Raw -Encoding UTF8
+$fluteUi = Get-Content "$root\src\ui\flute-ui.js" -Raw -Encoding UTF8
+$abDeckUi = Get-Content "$root\src\ui\ab-deck-ui.js" -Raw -Encoding UTF8
 $workletLoader = Get-Content "$root\src\audio\worklet-loader.js" -Raw -Encoding UTF8
 $monoEngine = Get-Content "$root\src\audio\mono101-engine.js" -Raw -Encoding UTF8
 $bankEngine = Get-Content "$root\src\audio\filterbank-engine.js" -Raw -Encoding UTF8
@@ -222,6 +229,9 @@ $goblinCss
       <div id="mono101-mount"></div>
       <div id="gnasher-mount"></div>
       <div id="guitar-mount"></div>
+      <div id="lpg-mount"></div>
+      <div id="flute-mount"></div>
+      <div id="abdeck-mount"></div>
     </div>
 
     <section class="play-deck">
@@ -302,12 +312,16 @@ $dspCommon
 $dspMono
 $dspBank
 $dspGuitar
+$dspLpg
 $workletLoader
 $engine
 $drum
 $monoEngine
 $bankEngine
 $guitarEngine
+$lpgEngine
+$fluteEngine
+$abAnalysis
 $patch
 $recorder
 $data
@@ -318,6 +332,9 @@ $rackUi
 $monoUi
 $bankUi
 $guitarUi
+$lpgUi
+$fluteUi
+$abDeckUi
 $tracksUi
 $app
   </script>

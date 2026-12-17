@@ -175,3 +175,46 @@
 .kg-track-param { position: absolute; bottom: 0; width: 2px; height: 6px; background: #4cc9f0; }
 .kg-track-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
 .kg-track-empty { position: absolute; left: 8px; top: 8px; font-size: 11px; color: #8a93a6; white-space: nowrap; }
+
+/* ---------- LPG Groovebox ---------- */
+#lpg-mount { grid-column: 1 / -1; }
+.lpg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lpg-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.lpg-step { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; border: 1px solid var(--border); border-radius: 8px; }
+.lpg-step.playing { border-color: var(--accent-3); box-shadow: 0 0 8px var(--accent-3); }
+.lpg-step input { width: 100%; min-width: 0; }
+.lpg-prob { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; }
+.lpg-prob input { flex: 1; max-width: 220px; }
+@media (max-width: 739px) {
+  .hw-panel.lpg-panel {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-lpg-open .hw-panel.lpg-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+  .lpg-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Flute + A/B Deck ---------- */
+#flute-mount, #abdeck-mount { grid-column: 1 / -1; }
+.abdeck-row, .abdeck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.abdeck-gain { min-width: 48px; font-size: 10px; font-weight: 800; }
+.abdeck-read { font-size: 11px; font-weight: 700; color: var(--muted); }
+@media (max-width: 739px) {
+  .hw-panel.kg-drawer {
+    position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: var(--radius) var(--radius) 0 0; background-color: var(--surface);
+    visibility: hidden; pointer-events: none; transform: translateY(110%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  .kg-flute-open .hw-panel.flute-panel, .kg-abdeck-open .hw-panel.abdeck-panel {
+    visibility: visible; pointer-events: auto; transform: none; transition: transform 0.22s ease;
+  }
+}
